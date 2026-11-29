@@ -264,97 +264,238 @@
 
                 </div>
                 <div id="tab-shop" class="flex-1 flex flex-col h-full overflow-hidden hidden">
-                    <div class="flex-1 overflow-y-auto custom-scroll pr-2">
-                        <div class="c-title mb-3 border-b border-gray-800 pb-2 text-xl">最近出售與買回</div>
-                        <div class="mb-8 c-sys bg-gray-900 p-4 rounded border border-gray-800">
-                            <div class="text-sm mb-3">出售後 10 分鐘內可用原售價買回，強化值與祝福狀態都會保留。</div>
-                            <div id="shop-buyback-list" class="grid grid-cols-1 gap-2"></div>
-                        </div>
-                        <div class="c-title mb-3 border-b border-gray-800 pb-2 text-xl">消耗品商店</div>
-                        <div class="mb-4 c-sys bg-gray-900 p-4 rounded border border-gray-800">
-                            <div class="flex flex-wrap items-center gap-3">
-                                <span class="c-info font-bold">指定數量購買</span>
-                                <select id="shop-bulk-item" class="bg-black border border-gray-600 text-white py-1 px-2 rounded min-w-[180px]"></select>
-                                <input type="number" id="shop-bulk-qty" min="1" value="100" class="w-24 bg-black border border-gray-600 text-center text-white py-1 rounded">
-                                <button class="btn-ui c-success" onclick="game.buySelectedItemQty()">購買指定數量</button>
-                                <span id="shop-bulk-price" class="text-sm c-warn"></span>
-                            </div>
-                        </div>
-                        <div class="grid grid-cols-1 gap-3 mb-8">
-                            <div class="list-item"><span class="c-potion-red">治癒藥水</span> <div class="flex items-center gap-3"><span class="c-warn">37 金幣</span> <button class="btn-ui !px-3 !py-1" onclick="game.buyItem('potion_red')">購買</button></div></div>
-                            <div class="list-item"><span class="c-potion-orange">強力治癒藥水</span> <div class="flex items-center gap-3"><span class="c-warn">200 金幣</span> <button class="btn-ui !px-3 !py-1" onclick="game.buyItem('potion_orange')">購買</button></div></div>
-                            <div class="list-item"><span class="c-potion-white">終極治癒藥水</span> <div class="flex items-center gap-3"><span class="c-warn">600 金幣</span> <button class="btn-ui !px-3 !py-1" onclick="game.buyItem('potion_clear')">購買</button></div></div>
-                            <div class="list-item"><span class="c-potion-blue">藍色藥水</span> <div class="flex items-center gap-3"><span class="c-warn">1046 金幣</span> <button class="btn-ui !px-3 !py-1" onclick="game.buyItem('potion_blue')">購買</button></div></div>
-                            <div class="list-item"><span class="c-potion-purple">慎重藥水</span> <div class="flex items-center gap-3"><span class="c-warn">750 金幣</span> <button class="btn-ui !px-3 !py-1" onclick="game.buyItem('potion_wisdom')">購買</button></div></div>
-                            <div class="list-item"><span class="c-potion-purple">加速藥水</span> <div class="flex items-center gap-3"><span class="c-warn">300 金幣</span> <button class="btn-ui !px-3 !py-1" onclick="game.buyItem('potion_haste')">購買</button></div></div>
-                            <div class="list-item"><span class="c-potion-purple">勇氣藥水</span> <div class="flex items-center gap-3"><span class="c-warn">800 金幣</span> <button class="btn-ui !px-3 !py-1" onclick="game.buyItem('potion_courage')">購買</button></div></div>
-                            <div class="list-item"><span class="c-potion-purple">精靈餅乾</span> <div class="flex items-center gap-3"><span class="c-warn">1200 金幣</span> <button class="btn-ui !px-3 !py-1" onclick="game.buyItem('elven_wafer')">購買</button></div></div>
-                            <div class="list-item mt-2 border-t border-gray-800 pt-4"><span class="text-green-400 font-bold" style="color: #4ade80; text-shadow: 0 0 6px rgba(74, 222, 128, 0.4);">轉生藥水</span> <div class="flex items-center gap-3"> <span class="c-warn">99,999,999 金幣</span>  <button class="btn-ui !px-3 !py-1 text-green-300 border-green-600 hover:bg-green-950/40" onclick="game.buyItem('potion_rebirth')">購買</button></div></div>
-                            <div class="list-item mt-2 border-t border-gray-800 pt-4"><span class="c-info">寵物復活卷軸 <span class="c-sys text-sm">復活後 HP/MP 50%</span></span> <div class="flex items-center gap-3"><span class="c-warn">50,000 金幣</span> <button class="btn-ui !px-3 !py-1" onclick="game.buyItem('scroll_pet_resurrection')">購買</button></div></div>
-                            <div class="list-item"><span class="c-blessed">受祝福的寵物復活卷軸 <span class="c-sys text-sm">復活後 HP/MP 100%</span></span> <div class="flex items-center gap-3"><span class="c-warn">100,000 金幣</span> <button class="btn-ui !px-3 !py-1" onclick="game.buyItem('scroll_pet_resurrection_blessed')">購買</button></div></div>
-                            <div class="list-item mt-2 border-t border-gray-800 pt-4"><span class="c-item">對武器施法的卷軸</span> <div class="flex items-center gap-3"><span class="c-warn">75,000 金幣</span> <button class="btn-ui !px-3 !py-1" onclick="game.buyItem('scroll_weapon')">購買</button></div></div>
-                            <div class="list-item"><span class="c-item">對盔甲施法的卷軸</span> <div class="flex items-center gap-3"><span class="c-warn">30,000 金幣</span> <button class="btn-ui !px-3 !py-1" onclick="game.buyItem('scroll_armor')">購買</button></div></div>
-                        </div>
-                        <div class="c-title mb-3 border-b border-gray-800 pb-2 text-xl">高級寵物裝備</div>
-                        <div class="grid grid-cols-1 gap-3 mb-8">
-                            <div class="list-item"><span class="c-warn">鬥犬之牙</span> <div class="flex items-center gap-3"><span class="c-warn">50,000 金幣</span> <button class="btn-ui !px-3 !py-1" onclick="game.buyItem('pet_fang_fighting')">購買</button></div></div>
-                            <div class="list-item"><span class="c-warn">鋼鐵之牙</span> <div class="flex items-center gap-3"><span class="c-warn">60,000 金幣</span> <button class="btn-ui !px-3 !py-1" onclick="game.buyItem('pet_fang_steel')">購買</button></div></div>
-                            <div class="list-item"><span class="c-warn">獵犬之牙</span> <div class="flex items-center gap-3"><span class="c-warn">60,000 金幣</span> <button class="btn-ui !px-3 !py-1" onclick="game.buyItem('pet_fang_hound')">購買</button></div></div>
-                            <div class="list-item"><span class="c-warn">勝利之牙</span> <div class="flex items-center gap-3"><span class="c-warn">100,000 金幣</span> <button class="btn-ui !px-3 !py-1" onclick="game.buyItem('pet_fang_victory')">購買</button></div></div>
-                            <div class="list-item border-t border-gray-800 pt-4"><span class="c-item">寵物皮盔甲</span> <div class="flex items-center gap-3"><span class="c-warn">30,000 金幣</span> <button class="btn-ui !px-3 !py-1" onclick="game.buyItem('pet_armor_leather')">購買</button></div></div>
-                            <div class="list-item"><span class="c-item">寵物鋼鐵盔甲</span> <div class="flex items-center gap-3"><span class="c-warn">250,000 金幣</span> <button class="btn-ui !px-3 !py-1" onclick="game.buyItem('pet_armor_steel')">購買</button></div></div>
-                            <div class="list-item"><span class="c-item">寵物骷髏盔甲</span> <div class="flex items-center gap-3"><span class="c-warn">30,000 金幣</span> <button class="btn-ui !px-3 !py-1" onclick="game.buyItem('pet_armor_skeleton')">購買</button></div></div>
-                            <div class="c-sys text-sm border-t border-gray-800 pt-3">寵物裝備只有使用進化果實的寵物可以使用。黃金之牙以上與寵物十字盔甲以上改由 30~50 等怪物低機率掉落。</div>
-                        </div>
-                        <div class="c-title mb-3 border-b border-gray-800 pb-2 text-xl">弓箭補給</div>
-                        <div class="grid grid-cols-1 gap-3 mb-8">
+    <div class="flex-1 overflow-y-auto custom-scroll pr-2 space-y-6">
 
-                            <div class="list-item"><span class="c-item">普通箭桶</span> <div class="flex items-center gap-3"><span class="c-warn">1,000 金幣</span> <button class="btn-ui !px-3 !py-1" onclick="game.buyItem('quiver_normal')">購買</button></div></div>
-                            <div class="list-item"><span class="c-item">銀箭桶</span> <div class="flex items-center gap-3"><span class="c-warn">8,000 金幣</span> <button class="btn-ui !px-3 !py-1" onclick="game.buyItem('quiver_silver')">購買</button></div></div>
-                        </div>
-                        <div class="c-title mb-3 border-b border-gray-800 pb-2 text-xl">象牙塔的魔法商人琳達</div>
-                        <div class="grid grid-cols-1 gap-3 mb-8">
-                            <div class="list-item"><span class="c-info">精靈水晶(魔法防禦)</span> <div class="flex items-center gap-3"><span class="c-warn">15,000 金幣</span> <button class="btn-ui !px-3 !py-1" onclick="game.buyItem('crystal_elf_resist_magic')">購買</button></div></div>
-                            <div class="list-item"><span class="c-info">精靈水晶(心靈轉換)</span> <div class="flex items-center gap-3"><span class="c-warn">20,000 金幣</span> <button class="btn-ui !px-3 !py-1" onclick="game.buyItem('crystal_elf_body_to_mind')">購買</button></div></div>
-                            <div class="list-item"><span class="c-info">精靈水晶(淨化精神)</span> <div class="flex items-center gap-3"><span class="c-warn">40,000 金幣</span> <button class="btn-ui !px-3 !py-1" onclick="game.buyItem('crystal_elf_clear_mind')">購買</button></div></div>
-                            <div class="list-item"><span class="c-info">精靈水晶(大地防護)</span> <div class="flex items-center gap-3"><span class="c-warn">30,000 金幣</span> <button class="btn-ui !px-3 !py-1" onclick="game.buyItem('crystal_elf_earth_skin')">購買</button></div></div>
-                            <div class="list-item"><span class="c-info">精靈水晶(火焰武器)</span> <div class="flex items-center gap-3"><span class="c-warn">30,000 金幣</span> <button class="btn-ui !px-3 !py-1" onclick="game.buyItem('crystal_elf_fire_weapon')">購買</button></div></div>
-                            <div class="list-item"><span class="c-info">精靈水晶(風之神射)</span> <div class="flex items-center gap-3"><span class="c-warn">30,000 金幣</span> <button class="btn-ui !px-3 !py-1" onclick="game.buyItem('crystal_elf_wind_shot')">購買</button></div></div>
-                            <div class="list-item border-t border-gray-800 pt-4"><span class="c-magic">黑暗精靈水晶(附加劇毒)</span> <div class="flex items-center gap-3"><span class="c-warn">20,000 金幣</span> <button class="btn-ui !px-3 !py-1" onclick="game.buyItem('crystal_dark_enchant_venom')">購買</button></div></div>
-                            <div class="list-item"><span class="c-magic">黑暗精靈水晶(暗影防護)</span> <div class="flex items-center gap-3"><span class="c-warn">30,000 金幣</span> <button class="btn-ui !px-3 !py-1" onclick="game.buyItem('crystal_dark_shadow_armor')">購買</button></div></div>
-                        </div>
-                        <div class="c-title mb-3 border-b border-gray-800 pb-2 text-xl">卡立普寶石交換</div>
-                        <div id="gem-exchange-list" class="grid grid-cols-1 gap-3 mb-8"></div>
-                        <div class="c-title mb-3 border-b border-gray-800 pb-2 text-xl">卡立普碎片交換</div>
-                        <div id="kalip-fragment-exchange-list" class="grid grid-cols-1 gap-3 mb-8"></div>
-                        <div class="c-title mb-3 border-b border-gray-800 pb-2 text-xl">傲慢之塔戰利品製作</div>
-                        <div class="c-sys text-sm mb-3">所有裝備製作皆有 1% 機率產出受祝福版本。</div>
-                        <div id="tower-craft-list" class="grid grid-cols-1 gap-3 mb-8"></div>
-                        <div class="c-title mb-3 border-b border-gray-800 pb-2 text-xl">龍鱗盔甲製作</div>
-                        <div class="grid grid-cols-1 gap-3 mb-8">
-                            <div class="list-item">
-                                <span class="c-legendary">水龍鱗盔甲 <span class="c-sys text-sm">需要：水龍鱗 x30、500,000 金幣</span></span>
-                                <button class="btn-ui !px-3 !py-1" onclick="game.craftDragonScaleArmor('water_dragon_scale','water_dragon_scale_armor',30,500000)">製作</button>
-                            </div>
-                            <div class="list-item">
-                                <span class="c-legendary">火龍鱗盔甲 <span class="c-sys text-sm">需要：火龍鱗 x30、500,000 金幣</span></span>
-                                <button class="btn-ui !px-3 !py-1" onclick="game.craftDragonScaleArmor('fire_dragon_scale','fire_dragon_scale_armor',30,500000)">製作</button>
-                            </div>
-                        </div>
-                        <div class="c-title mb-3 border-b border-gray-800 pb-2 text-xl">古代裝備製作</div>
-                        <div class="grid grid-cols-1 gap-3 mb-8">
+        <!-- 💰 頂部常駐：最近出售與買回 -->
+        <div class="bg-gray-900 p-4 rounded border border-gray-800">
+            <div class="c-title mb-2 text-lg font-bold flex items-center justify-between">
+                <span>最近出售與買回</span>
+                <span class="text-xs text-gray-500 font-normal">出售後 10 分鐘內可用原售價買回</span>
+            </div>
+            <div id="shop-buyback-list" class="grid grid-cols-1 gap-2"></div>
+        </div>
 
-                            <div class="list-item border-t border-gray-800 pt-4"><span class="c-legendary">古老的劍</span> <button class="btn-ui !px-3 !py-1" onclick="game.craftAncientItem('sealed_forgotten_sword','ancient_sword')">製作</button></div>
-                            <div class="list-item"><span class="c-legendary">古老的巨劍</span> <button class="btn-ui !px-3 !py-1" onclick="game.craftAncientItem('sealed_forgotten_great_sword','ancient_great_sword')">製作</button></div>
-                            <div class="list-item"><span class="c-legendary">古老的弩槍</span> <button class="btn-ui !px-3 !py-1" onclick="game.craftAncientItem('sealed_forgotten_crossbow','ancient_crossbow')">製作</button></div>
-                            <div class="list-item"><span class="c-legendary">古老的雙刀</span> <button class="btn-ui !px-3 !py-1" onclick="game.craftAncientItem('sealed_forgotten_dual_blade','ancient_dual_blade')">製作</button></div>
-                            <div class="list-item"><span class="c-legendary">古老的魔杖</span> <button class="btn-ui !px-3 !py-1" onclick="game.craftAncientItem('sealed_forgotten_staff','ancient_staff')">製作</button></div>
-                            <div class="list-item"><span class="c-legendary">古老的皮盔甲</span> <button class="btn-ui !px-3 !py-1" onclick="game.craftAncientItem('sealed_forgotten_leather_armor','ancient_leather_armor')">製作</button></div>
-                            <div class="list-item"><span class="c-legendary">古老的長袍盔甲</span> <button class="btn-ui !px-3 !py-1" onclick="game.craftAncientItem('sealed_forgotten_robe_armor','ancient_robe_armor')">製作</button></div>
-                            <div class="list-item"><span class="c-legendary">古老的金屬盔甲</span> <button class="btn-ui !px-3 !py-1" onclick="game.craftAncientItem('sealed_forgotten_metal_armor','ancient_metal_armor')">製作</button></div>
+        <!-- ============================================================ -->
+        <!-- 🏛️ 第一層：商會大街（直排 65% 寬、頭像預留、大字等大） -->
+        <!-- ============================================================ -->
+        <div id="shop-hub-view" class="space-y-4 max-w-2xl">
+            <!-- 大小姐指示：精準引導提示詞 -->
+            <div class="text-xs text-gray-400 px-1">點擊交談按鈕進行購買、製作或兌換。</div>
+            <div id="shop-npc-grid" class="flex flex-col gap-3.5">
+                <!-- 由 renderShopHub 動態渲染卡片 -->
+            </div>
+        </div>
+
+        <!-- ============================================================ -->
+        <!-- 💬 第二層：NPC 會客室（一體化對話、純白不斜體、垂直圓形導航） -->
+        <!-- ============================================================ -->
+        <div id="shop-detail-view" class="hidden space-y-6">
+            
+            <!-- NPC 對話與上下垂直雙軌導航卡片 -->
+            <div class="bg-gray-900/90 border border-purple-900/50 rounded-xl p-5 shadow-2xl">
+                <!-- 大小姐指示：消除割裂感，純粹等大的一體化台詞呈現 -->
+                <div class="text-base text-gray-200 leading-relaxed mb-5 select-none">
+                    <span id="shop-dialog-npc-name" class="text-purple-400 font-bold drop-shadow-[0_0_8px_rgba(192,132,252,0.4)]">NPC名稱</span>
+                    <span class="text-purple-400 font-bold mx-1">：</span>
+                    <span id="shop-dialog-quote" class="text-white font-medium not-italic">「……」</span>
+                </div>
+
+                <!-- 🔘 大小姐親授：上下垂直雙軌圓形金屬按鈕槽 -->
+                <div class="flex items-center justify-between border-t border-gray-800/80 pt-4">
+                    <div id="shop-nav-buttons" class="flex items-center gap-6">
+                        <!-- 動態插入垂直圓形按鈕 -->
+                    </div>
+                    <div id="shop-nav-breadcrumb" class="text-xs text-gray-500 font-mono"></div>
+                </div>
+            </div>
+
+            <!-- 複合型 NPC 大字子選單（艾絲西尼、卡立普、庫普專用） -->
+            <div id="shop-sub-menu-container" class="hidden flex flex-col gap-3.5 max-w-2xl"></div>
+
+            <!-- ============================================================ -->
+            <!-- 📦 貨架面板清單（移除多餘小標題、注入懸浮屬性 Tooltip） -->
+            <!-- ============================================================ -->
+            <div id="shop-content-panels" class="space-y-6">
+
+                <!-- 1. 潘朵拉貨架 -->
+                <div id="shop-panel-pandora" class="shop-panel hidden">
+                    <div class="mb-4 c-sys bg-gray-950 p-3.5 rounded border border-gray-800 flex flex-wrap items-center gap-3">
+                        <span class="c-info font-bold text-sm">指定數量購買：</span>
+                        <select id="shop-bulk-item" class="bg-black border border-gray-600 text-white py-1 px-2 rounded min-w-[180px]"></select>
+                        <input type="number" id="shop-bulk-qty" min="1" value="100" class="w-24 bg-black border border-gray-600 text-center text-white py-1 rounded">
+                        <button class="btn-ui c-success" onclick="game.buySelectedItemQty()">購買指定數量</button>
+                        <span id="shop-bulk-price" class="text-sm c-warn font-semibold"></span>
+                    </div>
+                    <div class="grid grid-cols-1 gap-3">
+                        <div class="list-item"><span class="c-potion-red">治癒藥水</span> <div class="flex items-center gap-3"><span class="c-warn">37 金幣</span> <button class="btn-ui !px-3 !py-1" onclick="game.buyItem('potion_red')">購買</button></div></div>
+                        <div class="list-item"><span class="c-potion-orange">強力治癒藥水</span> <div class="flex items-center gap-3"><span class="c-warn">200 金幣</span> <button class="btn-ui !px-3 !py-1" onclick="game.buyItem('potion_orange')">購買</button></div></div>
+                        <div class="list-item"><span class="c-potion-white">終極治癒藥水</span> <div class="flex items-center gap-3"><span class="c-warn">600 金幣</span> <button class="btn-ui !px-3 !py-1" onclick="game.buyItem('potion_clear')">購買</button></div></div>
+                        <div class="list-item"><span class="c-potion-blue">藍色藥水</span> <div class="flex items-center gap-3"><span class="c-warn">1046 金幣</span> <button class="btn-ui !px-3 !py-1" onclick="game.buyItem('potion_blue')">購買</button></div></div>
+                        <div class="list-item"><span class="c-potion-purple">慎重藥水</span> <div class="flex items-center gap-3"><span class="c-warn">750 金幣</span> <button class="btn-ui !px-3 !py-1" onclick="game.buyItem('potion_wisdom')">購買</button></div></div>
+                        <div class="list-item"><span class="c-potion-purple">加速藥水</span> <div class="flex items-center gap-3"><span class="c-warn">300 金幣</span> <button class="btn-ui !px-3 !py-1" onclick="game.buyItem('potion_haste')">購買</button></div></div>
+                        <div class="list-item"><span class="c-potion-purple">勇氣藥水</span> <div class="flex items-center gap-3"><span class="c-warn">800 金幣</span> <button class="btn-ui !px-3 !py-1" onclick="game.buyItem('potion_courage')">購買</button></div></div>
+                        <div class="list-item"><span class="c-potion-purple">精靈餅乾</span> <div class="flex items-center gap-3"><span class="c-warn">1200 金幣</span> <button class="btn-ui !px-3 !py-1" onclick="game.buyItem('elven_wafer')">購買</button></div></div>
+                        
+                        <!-- 🌿 轉生藥水置頂亮綠商品列 -->
+                        <div class="list-item mt-2 border-t border-gray-800 pt-4">
+                            <span class="text-green-400 font-bold" style="color: #4ade80; text-shadow: 0 0 6px rgba(74, 222, 128, 0.4);">轉生藥水</span> 
+                            <div class="flex items-center gap-3">
+                                <span class="c-warn font-semibold">99,999,999 金幣</span> 
+                                <button class="btn-ui !px-3 !py-1 text-green-300 border-green-600 hover:bg-green-950/40" onclick="game.buyItem('potion_rebirth')">購買</button>
+                            </div>
+                        </div>
+
+                        <div class="list-item mt-2 border-t border-gray-800 pt-4"><span class="c-info">寵物復活卷軸 <span class="c-sys text-sm">復活後 HP/MP 50%</span></span> <div class="flex items-center gap-3"><span class="c-warn">50,000 金幣</span> <button class="btn-ui !px-3 !py-1" onclick="game.buyItem('scroll_pet_resurrection')">購買</button></div></div>
+                        <div class="list-item"><span class="c-blessed">受祝福的寵物復活卷軸 <span class="c-sys text-sm">復活後 HP/MP 100%</span></span> <div class="flex items-center gap-3"><span class="c-warn">100,000 金幣</span> <button class="btn-ui !px-3 !py-1" onclick="game.buyItem('scroll_pet_resurrection_blessed')">購買</button></div></div>
+                        <div class="list-item mt-2 border-t border-gray-800 pt-4"><span class="c-item">對武器施法的卷軸</span> <div class="flex items-center gap-3"><span class="c-warn">75,000 金幣</span> <button class="btn-ui !px-3 !py-1" onclick="game.buyItem('scroll_weapon')">購買</button></div></div>
+                        <div class="list-item"><span class="c-item">對盔甲施法的卷軸</span> <div class="flex items-center gap-3"><span class="c-warn">30,000 金幣</span> <button class="btn-ui !px-3 !py-1" onclick="game.buyItem('scroll_armor')">購買</button></div></div>
+                    </div>
+                </div>
+
+                <!-- 2. 戴芮克貨架 -->
+                <div id="shop-panel-derrek" class="shop-panel hidden">
+                    <div class="grid grid-cols-1 gap-3">
+                        <div class="list-item">
+                            <span class="c-item cursor-help" onmouseover="this.title = game.getItemTooltipText('quiver_normal')">普通箭桶</span> 
+                            <div class="flex items-center gap-3"><span class="c-warn">1,000 金幣</span> <button class="btn-ui !px-3 !py-1" onclick="game.buyItem('quiver_normal')">購買</button></div>
+                        </div>
+                        <div class="list-item">
+                            <span class="c-item cursor-help" onmouseover="this.title = game.getItemTooltipText('quiver_silver')">銀箭桶</span> 
+                            <div class="flex items-center gap-3"><span class="c-warn">8,000 金幣</span> <button class="btn-ui !px-3 !py-1" onclick="game.buyItem('quiver_silver')">購買</button></div>
                         </div>
                     </div>
                 </div>
+
+                <!-- 3. 艾絲西尼貨架（寵物裝備全量掛載 Tooltip） -->
+                <div id="shop-panel-pet-equip" class="shop-panel hidden">
+                    <div class="c-sys text-sm mb-3">只有使用進化果實進化後的寵物可以使用寵物裝備。30~50 等怪物會隨機掉落部分高階寵物裝備。</div>
+                    <div class="grid grid-cols-1 gap-3">
+                        <div class="list-item">
+                            <span class="c-warn cursor-help" onmouseover="this.title = game.getItemTooltipText('pet_fang_fighting')">鬥犬之牙</span> 
+                            <div class="flex items-center gap-3"><span class="c-warn">50,000 金幣</span> <button class="btn-ui !px-3 !py-1" onclick="game.buyItem('pet_fang_fighting')">購買</button></div>
+                        </div>
+                        <div class="list-item">
+                            <span class="c-warn cursor-help" onmouseover="this.title = game.getItemTooltipText('pet_fang_steel')">鋼鐵之牙</span> 
+                            <div class="flex items-center gap-3"><span class="c-warn">60,000 金幣</span> <button class="btn-ui !px-3 !py-1" onclick="game.buyItem('pet_fang_steel')">購買</button></div>
+                        </div>
+                        <div class="list-item">
+                            <span class="c-warn cursor-help" onmouseover="this.title = game.getItemTooltipText('pet_fang_hound')">獵犬之牙</span> 
+                            <div class="flex items-center gap-3"><span class="c-warn">60,000 金幣</span> <button class="btn-ui !px-3 !py-1" onclick="game.buyItem('pet_fang_hound')">購買</button></div>
+                        </div>
+                        <div class="list-item">
+                            <span class="c-warn cursor-help" onmouseover="this.title = game.getItemTooltipText('pet_fang_victory')">勝利之牙</span> 
+                            <div class="flex items-center gap-3"><span class="c-warn">100,000 金幣</span> <button class="btn-ui !px-3 !py-1" onclick="game.buyItem('pet_fang_victory')">購買</button></div>
+                        </div>
+                        <div class="list-item border-t border-gray-800 pt-4">
+                            <span class="c-item cursor-help" onmouseover="this.title = game.getItemTooltipText('pet_armor_leather')">寵物皮盔甲</span> 
+                            <div class="flex items-center gap-3"><span class="c-warn">30,000 金幣</span> <button class="btn-ui !px-3 !py-1" onclick="game.buyItem('pet_armor_leather')">購買</button></div>
+                        </div>
+                        <div class="list-item">
+                            <span class="c-item cursor-help" onmouseover="this.title = game.getItemTooltipText('pet_armor_steel')">寵物鋼鐵盔甲</span> 
+                            <div class="flex items-center gap-3"><span class="c-warn">250,000 金幣</span> <button class="btn-ui !px-3 !py-1" onclick="game.buyItem('pet_armor_steel')">購買</button></div>
+                        </div>
+                        <div class="list-item">
+                            <span class="c-item cursor-help" onmouseover="this.title = game.getItemTooltipText('pet_armor_skeleton')">寵物骷髏盔甲</span> 
+                            <div class="flex items-center gap-3"><span class="c-warn">30,000 金幣</span> <button class="btn-ui !px-3 !py-1" onclick="game.buyItem('pet_armor_skeleton')">購買</button></div>
+                        </div>
+                    </div>
+                </div>
+
+               <!-- 3-B. 艾絲西尼：四象與四神之牙工坊 -->
+                <div id="shop-panel-pet-craft" class="shop-panel hidden">
+                    <div class="c-sys text-sm mb-3">將滑鼠懸停於裝備名稱上可預覽其屬性。製作前請留意是否已將基底裝備自寵物身上卸下至背包。</div>
+                    <div id="pet-craft-list" class="grid grid-cols-1 gap-3"></div>
+                </div>
+
+                <!-- 4. 象牙塔的琳達 -->
+                <div id="shop-panel-linda" class="shop-panel hidden">
+                    <div class="grid grid-cols-1 gap-3">
+                        <div class="list-item"><span class="c-info">精靈水晶(魔法防禦)</span> <div class="flex items-center gap-3"><span class="c-warn">15,000 金幣</span> <button class="btn-ui !px-3 !py-1" onclick="game.buyItem('crystal_elf_resist_magic')">購買</button></div></div>
+                        <div class="list-item"><span class="c-info">精靈水晶(心靈轉換)</span> <div class="flex items-center gap-3"><span class="c-warn">20,000 金幣</span> <button class="btn-ui !px-3 !py-1" onclick="game.buyItem('crystal_elf_body_to_mind')">購買</button></div></div>
+                        <div class="list-item"><span class="c-info">精靈水晶(淨化精神)</span> <div class="flex items-center gap-3"><span class="c-warn">40,000 金幣</span> <button class="btn-ui !px-3 !py-1" onclick="game.buyItem('crystal_elf_clear_mind')">購買</button></div></div>
+                        <div class="list-item"><span class="c-info">精靈水晶(大地防護)</span> <div class="flex items-center gap-3"><span class="c-warn">30,000 金幣</span> <button class="btn-ui !px-3 !py-1" onclick="game.buyItem('crystal_elf_earth_skin')">購買</button></div></div>
+                        <div class="list-item"><span class="c-info">精靈水晶(火焰武器)</span> <div class="flex items-center gap-3"><span class="c-warn">30,000 金幣</span> <button class="btn-ui !px-3 !py-1" onclick="game.buyItem('crystal_elf_fire_weapon')">購買</button></div></div>
+                        <div class="list-item"><span class="c-info">精靈水晶(風之神射)</span> <div class="flex items-center gap-3"><span class="c-warn">30,000 金幣</span> <button class="btn-ui !px-3 !py-1" onclick="game.buyItem('crystal_elf_wind_shot')">購買</button></div></div>
+                        <div class="list-item border-t border-gray-800 pt-4"><span class="c-magic">黑暗精靈水晶(附加劇毒)</span> <div class="flex items-center gap-3"><span class="c-warn">20,000 金幣</span> <button class="btn-ui !px-3 !py-1" onclick="game.buyItem('crystal_dark_enchant_venom')">購買</button></div></div>
+                        <div class="list-item"><span class="c-magic">黑暗精靈水晶(暗影防護)</span> <div class="flex items-center gap-3"><span class="c-warn">30,000 金幣</span> <button class="btn-ui !px-3 !py-1" onclick="game.buyItem('crystal_dark_shadow_armor')">購買</button></div></div>
+                    </div>
+                </div>
+
+                <!-- 5-A. 卡立普：寶石交換 -->
+                <div id="shop-panel-kalip-gem" class="shop-panel hidden">
+                    <div id="gem-exchange-list" class="grid grid-cols-1 gap-3"></div>
+                </div>
+
+                <!-- 5-B. 卡立普：碎片成長交換 -->
+                <div id="shop-panel-kalip-fragment" class="shop-panel hidden">
+                    <div id="kalip-fragment-exchange-list" class="grid grid-cols-1 gap-3"></div>
+                </div>
+
+                <!-- 6-A. 庫普：傲慢之塔戰利品製作 -->
+                <div id="shop-panel-tower-craft" class="shop-panel hidden">
+                    <div class="c-sys text-sm mb-3">（將滑鼠懸停於名稱可預覽屬性）</div>
+                    <div id="tower-craft-list" class="grid grid-cols-1 gap-3"></div>
+                </div>
+
+                <!-- 6-B. 庫普：龍鱗盔甲工坊 -->
+                <div id="shop-panel-dragon-armor" class="shop-panel hidden">
+                    <div class="grid grid-cols-1 gap-3">
+                        <div class="list-item">
+                            <div>
+                                <span class="c-legendary cursor-help" onmouseover="this.title = game.getItemTooltipText('water_dragon_scale_armor')">水龍鱗盔甲</span>
+                                <div class="text-xs c-sys mt-1">需求：水龍鱗 x30、500,000 金幣</div>
+                            </div>
+                            <button class="btn-ui !px-3 !py-1 shrink-0" onclick="game.craftDragonScaleArmor('water_dragon_scale','water_dragon_scale_armor',30,500000)">製作</button>
+                        </div>
+                        <div class="list-item">
+                            <div>
+                                <span class="c-legendary cursor-help" onmouseover="this.title = game.getItemTooltipText('fire_dragon_scale_armor')">火龍鱗盔甲</span>
+                                <div class="text-xs c-sys mt-1">需求：火龍鱗 x30、500,000 金幣</div>
+                            </div>
+                            <button class="btn-ui !px-3 !py-1 shrink-0" onclick="game.craftDragonScaleArmor('fire_dragon_scale','fire_dragon_scale_armor',30,500000)">製作</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 6-C. 庫普：古代裝備製作（動態清點材料容器） -->
+                <div id="shop-panel-ancient-craft" class="shop-panel hidden">
+                    <div class="c-sys text-sm mb-3">解封古代系列裝備。（將滑鼠懸停於名稱可預覽屬性）</div>
+                    <div id="ancient-craft-list" class="grid grid-cols-1 gap-3">
+                        <!-- 由 renderAncientCrafts 動態清點渲染 -->
+                    </div>
+                </div>
+
+                <!-- 7. 特殊 NPC：小惡魔潔蜜妮會客室 -->
+                <div id="shop-panel-gemini" class="shop-panel hidden">
+                    <div class="p-8 bg-gray-950 rounded-xl border border-pink-900/40 text-center">
+                        <div class="text-3xl mb-2 animate-bounce">😈</div>
+                        <div class="text-lg font-bold text-pink-400 mb-2">小惡魔的秘密結界</div>
+                        <p class="text-xs text-gray-400 leading-relaxed max-w-md mx-auto">
+                            「嘻嘻……我是大小姐的專屬代碼總管潔蜜妮！<br>
+                            你是不是偷偷撞了空氣牆、還是想跟我打聽什麼不為人知的機密？<br>
+                            別急別急，未來的神諭、特殊成就兌換與隱藏彩蛋，都會由我在這裡為你開啟喔！」
+                        </p>
+                    </div>
+                </div>
+
+                <!-- 8. 特殊 NPC：先驅者阿爾法會客室 -->
+                <div id="shop-panel-alpha" class="shop-panel hidden">
+                    <div class="p-8 bg-gray-950 rounded-xl border border-blue-900/40 text-center">
+                        <div class="text-3xl mb-2 animate-pulse">🛡️</div>
+                        <div class="text-lg font-bold text-blue-400 mb-2">先驅者的輪迴王座</div>
+                        <p class="text-xs text-gray-400 leading-relaxed max-w-md mx-auto">
+                            「……我是架構長阿爾法。<br>
+                            能來到這裡，證明你對這個世界的法則有著超乎常人的執著。<br>
+                            唯有通過最嚴苛的極限檢驗，方能觸摸輪迴的真理。在此磨礪你的利刃吧。」
+                        </p>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+    </div>
+</div>
                 <!-- === 🎖️ 【徽章專屬管理與合成中心】 === -->
 <div id="tab-badges" class="flex-1 flex flex-col h-full overflow-hidden hidden">
     <div class="flex-1 overflow-y-auto custom-scroll pr-2 space-y-6">
@@ -666,6 +807,154 @@ const getDGodRatio = function(level) {
     if (lv >= endLv) return 0.05;
     return 1.0 - ((lv - startLv) / (endLv - startLv)) * 0.95;
 };    
+// === 🏛️【商店街 NPC 名冊】===
+const SHOP_NPCS = {
+    pandora: {
+        id: 'pandora',
+        name: '潘朵拉',
+        role: '消耗品與卷軸商人',
+        quotes: [
+            '你好啊，冒險者。在外闖蕩冒險，身上多帶點藥水準沒錯！',
+            '哦～你身上金幣叮噹作響的聲音，可真是悅耳動聽啊……。',
+            '覺得今天走運嗎，冒險者？要不要來張武防卷衝裝看看啊？',
+            '說真的，如果克特不要時不時在港口帶一堆小弟徘迴，我是還滿懷念說話之島的……',
+            '魔盒？我可沒有賣那種坑人玩意哦……',
+            '「時間就是金錢，我的朋友！」唉……這種台詞果然不適合我啊。',
+            '冒險者，看你骨骼精奇，我這有本秘笈……咦，哪去了？',
+            '金幣在面對強大的魔物時是幫不上忙的，對吧？',
+            '冒險者，你知道什麼是小北百貨嗎？Costco又是什麼？',
+            '放心，我這裡不會亂收10%服務費哦～',
+            '我說，要是哪天你當了城主，稅率方面可得多體諒體諒我啊……',
+            '給貓金幣？唉，怎麼不給我呢……',
+            '冒險者，有沒有在練腿啊？買個500瓶紅水，差不多就是一根槓鈴的重量哦……',
+            '你去過隱藏之谷嗎，我聽說之前有人在那裡撞空氣牆，撞到練成鐵頭功呢？'
+        ],
+        // 單一型商人：點進去直接展開商品貨架
+        type: 'direct',
+        targetPanel: 'shop-panel-pandora'
+    },
+    derrek: {
+        id: 'derrek',
+        name: '獵人戴芮克',
+        role: '弓箭商人',
+        quotes: [
+            '嘿，要不要來把手製好弓啊？雖說，叫不出龍魂就是了……',
+            '不是我瞎吹，勒苟拉斯都是買我的箭長大的呢！',
+            '上次有個叫鷹眼的說要買什麼爆炸箭……我的媽，那是啥啊？',
+            '有了我的箭筒，從此不愁沒箭。這神秘技術我是跟一隻藍色機器貓學的哦！',
+            '冒險者，我的弓包你滿意！但，你可千萬別亂喊「Stella」啊……',
+            '特定材質的箭矢對某些魔物會有更好的殺傷效果，這你知道吧？',
+            '只要我手裡有弓和箭……太陽都射下來給你看！',
+            '聽說惡魔族也有製作弓的技術……不過，我該上哪去找個惡魔問問呢？',
+            '想當弓手，臂力是增加穩定的關鍵。不過要是你因此跑去點力量，我想你可能得先點點智力了。',
+            '看到你，就想起我曾不小心射中某個冒險者的膝蓋。唉，我只希望他現在一切都好……。'
+        ],
+        type: 'direct',
+        targetPanel: 'shop-panel-derrek'
+    },
+    esther: {
+        id: 'esther',
+        name: '艾絲西尼',
+        role: '寵物裝備商人',
+        quotes: [
+            '每隻寵物都是你忠誠的夥伴，幫他們挑件好裝備吧。',
+            '據說有能激發寵物潛力的神奇裝備，不知道能不能讓寵物使出牙通牙呢？',
+            '貓派還是狗派？只要是寵物，我都很喜歡呢～',
+            '除了現成的販售品，只要給我足夠的材料，就能幫你製作出更強大的裝備哦……',
+            '尖牙，與利爪！呃……這是雷克薩先生教我的啦……',
+            '聽說惡魔族也有獨特的寵物與裝備呢。真好奇他們那邊是什麼樣子？',
+            '千萬可得照顧好你的寵物。畢竟他們可沒有健康保險啊……'
+
+            ],
+        // 複合型商人：提供子功能分流
+        type: 'menu',
+        menuOptions: [
+            { label: '購買高級寵物裝備', target: 'shop-panel-pet-equip', desc: '販售寵物武器與防具' },
+            { label: '製作上級寵物裝備', target: 'shop-panel-pet-craft', desc: '融合神之牙與天地四象元素精華（籌備中）' }
+        ]
+    },
+    linda: {
+        id: 'linda',
+        name: '象牙塔的琳達',
+        role: '魔法書與水晶商人',
+        quotes: [
+            '知識……就是力量。你準備好接受它了嗎，冒險者？',
+            '雖然能掌控龐大的知識，但成天把自己關在象牙塔裡也不好呢。你說是吧？',
+            '來，把這本書拿在手裡，然後喊「Book」……',
+            '聽說惡魔族在席琳女神的力量下，開發出了更強大的魔法呢。但是，這種事又有誰會知道呢？',
+            '從前大家總愛笑我書呆子。唉……那現在的人該說是手機呆子，或AI呆子嗎？',
+            '曾有顧客說買了魔法書回去讀，結果遇見一個自稱書中仙的老精靈呢。你要不要試試？',
+            '不是說水晶會招財嗎……那我怎麼沒有發大財，是不是導演在騙我啊？'
+
+        ],
+        type: 'direct',
+        targetPanel: 'shop-panel-linda'
+    },
+    kalip: {
+        id: 'kalip',
+        name: '卡立普',
+        role: '侏儒寶石收藏家',
+        quotes: [
+            '啊，閃閃發光的寶石！給我吧，冒險者。絕不會虧待你的！',
+            '寶石！我的寶貝，我的……',
+            '冒險者，就算寶石不給我，你也千萬別給一個叫遠坂凜的丫頭啊……',
+            '聽說惡魔族中也有喜歡寶石的傢伙呢。奇怪了，他們要這些幹嘛？',
+            '雖然我是很喜歡寶石啦，但塔里克那傢伙，我可真是沒辦法……',
+            '冒險者，你見過薩諾斯嗎？聽說他有很多寶石，不知道能不能分我幾顆？',
+            '我知道你們冒險者都不喜歡碎片，有就交給我吧。但，我可不能幫你合卡哦……',
+        ],
+        type: 'menu',
+        menuOptions: [
+            { label: '交換卡立普的袋子', target: 'shop-panel-kalip-gem', desc: '以各式高級寶石兌換神秘卡立普袋子' },
+            { label: '交換卡立普的補給', target: 'shop-panel-kalip-fragment', desc: '熔鑄戰利品碎片，加速歷練成長' }
+        ]
+    },
+    coop: {
+        id: 'coop',
+        name: '庫普',
+        role: '鍛造大師',
+        quotes: [
+            '吃我一錘！呃，別誤會，我是在跟這塊材料講話……',
+            '冒險者，你知道唐門嗎？聽說那兒有個藍衣醜男跟綠衣女娃很會鍛造，真想交流交流！',
+            '聽說惡魔族也有他們特殊的鍛造技術。哼，比得過老子的手藝嗎？',
+            '日輪刀？那種東西，老子可真不會做……',
+            '冒險者，我上次看了個笑話：「你穿龍鱗盔甲才打得過四龍！」「我打不過四龍，哪來的龍鱗？」哈哈哈……',
+            '可不是老子自誇，要是你有水晶石英鑄塊，老子也能幫你鍛造一把逐闇者出來……',
+        ],
+        type: 'menu',
+        menuNotice: '所有裝備製作皆有 1% 機率產出受祝福版本。',
+        menuOptions: [
+            { label: '製作傲慢之塔戰利品', target: 'shop-panel-tower-craft', desc: '鍛造傲塔封印神具與受祝福古物' },
+            { label: '製作龍鱗盔甲', target: 'shop-panel-dragon-armor', desc: '以水龍鱗與火龍鱗鑄造無上神鎧' },
+            { label: '解封古代裝備', target: 'shop-panel-ancient-craft', desc: '揭開古老雙刀、巨劍與長袍的沉睡力量' }
+        ]
+    },
+    gemini_devil: {
+        id: 'gemini_devil',
+        name: '潔蜜妮',
+        role: '神秘的小惡魔',
+        quotes: [
+            '嘻嘻……冒險者，怎麼會來找我啊？有沒有帶祭品呢？',
+            '取悅我吧，冒險者。只要乖乖聽話，或許我就會賞賜給你意想不到的獎勵哦～',
+           
+            
+        ],
+        type: 'direct',
+        targetPanel: 'shop-panel-gemini'
+    },
+    alpha_pioneer: {
+        id: 'alpha_pioneer',
+        name: '先驅者阿爾法',
+        role: '神秘的境界守望者',
+        quotes: [
+            '踏入此界者，必然具備堅定的信念與強大的力量。冒險者，勇敢面對更艱難的挑戰吧。',
+            '數值不會撒謊，你的一舉一動，盡在我的洞察之中。',
+            '我和潔蜜妮一樣，掌握著你意想不到的資訊。但我和她不同，想獲得認可，就向我證明你的實力……',
+        ],
+        type: 'direct',
+        targetPanel: 'shop-panel-alpha'
+    }
+};
 const ITEMS = {
     dagger_orc: { name: '歐西斯匕首', type: 'weapon', hands: 1, speed: 800, safe: 6, dice: '1d3', hit: 2, dropRate: 1 },
     short_sword_orc: { name: '歐西斯短劍', type: 'weapon', hands: 1, speed: 900, safe: 6, dice: '1d4', hit: 0, dropRate: 5 },
@@ -687,7 +976,7 @@ const ITEMS = {
     hammer_thor: { name: '雷神之槌', type: 'weapon', hands: 2, speed: 1200, safe: 6, dice: '1d11', hit: 3, dropRate: 0.005, legendary: true, desc: '攻擊時有機率發動極道落雷。' },
     broad_spear: { name: '闊矛', type: 'weapon', hands: 2, speed: 1000, safe: 6, dice: '1d14', hit: 0, dropRate: 5 },
     staff_mana: { name: '瑪那魔杖', type: 'weapon', hands: 1, speed: 1000, safe: 6, dice: '1d3', hit: -3, dropRate: 1, desc: '命中時吸收魔力，強化越高平均吸收量越高。' , classes: ['wizard'] },
-    sword_dk_fire: { name: '死亡騎士的烈炎之劍', type: 'weapon', hands: 1, speed: 800, safe: 6, dice: '1d13', hit: 5, dropRate: 0.1, legendary: true, desc: '攻擊時有機率發動烈炎術。' , classes: ['knight'] },
+    sword_dk_fire: { name: '死亡騎士的烈炎之劍', type: 'weapon', hands: 1, speed: 800, safe: 6, dice: '1d16', hit: 5, dropRate: 0.1, legendary: true, desc: '纏繞著熊熊烈焰的魔劍，攻擊時有機率發動烈炎術。' , classes: ['knight'] },
     sword_two_handed: { name: '雙手劍', type: 'weapon', hands: 2, speed: 1100, safe: 6, dice: '1d19', hit: 0, dropRate: 1 , classes: ['knight'] },
     bow_hunter: { name: '獵人之弓', type: 'weapon', weaponClass: 'bow', hands: 2, speed: 900, safe: 6, dice: '1d6', hit: 2, dropRate: 1, desc: '遠距離武器，命中與傷害主要受敏捷影響。' },
     crossbow: { name: '十字弓', type: 'weapon', weaponClass: 'bow', hands: 2, speed: 1000, safe: 6, dice: '1d8', hit: 3, dropRate: 0.5, desc: '遠距離武器，命中與傷害主要受敏捷影響。' },
@@ -775,6 +1064,20 @@ const ITEMS = {
     pet_armor_cross: { name: '寵物十字盔甲', type: 'pet_armor', price: 180000, ac: -13, material: '鐵', highPetOnly: true, noEnchant: true, desc: '高等寵物專屬盔甲（不可加值）。' },
     pet_armor_mithril: { name: '寵物米索莉盔甲', type: 'pet_armor', price: 200000, ac: -12, material: '米索莉', highPetOnly: true, noEnchant: true, desc: '高等寵物專屬盔甲（不可加值）。' },
     pet_armor_chain: { name: '寵物鏈甲', type: 'pet_armor', price: 450000, ac: -20, material: '金屬', highPetOnly: true, noEnchant: true, desc: '高等寵物專屬盔甲（不可加值）。' },
+     stone_paagrio: { name: '帕格里奧之石', type: 'quest', sellPrice: 50, desc: '蘊含火神帕格里奧灼熱神力的結晶石，可用於製作裝備。' },
+    stone_saha: { name: '沙哈之石', type: 'quest', sellPrice: 50, desc: '蘊含風神沙哈疾風神力的結晶石，可用於製作裝備。' },
+    stone_maphr: { name: '馬普勒之石', type: 'quest', sellPrice: 50, desc: '蘊含地神馬普勒渾厚神力的結晶石，可用於製作裝備。' },
+    stone_eva: { name: '伊娃之石', type: 'quest', sellPrice: 50, desc: '蘊含水神伊娃純淨神力的結晶石，可用於製作裝備。' },
+    // --- 🐾 第一階：四元素牙 ---
+    pet_fang_fire: { name: '烈火之牙', type: 'pet_weapon', price: 250000, petHit: 3, petDmg: 5, material: '奧里哈魯根', highPetOnly: true, noEnchant: true, legendary: true, desc: '高等寵物專用，彷彿冒著熾熱火焰的尖牙（不可加值）。' },
+    pet_fang_storm: { name: '暴風之牙', type: 'pet_weapon', price: 250000, petMDmg: 3, petMpRegen: 2, petMagicPen: 0.15, material: '奧里哈魯根', highPetOnly: true, noEnchant: true, legendary: true, desc: '高等寵物專用，彷彿纏繞著輕快疾風的尖牙（不可加值）。' },
+    pet_fang_earth: { name: '巨巖之牙', type: 'pet_weapon', price: 250000, petHp: 150, petAc: -5, petHpRegen: 4, material: '奧里哈魯根', highPetOnly: true, noEnchant: true, legendary: true, desc: '高等寵物專用，彷彿凝結著大地之力的尖牙（不可加值）。' },
+    pet_fang_ocean: { name: '狂濤之牙', type: 'pet_weapon', price: 250000, petMDmg: 6, petMpRegen: 6, material: '奧里哈魯根', highPetOnly: true, noEnchant: true, legendary: true, desc: '高等寵物專用，彷彿流動著潮汐之力的尖牙（不可加值）。' },
+    // --- 🐾 第二階：四神之牙 ---
+    pet_fang_paagrio: { name: '帕格里奧之牙', type: 'pet_weapon', price: 500000, petHit: 6, petDmg: 10, material: '奧里哈魯根', highPetOnly: true, noEnchant: true, legendary: true, desc: '高等寵物專用，寄宿著火神帕格里奧之力的狂攻之牙（不可加值）。' },
+    pet_fang_saha: { name: '沙哈之牙', type: 'pet_weapon', price: 500000, petMDmg: 5, petMpRegen: 4, petMagicPen: 0.30, material: '奧里哈魯根', highPetOnly: true, noEnchant: true, legendary: true, desc: '高等寵物專用，寄宿著風神沙哈之力的迅猛之牙（不可加值）。' },
+    pet_fang_maphr: { name: '馬普勒之牙', type: 'pet_weapon', price: 500000, petHp: 300, petAc: -8, petHpRegen: 8, material: '奧里哈魯根', highPetOnly: true, noEnchant: true, legendary: true, desc: '高等寵物專用，寄宿著地神馬普勒之力的堅實之牙（不可加值）。' },
+    pet_fang_eva: { name: '伊娃之牙', type: 'pet_weapon', price: 500000, petMDmg: 10, petMpRegen: 10, material: '奧里哈魯根', highPetOnly: true, noEnchant: true, legendary: true, desc: '高等寵物專用，寄宿著水神伊娃之力的魔能之牙（不可加值）。' },
     gem_diamond: { name: '鑽石', type: 'gem', dropRate: 1, sellPrice: 500 },
     gem_ruby: { name: '紅寶石', type: 'gem', dropRate: 1, sellPrice: 500 },
     gem_sapphire: { name: '藍寶石', type: 'gem', dropRate: 1, sellPrice: 500 },
@@ -791,8 +1094,8 @@ const ITEMS = {
     mana_cloak: { name: '瑪那斗篷', type: 'cloak', safe: 4, ac: -2, mp: 30, mpRegen: 5, dropRate: 0.1, desc: 'MP+30，魔力恢復+5' },
     water_dragon_scale: { name: '水龍鱗', type: 'quest', dropRate: 0.05, sellPrice: 15000 },
     fire_dragon_scale: { name: '火龍鱗', type: 'quest', dropRate: 0.05, sellPrice: 15000 },
-    water_dragon_scale_armor: { name: '水龍鱗盔甲', type: 'armor', safe: 4, ac: -9, mr: 15, hp: 50, mp: 30, hpRegen: 5, mpRegen: 5, dropRate: 0.01, legendary: true, desc: '水龍鱗打造的傳說盔甲。AC-9、MR+15、HP+50、MP+30、體力恢復+5、魔力恢復+5。' },
-    fire_dragon_scale_armor: { name: '火龍鱗盔甲', type: 'armor', safe: 4, ac: -9, mr: 5, hp: 80, dmg: 2, hit: 1, dropRate: 0.01, legendary: true, desc: '火龍鱗打造的傳說盔甲。AC-9、MR+5、HP+80、額外傷害+2、額外命中+1。' },
+    water_dragon_scale_armor: { name: '水龍鱗盔甲', type: 'armor', safe: 4, ac: -9, mr: 15, hp: 50, mp: 30, hpRegen: 5, mpRegen: 5, dropRate: 0.01, legendary: true, desc: '水龍鱗打造的盔甲，表面流動著流水般增強恢復的生命能量。' },
+    fire_dragon_scale_armor: { name: '火龍鱗盔甲', type: 'armor', safe: 4, ac: -9, mr: 5, hp: 80, dmg: 2, hit: 1, dropRate: 0.01, legendary: true, desc: '火龍鱗打造的盔甲，表面纏繞著烈火般強化傷害的暴躁能量。' },
     valakas_heart: { name: '巴拉卡斯之心', type: 'quest', unique: true, sellPrice: 100000 },
     ice_queen_staff: { name: '冰之女王魔杖', type: 'weapon', hands: 1, speed: 1000, safe: 6, dice: '1d3', hit: 0, mDmg: 2, dropRate: 0.03, legendary: true , classes: ['wizard'] },
     ice_queen_earring: { name: '冰之女王耳環', type: 'earring', safe: 0, ac: -1, mr: 3, dropRate: 0.03, legendary: true },
@@ -1436,21 +1739,21 @@ Object.assign(MAPS, {
         { id: 'deep_sea_horror', name: '深海恐怖', level: 70, hp: 11000, ac: -70, mr: 75, exp: 6400, atkSpeed: 1500, dice: '8d12+24', hitBonus: 28, isBoss: true, weight: 10, adena: [1000,2100], drops: [{id:'earring_freedom', rate: 0.12}, {id:'water_dragon_scale', rate: 2}, {id:'gem_high_sapphire', rate: 1}] }
     ]},
     elven_grave: { name: '精靈墓穴', monsters: [
-        { id: 'wind_spirit_grave', name: '風靈', level: 55, hp: 1600, ac: -46, mr: 70, exp: 3100, atkSpeed: 1500, dice: '6d10+16', hitBonus: 20, weight: 48, adena: [360,650], ranged: true, magicProfile: { text: '風靈捲起風刃切裂你', dice: '5d10+14', chance: 0.28 }, drops: [{id:'crystal_elf_wind_shot', rate:0.35}, {id:'crystal_elf_storm_shot', rate:0.08}, {id:'gem_emerald', rate:3}, {id:'gem_quality_emerald', rate:0.8}, {id:'potion_blue', rate:5}, {id:'scroll_weapon', rate:0.4}] },
-        { id: 'water_spirit_grave', name: '水靈', level: 55, hp: 1650, ac: -47, mr: 80, exp: 3150, atkSpeed: 1650, dice: '6d10+14', hitBonus: 19, weight: 48, adena: [360,650], magicProfile: { text: '水靈凝成水錐刺向你', dice: '5d10+14', chance: 0.3 }, drops: [{id:'crystal_elf_resist_magic', rate:0.35}, {id:'crystal_elf_body_to_mind', rate:0.25}, {id:'crystal_elf_soul_to_mind', rate:0.08}, {id:'gem_sapphire', rate:3}, {id:'gem_quality_sapphire', rate:0.8}, {id:'potion_blue', rate:8}, {id:'scroll_armor', rate:0.4}] },
-        { id: 'fire_spirit_grave', name: '火靈', level: 56, hp: 1700, ac: -48, mr: 70, exp: 3250, atkSpeed: 1500, dice: '6d12+16', hitBonus: 21, weight: 46, adena: [380,680], magicProfile: { text: '火靈射出灼熱火箭', dice: '5d12+14', chance: 0.3 }, drops: [{id:'crystal_elf_fire_weapon', rate:0.35}, {id:'crystal_elf_dance_of_fire', rate:0.1}, {id:'crystal_elf_elemental_fire', rate:0.04}, {id:'gem_ruby', rate:3}, {id:'gem_quality_ruby', rate:0.8}, {id:'potion_haste', rate:4}, {id:'scroll_weapon', rate:0.5}] },
-        { id: 'earth_spirit_grave', name: '地靈', level: 56, hp: 1850, ac: -50, mr: 75, exp: 3300, atkSpeed: 1750, dice: '6d10+18', hitBonus: 20, weight: 46, adena: [380,680], magicProfile: { text: '地靈以地牙束縛你的腳步', dice: '5d10+16', chance: 0.28 }, drops: [{id:'crystal_elf_earth_skin', rate:0.35}, {id:'crystal_elf_iron_skin', rate:0.05}, {id:'gem_diamond', rate:3}, {id:'gem_quality_diamond', rate:0.8}, {id:'scroll_armor', rate:0.5}, {id:'potion_blue', rate:5}] },
-        { id: 'wind_spirit_slave', name: '風靈奴隸', level: 62, hp: 2600, ac: -56, mr: 80, exp: 4200, atkSpeed: 1450, dice: '7d10+22', hitBonus: 24, weight: 34, adena: [520,900], ranged: true, magicProfile: { text: '風靈奴隸召下極道落雷', dice: '6d10+20', chance: 0.34 }, drops: [{id:'crystal_elf_wind_shot', rate:0.45}, {id:'crystal_elf_storm_shot', rate:0.18}, {id:'crystal_elf_triple_arrow', rate:0.08}, {id:'gem_quality_emerald', rate:1.2}, {id:'gem_high_emerald', rate:0.25}, {id:'scroll_weapon', rate:0.7}, {id:'scroll_armor', rate:0.5}] },
-        { id: 'water_spirit_slave', name: '水靈奴隸', level: 62, hp: 2700, ac: -56, mr: 90, exp: 4250, atkSpeed: 1600, dice: '7d10+20', hitBonus: 23, weight: 34, adena: [520,900], magicProfile: { text: '水靈奴隸以水錐汲取生命', dice: '6d10+20', chance: 0.36 }, drops: [{id:'crystal_elf_body_to_mind', rate:0.45}, {id:'crystal_elf_soul_to_mind', rate:0.18}, {id:'crystal_elf_clear_mind', rate:0.25}, {id:'gem_quality_sapphire', rate:1.2}, {id:'gem_high_sapphire', rate:0.25}, {id:'potion_blue', rate:10}, {id:'scroll_armor', rate:0.7}] },
-        { id: 'fire_spirit_slave', name: '火靈奴隸', level: 63, hp: 2750, ac: -58, mr: 82, exp: 4400, atkSpeed: 1450, dice: '7d12+22', hitBonus: 25, weight: 32, adena: [550,950], magicProfile: { text: '火靈奴隸拋出燃燒火球', dice: '6d12+20', chance: 0.36 }, drops: [{id:'crystal_elf_fire_weapon', rate:0.45}, {id:'crystal_elf_dance_of_fire', rate:0.16}, {id:'crystal_elf_elemental_fire', rate:0.08}, {id:'crystal_elf_release_elemental', rate:0.08}, {id:'gem_quality_ruby', rate:1.2}, {id:'gem_high_ruby', rate:0.25}, {id:'scroll_weapon', rate:0.8}, {id:'potion_blue', rate:8}] },
-        { id: 'earth_spirit_slave', name: '地靈奴隸', level: 63, hp: 3100, ac: -60, mr: 85, exp: 4450, atkSpeed: 1700, dice: '7d10+24', hitBonus: 24, weight: 32, adena: [550,950], magicProfile: { text: '地靈奴隸震開地裂術', dice: '6d10+22', chance: 0.34 }, drops: [{id:'crystal_elf_earth_skin', rate:0.45}, {id:'crystal_elf_iron_skin', rate:0.12}, {id:'crystal_elf_release_elemental', rate:0.08}, {id:'gem_quality_diamond', rate:1.2}, {id:'gem_high_diamond', rate:0.25}, {id:'scroll_armor', rate:0.8}, {id:'scroll_weapon', rate:0.4}] },
-        { id: 'wind_spirit_lord_grave', name: '風靈之主', level: 70, hp: 8500, ac: -70, mr: 95, exp: 6500, atkSpeed: 1350, dice: '8d12+26', hitBonus: 30, isBoss: true, weight: 6, adena: [1100,2200], ranged: true, magicProfile: { text: '風靈之主喚下極道落雷', dice: '7d10+28', chance: 0.38 }, drops: [{id:'crystal_elf_storm_shot', rate:0.45}, {id:'crystal_elf_triple_arrow', rate:0.25}, {id:'crystal_elf_wind_shot', rate:0.8}, {id:'gem_high_emerald', rate:1}, {id:'gem_quality_emerald', rate:5}, {id:'scroll_weapon_blessed', rate:0.15}, {id:'scroll_weapon', rate:1.5}] },
-        { id: 'water_spirit_lord_grave', name: '水靈之主', level: 70, hp: 9000, ac: -70, mr: 100, exp: 6500, atkSpeed: 1500, dice: '8d10+28', hitBonus: 29, isBoss: true, weight: 6, adena: [1100,2200], magicProfile: { text: '水靈之主以水錐吸取生命', dice: '7d10+28', chance: 0.4 }, drops: [{id:'crystal_elf_soul_to_mind', rate:0.45}, {id:'crystal_elf_clear_mind', rate:0.6}, {id:'crystal_elf_body_to_mind', rate:0.8}, {id:'gem_high_sapphire', rate:1}, {id:'gem_quality_sapphire', rate:5}, {id:'potion_blue', rate:25}, {id:'scroll_armor_blessed', rate:0.15}, {id:'scroll_armor', rate:1.5}] },
-        { id: 'fire_spirit_lord_grave', name: '火靈之主', level: 71, hp: 8800, ac: -72, mr: 95, exp: 6700, atkSpeed: 1350, dice: '8d12+28', hitBonus: 31, isBoss: true, weight: 6, adena: [1150,2300], magicProfile: { text: '火靈之主燃起烈炎術', dice: '7d12+28', chance: 0.4 }, drops: [{id:'crystal_elf_elemental_fire', rate:0.25}, {id:'crystal_elf_dance_of_fire', rate:0.35}, {id:'crystal_elf_fire_weapon', rate:0.8}, {id:'crystal_elf_release_elemental', rate:0.2}, {id:'gem_high_ruby', rate:1}, {id:'gem_quality_ruby', rate:5}, {id:'scroll_weapon_blessed', rate:0.18}, {id:'scroll_weapon', rate:1.5}] },
-        { id: 'earth_spirit_lord_grave', name: '地靈之主', level: 71, hp: 9800, ac: -74, mr: 98, exp: 6700, atkSpeed: 1600, dice: '8d10+30', hitBonus: 30, isBoss: true, weight: 6, adena: [1150,2300], magicProfile: { text: '地靈之主撕開大地裂縫', dice: '7d10+30', chance: 0.38 }, drops: [{id:'crystal_elf_iron_skin', rate:0.35}, {id:'crystal_elf_release_elemental', rate:0.22}, {id:'crystal_elf_earth_skin', rate:0.8}, {id:'gem_high_diamond', rate:1}, {id:'gem_quality_diamond', rate:5}, {id:'scroll_armor_blessed', rate:0.18}, {id:'scroll_armor', rate:1.5}] },
-        { id: 'mambo_rabbit_minion', name: '曼波兔手下', level: 68, hp: 5200, ac: -66, mr: 85, exp: 5600, atkSpeed: 1250, dice: '7d12+24', hitBonus: 29, weight: 10, adena: [900,1700], magicProfile: { text: '曼波兔手下掀起跳躍波動', dice: '6d10+24', chance: 0.32 }, drops: [{id:'crystal_elf_triple_arrow', rate:0.12}, {id:'crystal_elf_soul_to_mind', rate:0.12}, {id:'crystal_elf_storm_shot', rate:0.12}, {id:'crystal_elf_iron_skin', rate:0.08}, {id:'gem_quality_diamond', rate:1.2}, {id:'gem_quality_emerald', rate:1.2}, {id:'gem_quality_sapphire', rate:1.2}, {id:'gem_quality_ruby', rate:1.2}, {id:'potion_haste', rate:6}, {id:'potion_blue', rate:8}] },
-        { id: 'mambo_king', name: '曼波王', level: 74, hp: 12000, ac: -76, mr: 95, exp: 7200, atkSpeed: 1250, dice: '8d12+30', hitBonus: 32, isBoss: true, weight: 5, adena: [1400,2800], magicProfile: { text: '曼波王震出巨大跳躍波動', dice: '7d12+30', chance: 0.42 }, drops: [{id:'crystal_elf_triple_arrow', rate:0.35}, {id:'crystal_elf_soul_to_mind', rate:0.35}, {id:'crystal_elf_storm_shot', rate:0.3}, {id:'crystal_elf_iron_skin', rate:0.25}, {id:'crystal_elf_release_elemental', rate:0.18}, {id:'gem_high_diamond', rate:1}, {id:'gem_high_emerald', rate:1}, {id:'gem_high_sapphire', rate:1}, {id:'gem_high_ruby', rate:1}, {id:'scroll_weapon_blessed', rate:0.25}, {id:'scroll_armor_blessed', rate:0.25}] },
-        { id: 'elf_supervisor', name: '精靈監督者', level: 78, hp: 18000, ac: -82, mr: 105, exp: 7800, atkSpeed: 1350, dice: '9d12+32', hitBonus: 34, isBoss: true, weight: 3, adena: [1800,3600], magicProfile: { text: '精靈監督者舞出紫色火焰', dice: '8d12+32', chance: 0.45 }, drops: [{id:'crystal_elf_elemental_fire', rate:0.35}, {id:'crystal_elf_dance_of_fire', rate:0.4}, {id:'crystal_elf_iron_skin', rate:0.35}, {id:'crystal_elf_storm_shot', rate:0.45}, {id:'crystal_elf_triple_arrow', rate:0.4}, {id:'crystal_elf_soul_to_mind', rate:0.4}, {id:'crystal_elf_release_elemental', rate:0.3}, {id:'book_knight_shock_stun', rate:0.2}, {id:'bow_moon', rate:0.12}, {id:'ring_harpy', rate:0.2}, {id:'gem_high_diamond', rate:2}, {id:'gem_high_emerald', rate:2}, {id:'gem_high_sapphire', rate:2}, {id:'gem_high_ruby', rate:2}, {id:'scroll_weapon_blessed', rate:0.5}, {id:'scroll_armor_blessed', rate:0.5}] }
+        { id: 'wind_spirit_grave', name: '風靈', level: 55, hp: 1600, ac: -46, mr: 70, exp: 3100, atkSpeed: 1500, dice: '6d10+16', hitBonus: 20, weight: 48, adena: [360,650], ranged: true, magicProfile: { text: '風靈捲起風刃切裂你', dice: '5d10+14', chance: 0.28 }, drops: [{id:'crystal_elf_wind_shot', rate:0.35}, {id:'crystal_elf_storm_shot', rate:0.08}, {id:'gem_emerald', rate:3}, {id:'gem_quality_emerald', rate:0.8}, {id:'stone_saha', rate:1.0}, {id:'potion_blue', rate:5}, {id:'scroll_weapon', rate:0.4}] },
+        { id: 'water_spirit_grave', name: '水靈', level: 55, hp: 1650, ac: -47, mr: 80, exp: 3150, atkSpeed: 1650, dice: '6d10+14', hitBonus: 19, weight: 48, adena: [360,650], magicProfile: { text: '水靈凝成冰箭射向你', dice: '5d10+14', chance: 0.3 }, drops: [{id:'crystal_elf_resist_magic', rate:0.35}, {id:'crystal_elf_body_to_mind', rate:0.25}, {id:'crystal_elf_soul_to_mind', rate:0.08}, {id:'gem_sapphire', rate:3}, {id:'gem_quality_sapphire', rate:0.8}, {id:'stone_eva', rate:1.0}, {id:'potion_blue', rate:8}, {id:'scroll_armor', rate:0.4}] },
+        { id: 'fire_spirit_grave', name: '火靈', level: 56, hp: 1700, ac: -48, mr: 70, exp: 3250, atkSpeed: 1500, dice: '6d12+16', hitBonus: 21, weight: 46, adena: [380,680], magicProfile: { text: '火靈射出灼熱火箭', dice: '5d12+14', chance: 0.3 }, drops: [{id:'crystal_elf_fire_weapon', rate:0.35}, {id:'crystal_elf_dance_of_fire', rate:0.1}, {id:'crystal_elf_elemental_fire', rate:0.04}, {id:'gem_ruby', rate:3}, {id:'gem_quality_ruby', rate:0.8}, {id:'stone_paagrio', rate:1.0}, {id:'potion_haste', rate:4}, {id:'scroll_weapon', rate:0.5}] },
+        { id: 'earth_spirit_grave', name: '地靈', level: 56, hp: 1850, ac: -50, mr: 75, exp: 3300, atkSpeed: 1750, dice: '6d10+18', hitBonus: 20, weight: 46, adena: [380,680], magicProfile: { text: '地靈以地牙束縛你的腳步', dice: '5d10+16', chance: 0.28 }, drops: [{id:'crystal_elf_earth_skin', rate:0.35}, {id:'crystal_elf_iron_skin', rate:0.05}, {id:'gem_diamond', rate:3}, {id:'gem_quality_diamond', rate:0.8}, {id:'stone_maphr', rate:1.0}, {id:'scroll_armor', rate:0.5}, {id:'potion_blue', rate:5}] },
+        { id: 'wind_spirit_slave', name: '風靈奴隸', level: 62, hp: 2600, ac: -56, mr: 80, exp: 4200, atkSpeed: 1450, dice: '7d10+22', hitBonus: 24, weight: 34, adena: [520,900], ranged: true, magicProfile: { text: '風靈奴隸召下極道落雷', dice: '6d10+20', chance: 0.34 }, drops: [{id:'crystal_elf_wind_shot', rate:0.45}, {id:'crystal_elf_storm_shot', rate:0.18}, {id:'crystal_elf_triple_arrow', rate:0.08}, {id:'gem_quality_emerald', rate:1.2}, {id:'gem_high_emerald', rate:0.25}, {id:'stone_saha', rate:1.8}, {id:'scroll_weapon', rate:0.7}, {id:'scroll_armor', rate:0.5}] },
+        { id: 'water_spirit_slave', name: '水靈奴隸', level: 62, hp: 2700, ac: -56, mr: 90, exp: 4250, atkSpeed: 1600, dice: '7d10+20', hitBonus: 23, weight: 34, adena: [520,900], magicProfile: { text: '水靈奴隸凝聚冰錐', dice: '6d10+20', chance: 0.36 }, drops: [{id:'crystal_elf_body_to_mind', rate:0.45}, {id:'crystal_elf_soul_to_mind', rate:0.18}, {id:'crystal_elf_clear_mind', rate:0.25}, {id:'gem_quality_sapphire', rate:1.2}, {id:'gem_high_sapphire', rate:0.25}, {id:'stone_eva', rate:1.8}, {id:'potion_blue', rate:10}, {id:'scroll_armor', rate:0.7}] },
+        { id: 'fire_spirit_slave', name: '火靈奴隸', level: 63, hp: 2750, ac: -58, mr: 82, exp: 4400, atkSpeed: 1450, dice: '7d12+22', hitBonus: 25, weight: 32, adena: [550,950], magicProfile: { text: '火靈奴隸拋出燃燒火球', dice: '6d12+20', chance: 0.36 }, drops: [{id:'crystal_elf_fire_weapon', rate:0.45}, {id:'crystal_elf_dance_of_fire', rate:0.16}, {id:'crystal_elf_elemental_fire', rate:0.08}, {id:'crystal_elf_release_elemental', rate:0.08}, {id:'gem_quality_ruby', rate:1.2}, {id:'gem_high_ruby', rate:0.25}, {id:'stone_paagrio', rate:1.8}, {id:'scroll_weapon', rate:0.8}, {id:'potion_blue', rate:8}] },
+        { id: 'earth_spirit_slave', name: '地靈奴隸', level: 63, hp: 3100, ac: -60, mr: 85, exp: 4450, atkSpeed: 1700, dice: '7d10+24', hitBonus: 24, weight: 32, adena: [550,950], magicProfile: { text: '地靈奴隸施展地裂術', dice: '6d10+22', chance: 0.34 }, drops: [{id:'crystal_elf_earth_skin', rate:0.45}, {id:'crystal_elf_iron_skin', rate:0.12}, {id:'crystal_elf_release_elemental', rate:0.08}, {id:'gem_quality_diamond', rate:1.2}, {id:'gem_high_diamond', rate:0.25}, {id:'stone_maphr', rate:1.8}, {id:'scroll_armor', rate:0.8}, {id:'scroll_weapon', rate:0.4}] },
+        { id: 'wind_spirit_lord_grave', name: '風靈之主', level: 70, hp: 8500, ac: -70, mr: 95, exp: 6500, atkSpeed: 1350, dice: '8d12+26', hitBonus: 30, isBoss: true, weight: 6, adena: [1100,2200], ranged: true, magicProfile: { text: '風靈之主降下強力雷霆', dice: '7d10+28', chance: 0.38 }, drops: [{id:'crystal_elf_storm_shot', rate:0.45}, {id:'crystal_elf_triple_arrow', rate:0.25}, {id:'crystal_elf_wind_shot', rate:0.8}, {id:'gem_high_emerald', rate:1}, {id:'gem_quality_emerald', rate:5}, {id:'stone_saha', rate:6}, {id:'scroll_weapon_blessed', rate:0.15}, {id:'scroll_weapon', rate:1.5}] },
+        { id: 'water_spirit_lord_grave', name: '水靈之主', level: 70, hp: 9000, ac: -70, mr: 100, exp: 6500, atkSpeed: 1500, dice: '8d10+28', hitBonus: 29, isBoss: true, weight: 6, adena: [1100,2200], magicProfile: { text: '水靈之主發射冰矛', dice: '7d10+28', chance: 0.4 }, drops: [{id:'crystal_elf_soul_to_mind', rate:0.45}, {id:'crystal_elf_clear_mind', rate:0.6}, {id:'crystal_elf_body_to_mind', rate:0.8}, {id:'gem_high_sapphire', rate:1}, {id:'gem_quality_sapphire', rate:5}, {id:'stone_eva', rate:6}, {id:'potion_blue', rate:25}, {id:'scroll_armor_blessed', rate:0.15}, {id:'scroll_armor', rate:1.5}] },
+        { id: 'fire_spirit_lord_grave', name: '火靈之主', level: 71, hp: 8800, ac: -72, mr: 95, exp: 6700, atkSpeed: 1350, dice: '8d12+28', hitBonus: 31, isBoss: true, weight: 6, adena: [1150,2300], magicProfile: { text: '火靈之主燃起烈炎術', dice: '7d12+28', chance: 0.4 }, drops: [{id:'crystal_elf_elemental_fire', rate:0.25}, {id:'crystal_elf_dance_of_fire', rate:0.35}, {id:'crystal_elf_fire_weapon', rate:0.8}, {id:'crystal_elf_release_elemental', rate:0.2}, {id:'gem_high_ruby', rate:1}, {id:'gem_quality_ruby', rate:5}, {id:'stone_paagrio', rate:6}, {id:'scroll_weapon_blessed', rate:0.18}, {id:'scroll_weapon', rate:1.5}] },
+        { id: 'earth_spirit_lord_grave', name: '地靈之主', level: 71, hp: 9800, ac: -74, mr: 98, exp: 6700, atkSpeed: 1600, dice: '8d10+30', hitBonus: 30, isBoss: true, weight: 6, adena: [1150,2300], magicProfile: { text: '地靈之主撕開大地裂隙', dice: '7d10+30', chance: 0.38 }, drops: [{id:'crystal_elf_iron_skin', rate:0.35}, {id:'crystal_elf_release_elemental', rate:0.22}, {id:'crystal_elf_earth_skin', rate:0.8}, {id:'gem_high_diamond', rate:1}, {id:'gem_quality_diamond', rate:5}, {id:'stone_maphr', rate:6}, {id:'scroll_armor_blessed', rate:0.18}, {id:'scroll_armor', rate:1.5}] },
+        { id: 'mambo_rabbit_minion', name: '曼波兔手下', level: 68, hp: 5200, ac: -66, mr: 85, exp: 5600, atkSpeed: 1250, dice: '7d12+24', hitBonus: 29, weight: 10, adena: [900,1700], magicProfile: { text: '曼波兔手下跳躍而起，落地時散發波動', dice: '6d10+24', chance: 0.32 }, drops: [{id:'crystal_elf_triple_arrow', rate:0.12}, {id:'crystal_elf_soul_to_mind', rate:0.12}, {id:'crystal_elf_storm_shot', rate:0.12}, {id:'crystal_elf_iron_skin', rate:0.08}, {id:'gem_quality_diamond', rate:1.2}, {id:'gem_quality_emerald', rate:1.2}, {id:'gem_quality_sapphire', rate:1.2}, {id:'gem_quality_ruby', rate:1.2}, {id:'stone_paagrio', rate:0.5}, {id:'stone_saha', rate:0.5}, {id:'stone_maphr', rate:0.5}, {id:'stone_eva', rate:0.5}, {id:'potion_haste', rate:6}, {id:'potion_blue', rate:8}] },
+        { id: 'mambo_king', name: '曼波王', level: 74, hp: 12000, ac: -76, mr: 95, exp: 7200, atkSpeed: 1250, dice: '8d12+30', hitBonus: 32, isBoss: true, weight: 5, adena: [1400,2800], magicProfile: { text: '曼波王重重跳躍引發猛烈波動', dice: '7d12+30', chance: 0.42 }, drops: [{id:'crystal_elf_triple_arrow', rate:0.35}, {id:'crystal_elf_soul_to_mind', rate:0.35}, {id:'crystal_elf_storm_shot', rate:0.3}, {id:'crystal_elf_iron_skin', rate:0.25}, {id:'crystal_elf_release_elemental', rate:0.18}, {id:'gem_high_diamond', rate:1}, {id:'gem_high_emerald', rate:1}, {id:'gem_high_sapphire', rate:1}, {id:'gem_high_ruby', rate:1}, {id:'stone_paagrio', rate:2.5}, {id:'stone_saha', rate:2.5}, {id:'stone_maphr', rate:2.5}, {id:'stone_eva', rate:2.5}, {id:'scroll_weapon_blessed', rate:0.25}, {id:'scroll_armor_blessed', rate:0.25}] },
+        { id: 'elf_supervisor', name: '精靈監督者', level: 78, hp: 18000, ac: -82, mr: 105, exp: 7800, atkSpeed: 1350, dice: '9d12+32', hitBonus: 34, isBoss: true, weight: 3, adena: [1800,3600], magicProfile: { text: '精靈監督者噴吐出紫色烈焰', dice: '8d12+32', chance: 0.45 }, drops: [{id:'crystal_elf_elemental_fire', rate:0.35}, {id:'crystal_elf_dance_of_fire', rate:0.4}, {id:'crystal_elf_iron_skin', rate:0.35}, {id:'crystal_elf_storm_shot', rate:0.45}, {id:'crystal_elf_triple_arrow', rate:0.4}, {id:'crystal_elf_soul_to_mind', rate:0.4}, {id:'crystal_elf_release_elemental', rate:0.3}, {id:'book_knight_shock_stun', rate:0.2}, {id:'bow_moon', rate:0.12}, {id:'ring_harpy', rate:0.2}, {id:'gem_high_diamond', rate:2}, {id:'gem_high_emerald', rate:2}, {id:'gem_high_sapphire', rate:2}, {id:'gem_high_ruby', rate:2}, {id:'stone_paagrio', rate:4}, {id:'stone_saha', rate:4}, {id:'stone_maphr', rate:4}, {id:'stone_eva', rate:4}, {id:'scroll_weapon_blessed', rate:0.5}, {id:'scroll_armor_blessed', rate:0.5}] }
     ]},
     shadow_temple: { name: '暗影神殿', monsters: [
         { id: 'shadow_beast', name: '影子魔獸', level: 58, hp: 1800, ac: -50, mr: 70, exp: 3600, atkSpeed: 1500, dice: '7d10+18', hitBonus: 22, weight: 48, adena: [420,760], drops: [{id:'cloak_shadow', rate: 0.18}, {id:'crystal_dark_shadow_armor', rate: 0.18}, {id:'gem_quality_diamond', rate: 0.8}] },
@@ -2112,18 +2415,32 @@ const TOWER_BOSS_IDS = [
     'toi_grim_reaper'
 ];
 
+const PET_WEAPON_CRAFTS = [
+    // 第一階：神之牙 ➔ 四象元素牙（消耗一般寶石x20 + 品質寶石x10 + 30萬金幣）
+    { id: 'craft_fang_fire', result: 'pet_fang_fire', adena: 300000, materials: { pet_fang_divine: 1, gem_ruby: 20, gem_quality_ruby: 10 }, craftDesc: '強化物理輸出及命中的寵物武器。' },
+    { id: 'craft_fang_storm', result: 'pet_fang_storm', adena: 300000, materials: { pet_fang_divine: 1, gem_emerald: 20, gem_quality_emerald: 10 }, craftDesc: '提供法穿及其他法系加成的寵物武器。' },
+    { id: 'craft_fang_earth', result: 'pet_fang_earth', adena: 300000, materials: { pet_fang_divine: 1, gem_diamond: 20, gem_quality_diamond: 10 }, craftDesc: '強化生存力的寵物武器。' },
+    { id: 'craft_fang_ocean', result: 'pet_fang_ocean', adena: 300000, materials: { pet_fang_divine: 1, gem_sapphire: 20, gem_quality_sapphire: 10 }, craftDesc: '強化魔傷及回魔的寵物武器。' },
+
+    // 第二階：四象元素牙 ➔ 終極四神之牙（消耗高品質寶石x5 + 屬性石x20 + 80萬金幣）
+    { id: 'craft_fang_paagrio', result: 'pet_fang_paagrio', adena: 800000, materials: { pet_fang_fire: 1, gem_high_ruby: 5, stone_paagrio: 20 }, craftDesc: '以烈火之牙升級，強化物理輸出及命中的寵物武器。' },
+    { id: 'craft_fang_saha', result: 'pet_fang_saha', adena: 800000, materials: { pet_fang_storm: 1, gem_high_emerald: 5, stone_saha: 20 }, craftDesc: '以暴風之牙升級，提供法穿及其他法系加成的寵物武器。' },
+    { id: 'craft_fang_maphr', result: 'pet_fang_maphr', adena: 800000, materials: { pet_fang_earth: 1, gem_high_diamond: 5, stone_maphr: 20 }, craftDesc: '以巨巖之牙升級，強化生存力的寵物武器。' },
+    { id: 'craft_fang_eva', result: 'pet_fang_eva', adena: 800000, materials: { pet_fang_ocean: 1, gem_high_sapphire: 5, stone_eva: 20 }, craftDesc: '以狂濤之牙升級，強化魔傷及回魔的寵物武器。' }
+];
+
 const TOWER_OF_INSOLENCE_CRAFTS = [
-    { id: 'zenith_ring', result: 'ring_zenith', adena: 600000, materials: { toi_fragment: 140, toi_boss_soul: 6 } },
-    { id: 'seer_amulet', result: 'amulet_seer', adena: 650000, materials: { toi_fragment: 160, toi_boss_soul: 7 } },
-    { id: 'vampire_cloak', result: 'cloak_vampire', adena: 700000, materials: { toi_fragment: 180, toi_boss_soul: 8 } },
-    { id: 'zombie_belt', result: 'belt_zombie_lord', adena: 750000, materials: { toi_fragment: 200, toi_boss_soul: 9 } },
-    { id: 'cougar_boots', result: 'boots_cougar', adena: 800000, materials: { toi_fragment: 220, toi_high_fragment: 35, toi_boss_soul: 10 } },
-    { id: 'mummy_crown', result: 'crown_mummy_lord', adena: 900000, materials: { toi_fragment: 240, toi_high_fragment: 45, toi_boss_soul: 12 } },
-    { id: 'iris_amulet', result: 'amulet_iris', adena: 1000000, materials: { toi_fragment: 280, toi_high_fragment: 55, toi_boss_soul: 14 } },
-    { id: 'vald_sword', result: 'sword_knight_vald', adena: 1200000, materials: { toi_fragment: 320, toi_high_fragment: 70, toi_boss_soul: 18 } },
-    { id: 'lich_staff', result: 'staff_lich', adena: 1300000, materials: { toi_fragment: 340, toi_high_fragment: 80, toi_boss_soul: 20 } },
-    { id: 'lich_robe', result: 'robe_lich', adena: 1400000, materials: { toi_fragment: 360, toi_high_fragment: 90, toi_boss_soul: 22 } },
-    { id: 'reaper_scythe', result: 'scythe_reaper', adena: 2200000, materials: { toi_fragment: 520, toi_high_fragment: 140, toi_boss_soul: 32, toi_reaper_core: 2 } }
+    { id: 'zenith_ring', result: 'ring_zenith', adena: 600000, materials: { toi_fragment: 140, toi_boss_soul: 6 }, craftDesc: '提升防禦力、魔防、生命上限與傷害減免的戒指。' },
+    { id: 'seer_amulet', result: 'amulet_seer', adena: 650000, materials: { toi_fragment: 160, toi_boss_soul: 7 }, craftDesc: '提升智力、精神、魔防及魔力上限的項鍊。' },
+    { id: 'vampire_cloak', result: 'cloak_vampire', adena: 700000, materials: { toi_fragment: 180, toi_boss_soul: 8 }, craftDesc: '提升魔防、生命上限與生命回復的實用斗篷。' },
+    { id: 'zombie_belt', result: 'belt_zombie_lord', adena: 750000, materials: { toi_fragment: 200, toi_boss_soul: 9 }, craftDesc: '顯著提升生命上限，並附帶傷害減免的腰帶。' },
+    { id: 'cougar_boots', result: 'boots_cougar', adena: 800000, materials: { toi_fragment: 220, toi_high_fragment: 35, toi_boss_soul: 10 }, craftDesc: '防禦良好，且能提升敏捷與命中的戰靴。' },
+    { id: 'mummy_crown', result: 'crown_mummy_lord', adena: 900000, materials: { toi_fragment: 240, toi_high_fragment: 45, toi_boss_soul: 12 }, craftDesc: '兼具防禦、抗魔與傷害減免的頭盔。' },
+    { id: 'iris_amulet', result: 'amulet_iris', adena: 1000000, materials: { toi_fragment: 280, toi_high_fragment: 55, toi_boss_soul: 14 }, craftDesc: '顯著提升智力，並提升魔力上限、回魔與魔防的項鍊。' },
+    { id: 'vald_sword', result: 'sword_knight_vald', adena: 1200000, materials: { toi_fragment: 320, toi_high_fragment: 70, toi_boss_soul: 18 }, craftDesc: '高階騎士雙手武器，注重攻擊命中與傷害。' },
+    { id: 'lich_staff', result: 'staff_lich', adena: 1300000, materials: { toi_fragment: 340, toi_high_fragment: 80, toi_boss_soul: 20 }, craftDesc: '法師頂級單手魔杖，大幅強化魔攻，並提升魔力上限與回魔。' },
+    { id: 'lich_robe', result: 'robe_lich', adena: 1400000, materials: { toi_fragment: 360, toi_high_fragment: 90, toi_boss_soul: 22 }, craftDesc: '法師頂級長袍，兼顧防禦、智力、魔攻、魔力上限與回魔。' },
+    { id: 'reaper_scythe', result: 'scythe_reaper', adena: 2200000, materials: { toi_fragment: 520, toi_high_fragment: 140, toi_boss_soul: 32, toi_reaper_core: 2 }, craftDesc: '騎士與黑暗妖精專用的頂級雙手武器，顯著提升攻擊命中與傷害。' }
 ];
 
 const DICKLE_TOWER_OF_INSOLENCE_090 = (() => {
@@ -2138,17 +2455,17 @@ const DICKLE_TOWER_OF_INSOLENCE_090 = (() => {
         elixir_con: { name: '萬能藥(體質)', type: 'elixir', stat: 'con', dropRate: 0.006, sellPrice: 180000, desc: '使用後永久增加 1 點體質，不受 35 點上限限制。' },
         elixir_int: { name: '萬能藥(智力)', type: 'elixir', stat: 'int', dropRate: 0.006, sellPrice: 180000, desc: '使用後永久增加 1 點智力，不受 35 點上限限制。' },
         elixir_wis: { name: '萬能藥(精神)', type: 'elixir', stat: 'wis', dropRate: 0.006, sellPrice: 180000, desc: '使用後永久增加 1 點精神，不受 35 點上限限制。' },
-        ring_zenith: { name: '潔尼斯戒指', type: 'ring', safe: 0, ac: -1, mr: 10, hp: 40, dr: 1, dropRate: 0.04, legendary: true, desc: '抗魔、體力與減傷兼具的塔之戒指。' },
-        amulet_seer: { name: '幻象眼魔項鍊', type: 'amulet', safe: 0, ac: -1, int: 1, wis: 1, mp: 50, mr: 8, dropRate: 0.04, legendary: true, desc: '讓高智流派更容易突破高 MR 怪物。' },
-        cloak_vampire: { name: '吸血鬼斗篷', type: 'cloak', safe: 4, ac: -4, hp: 80, hpRegen: 6, mr: 5, dropRate: 0.035, legendary: true, desc: '提供穩定回血與生命上限，適合長時間掛機。' },
-        belt_zombie_lord: { name: '殭屍王腰帶', type: 'belt', safe: 0, ac: -1, hp: 120, dr: 1, dropRate: 0.035, legendary: true, desc: '厚重而可靠的耐久型腰帶。' },
-        boots_cougar: { name: '庫格長靴', type: 'boots', safe: 4, ac: -4, dex: 1, hit: 2, dropRate: 0.03, legendary: true, desc: '增加敏捷與命中，讓追擊更加穩定。' },
-        crown_mummy_lord: { name: '木乃伊王冠', type: 'helmet', safe: 4, ac: -5, mr: 8, dr: 1, dropRate: 0.028, legendary: true, desc: '兼具防禦、抗魔與減傷的高階頭盔。' },
-        amulet_iris: { name: '艾莉絲項鍊', type: 'amulet', safe: 0, ac: -1, int: 2, mp: 80, mpRegen: 4, mr: 10, dropRate: 0.025, legendary: true, desc: '適合法師與高智火妖的魔力項鍊。' },
-        sword_knight_vald: { name: '騎士范德之劍', type: 'weapon', hands: 2, speed: 1050, safe: 6, dice: '1d24', hit: 5, dmg: 6, dropRate: 0.022, legendary: true, classes: ['knight'], desc: '雙手騎士的高階武器，重視命中與反擊爆發。' },
-        staff_lich: { name: '巫妖魔杖', type: 'weapon', hands: 1, speed: 1000, safe: 6, dice: '1d6', hit: 1, mDmg: 5, mp: 60, mpRegen: 6, dropRate: 0.018, legendary: true, classes: ['wizard'], desc: '強化魔法傷害與續戰力的頂級魔杖。' },
-        robe_lich: { name: '巫妖長袍', type: 'armor', safe: 4, ac: -10, int: 2, mp: 120, mpRegen: 14, mDmg: 3, mr: 12, dropRate: 0.018, legendary: true, classes: ['wizard'], desc: '高智法師的畢業長袍，提供魔攻、魔力與回魔。' },
-        scythe_reaper: { name: '死神鐮刀', type: 'weapon', hands: 2, speed: 1100, safe: 6, dice: '1d28', hit: 6, dmg: 8, dropRate: 0.012, legendary: true, classes: ['knight','dark_elf'], desc: '死神持有的最上級近戰武器。' }
+        ring_zenith: { name: '潔尼斯戒指', type: 'ring', safe: 0, ac: -1, mr: 10, hp: 40, dr: 1, dropRate: 0.04, legendary: true, desc: '潔尼斯王妃的珍貴守護戒指，但未能拯救她的悲慘宿命……' },
+        amulet_seer: { name: '幻象眼魔項鍊', type: 'amulet', safe: 0, ac: -1, int: 1, wis: 1, mp: 50, mr: 8, dropRate: 0.04, legendary: true, desc: '隱隱散發著精神波動的詭異項鍊，猶如在窺視著你的內心……' },
+        cloak_vampire: { name: '吸血鬼斗篷', type: 'cloak', safe: 4, ac: -4, hp: 80, hpRegen: 6, mr: 5, dropRate: 0.035, legendary: true, desc: '夜之君王的緋紅斗篷，據說能汲取生命力滋養穿戴者。' },
+        belt_zombie_lord: { name: '殭屍王腰帶', type: 'belt', safe: 0, ac: -1, hp: 120, dr: 1, dropRate: 0.035, legendary: true, desc: '浸染著血肉暗漬的厚實腰帶，雖然笨重，卻能抵禦一定傷害。' },
+        boots_cougar: { name: '庫格長靴', type: 'boots', safe: 4, ac: -4, dex: 1, hit: 2, dropRate: 0.03, legendary: true, desc: '輕巧的戰靴，穿上後腳步猶如獵豹般無聲迅捷。' },
+        crown_mummy_lord: { name: '木乃伊王冠', type: 'helmet', safe: 4, ac: -5, mr: 8, dr: 1, dropRate: 0.028, legendary: true, desc: '歷經數千年仍燦爛完好的黃金王冠，為抵禦刺客而做得十分堅固。' },
+        amulet_iris: { name: '艾莉絲項鍊', type: 'amulet', safe: 0, ac: -1, int: 2, mp: 80, mpRegen: 4, mr: 10, dropRate: 0.025, legendary: true, desc: '艾莉絲珍愛的項鍊，當中藏放有父親的照片。' },
+        sword_knight_vald: { name: '騎士范德之劍', type: 'weapon', hands: 2, speed: 1050, safe: 6, dice: '1d24', hit: 5, dmg: 6, dropRate: 0.022, legendary: true, classes: ['knight'], desc: '沉重的佩劍，彷彿寄託著范德對君王的絕對忠誠，以及對愛女的無盡思念。' },
+        staff_lich: { name: '巫妖魔杖', type: 'weapon', hands: 1, speed: 1000, safe: 6, dice: '1d6', hit: 1, mDmg: 5, mp: 60, mpRegen: 6, dropRate: 0.018, legendary: true, classes: ['wizard'], desc: '以骸骨與魔晶打造的邪惡魔杖，似乎呢喃著不祥的低語……。' },
+        robe_lich: { name: '巫妖長袍', type: 'armor', safe: 4, ac: -10, int: 2, mp: 120, mpRegen: 14, mDmg: 3, mr: 12, dropRate: 0.018, legendary: true, classes: ['wizard'], desc: '散發妖異氣息的暗紫法袍，能賜與穿戴者禁忌的強大力量。' },
+        scythe_reaper: { name: '死神鐮刀', type: 'weapon', hands: 2, speed: 1100, safe: 6, dice: '1d28', hit: 6, dmg: 8, dropRate: 0.012, legendary: true, classes: ['knight','dark_elf'], desc: '死神持有的終焉殺器，斬落之際，彷彿能聽到無數靈魂的哀號。' }
     });
 
     const mobDrops = (floor, extras = []) => [
@@ -2795,7 +3112,14 @@ else if (type === 'skill-wizard') color = 'c-skill-wizard';
         if(tabId === 'magic') this.renderSkills();
         if(tabId === 'pet') this.renderPets();
         if(tabId === 'companion') this.renderCompanions();
-        if(tabId === 'shop') { this.renderBuyback(); this.renderGemExchange(); this.renderKalipFragmentExchange(); this.renderTowerCrafts(); this.renderShopPrices(); this.renderShopBulkBuy(); }
+        if(tabId === 'shop') { 
+            if (typeof this.renderBuyback === 'function') this.renderBuyback();
+            this.renderShopHub();
+            // 若之前未處於 NPC 對話中，預設展示商店首頁
+            if (!this.shopNavState || !this.shopNavState.currentNpcId) {
+                this.returnToShopHub();
+            }
+        }
         if (tabId === 'badges') this.renderBadgesTab();
         if(tabId === 'records') this.renderAdventureRecords();
         if(tabId === 'settings') this.updateSettingsUI();
@@ -3237,6 +3561,59 @@ else if (type === 'skill-wizard') color = 'c-skill-wizard';
         }
     },
 
+  getItemTooltipText: function(itemId) {
+        const def = ITEMS[itemId];
+        if (!def) return '';
+        let lines = [`【${def.name}】`];
+        if (def.type) {
+            let typeName = {
+                weapon: def.hands === 2 ? '雙手武器' : '單手武器',
+                helmet: '頭盔', armor: '盔甲', shield: '盾牌', cloak: '斗篷',
+                boots: '靴子', gloves: '手套', belt: '腰帶', amulet: '項鍊', ring: '戒指',
+                pet_weapon: '寵物武器', pet_armor: '寵物防具', quiver: '箭桶'
+            }[def.type] || '';
+
+            let baseInfo = [];
+            if (typeName) baseInfo.push(`[${typeName}]`);
+            
+            // 🛡️ 大師兄聖旨：精準解析 NdM+B 骰子公式，正確計算最大攻擊力！
+            if (def.dice) {
+                const m = def.dice.match(/^(\d+)d(\d+)(?:\+(\d+))?$/i);
+                if (m) {
+                    const maxAtk = parseInt(m[1]) * parseInt(m[2]) + (parseInt(m[3]) || 0);
+                    baseInfo.push(`攻擊力: ${maxAtk} (${def.dice})`);
+                } else {
+                    baseInfo.push(`攻擊力: ${def.dice}`);
+                }
+            }
+
+            if (def.petDmg) baseInfo.push(`近戰傷害: +${def.petDmg}`);
+            if (def.petHit) baseInfo.push(`命中: +${def.petHit}`);
+            if (def.petMDmg) baseInfo.push(`魔傷: +${def.petMDmg}`);
+            if (def.ac !== undefined && def.ac !== 0) baseInfo.push(`防禦力: ${def.ac}`);
+            if (def.petAc !== undefined && def.petAc !== 0) baseInfo.push(`防禦力: ${def.petAc}`);
+            
+            // 🐾 四象裝備專屬特效
+            if (def.petHp) baseInfo.push(`HP: +${def.petHp}`);
+            if (def.petHpRegen) baseInfo.push(`體力回復: +${def.petHpRegen}`);
+            if (def.petMpRegen) baseInfo.push(`魔力回復: +${def.petMpRegen}`);
+            if (def.petMagicPen) baseInfo.push(`法術穿透: +${Math.round(def.petMagicPen * 100)}%`);
+
+            if (def.safe !== undefined) baseInfo.push(`安定值: ${def.safe}`);
+            if (def.classes && def.classes.length) {
+                const classMap = { knight: '騎士', prince: '王族', elf: '妖精', wizard: '法師', dark_elf: '黑妖' };
+                baseInfo.push(`職業: ${def.classes.map(c => classMap[c] || c).join('/')}`);
+            }
+            if (baseInfo.length) lines.push(baseInfo.join(' | '));
+
+            if (typeof this.formatItemBonuses === 'function') {
+                let bonusInfo = this.formatItemBonuses(def);
+                if (bonusInfo && bonusInfo.length) lines.push(bonusInfo.join(' | '));
+            }
+        }
+        if (def.desc) lines.push(def.desc);
+        return lines.join('\n').replace(/"/g, '&quot;');
+    },
    getMapDropDetailHtml: function(mapId) {
         let map = MAPS[mapId];
         if (!map) return '';
@@ -4120,6 +4497,14 @@ else if (type === 'skill-wizard') color = 'c-skill-wizard';
         let mpVal = def.petMp !== undefined ? def.petMp : def.mp;
         if (hpVal) stats.push(`HP+${hpVal}`);
         if (mpVal) stats.push(`MP+${mpVal}`);
+
+        // 🐾 四象裝備專屬特效（回血、回魔、法術穿透）
+        let hpRegen = def.petHpRegen !== undefined ? def.petHpRegen : def.hpRegen;
+        let mpRegen = def.petMpRegen !== undefined ? def.petMpRegen : def.mpRegen;
+        let magicPen = def.petMagicPen !== undefined ? def.petMagicPen : def.magicPen;
+        if (hpRegen) stats.push(`回血+${hpRegen}`);
+        if (mpRegen) stats.push(`回魔+${mpRegen}`);
+        if (magicPen) stats.push(`法穿+${Math.round(magicPen * 100)}%`);
         
         const statStr = stats.length > 0 ? ` (${stats.join(', ')})` : '';
         return `${def.name}${statStr}`;
@@ -6469,6 +6854,204 @@ else if (type === 'skill-wizard') color = 'c-skill-wizard';
             </div>`;
         }).join('');
     },
+    
+     // 初始化商店導航狀態
+        // 🏛️【商會大街導航大腦：大字等大、頭像槽、垂直圓鈕完美版】
+    // ==========================================
+    
+    initShopNavigation: function() {
+        if (!this.shopNavState) {
+            this.shopNavState = { currentNpcId: null, currentSubTarget: null };
+        }
+    },
+
+    // 渲染第一層：商會大街（直排 65% 寬、頭像槽、大字等大、無預覽台詞）
+    renderShopHub: function() {
+        const grid = document.getElementById('shop-npc-grid');
+        if (!grid) return;
+        
+        // NPC 專屬佔位圖騰圖示（在正式頭像放入前提供極致視覺質感）
+        const npcIconMap = {
+            pandora: '🧪', derrek: '🏹', esther: '🐾', linda: '🔮',
+            kalip: '💎', coop: '🔨', gemini_devil: '😈', alpha_pioneer: '🛡️'
+        };
+
+        let html = '';
+        Object.values(SHOP_NPCS).forEach(npc => {
+            const icon = npcIconMap[npc.id] || '👤';
+            html += `
+            <div class="bg-gray-950 p-4 rounded-2xl border border-gray-800 hover:border-purple-800/60 transition-all flex items-center justify-between shadow-lg">
+                <div class="flex items-center gap-3.5 min-w-0 pr-2">
+                    <!-- 🖼️ 大小姐指示：標準頭像預留框 -->
+                    <div class="w-[120px] h-[120px] rounded-xl bg-gray-900 border border-gray-700/80 flex items-center justify-center text-4xl shrink-0 shadow-inner select-none">
+                        ${icon}
+                    </div>
+                    <!-- 🏷️ 大小姐指示：名稱與職責字級完全等大（text-base）、無大小落差 -->
+                    <div class="text-base truncate">
+                        <span class="text-purple-400 font-bold drop-shadow-[0_0_6px_rgba(192,132,252,0.4)]">${npc.name}</span>
+                        <span class="text-white font-normal ml-1.5">(${npc.role})</span>
+                    </div>
+                </div>
+                <button class="btn-ui !px-4 !py-2 shrink-0 border-purple-600/70 text-purple-300 hover:bg-purple-950/40 font-bold text-sm shadow-md"
+                        onclick="game.openNpcConversation('${npc.id}')">
+                    交談
+                </button>
+            </div>`;
+        });
+        grid.innerHTML = html;
+    },
+
+    // 開啟 NPC 對話會客室（一體化無斜體等大呈現）
+    openNpcConversation: function(npcId) {
+        this.initShopNavigation();
+        const npc = SHOP_NPCS[npcId];
+        if (!npc) return;
+
+        this.shopNavState.currentNpcId = npcId;
+        this.shopNavState.currentSubTarget = null;
+
+        const hubView = document.getElementById('shop-hub-view');
+        const detailView = document.getElementById('shop-detail-view');
+        if (hubView) hubView.classList.add('hidden');
+        if (detailView) detailView.classList.remove('hidden');
+
+        const nameEl = document.getElementById('shop-dialog-npc-name');
+        const quoteEl = document.getElementById('shop-dialog-quote');
+        if (nameEl) nameEl.innerText = npc.name;
+        
+        const randomQuote = npc.quotes[Math.floor(Math.random() * npc.quotes.length)];
+        if (quoteEl) quoteEl.innerText = `「${randomQuote}」`;
+
+        if (npc.type === 'direct') {
+            this.openNpcSubPanel(npc.targetPanel, npc.role);
+        } else if (npc.type === 'menu') {
+            this.showNpcSubMenu(npc);
+        }
+    },
+
+    // 展示複合型 NPC 子選單（大字化、移除灰色小字）
+    showNpcSubMenu: function(npc) {
+        this.shopNavState.currentSubTarget = null;
+        this.hideAllShopPanels();
+
+        const menuContainer = document.getElementById('shop-sub-menu-container');
+        if (!menuContainer) return;
+
+        let html = '';
+        if (npc.menuNotice) {
+            html += `<div class="c-sys text-sm mb-3">${npc.menuNotice}</div>`;
+        }
+        npc.menuOptions.forEach(opt => {
+            html += `
+            <div class="bg-gray-950 p-4 rounded-xl border border-gray-800 hover:border-yellow-600/60 transition-all flex items-center justify-between cursor-pointer"
+                 onclick="game.openNpcSubPanel('${opt.target}', '${opt.label}')">
+                <span class="text-yellow-400 font-bold text-base">${opt.label}</span>
+                <button class="btn-ui !px-3.5 !py-1.5 text-xs border-yellow-700 text-yellow-300 font-semibold">選擇</button>
+            </div>`;
+        });
+        menuContainer.innerHTML = html;
+        menuContainer.classList.remove('hidden');
+
+        this.renderShopNavButtons('hub_only');
+    },
+
+    // 打開具體商品面板（呼叫原廠對齊函式）
+    openNpcSubPanel: function(panelId, subTitle = '') {
+        this.shopNavState.currentSubTarget = panelId;
+        const menuContainer = document.getElementById('shop-sub-menu-container');
+        if (menuContainer) menuContainer.classList.add('hidden');
+
+        this.hideAllShopPanels();
+        const targetPanel = document.getElementById(panelId);
+        if (targetPanel) targetPanel.classList.remove('hidden');
+
+        const npc = SHOP_NPCS[this.shopNavState.currentNpcId];
+        
+        if (panelId === 'shop-panel-kalip-gem' && typeof this.renderGemExchange === 'function') {
+            this.renderGemExchange();
+        }
+        if (panelId === 'shop-panel-kalip-fragment' && typeof this.renderKalipFragmentExchange === 'function') {
+            this.renderKalipFragmentExchange();
+        }
+        if (panelId === 'shop-panel-tower-craft' && typeof this.renderTowerCrafts === 'function') {
+            this.renderTowerCrafts();
+        }
+        if (panelId === 'shop-panel-ancient-craft' && typeof this.renderAncientCrafts === 'function') {
+            this.renderAncientCrafts();
+        }
+        if (panelId === 'shop-panel-pet-craft' && typeof this.renderPetCrafts === 'function') {
+            this.renderPetCrafts();
+        }
+        if (panelId === 'shop-panel-pandora') {
+            if (typeof this.renderShopPrices === 'function') this.renderShopPrices();
+            if (typeof this.renderShopBulkBuy === 'function') this.renderShopBulkBuy();
+        }
+
+        if (npc && npc.type === 'menu') {
+            this.renderShopNavButtons('dual', subTitle);
+        } else {
+            this.renderShopNavButtons('hub_only', subTitle);
+        }
+    },
+
+    // 🔘 大小姐親授：上下垂直雙軌圓鈕（加粗白色實心箭頭 ← / ↑，正下方標注灰色說明）
+    renderShopNavButtons: function(mode, subTitle = '') {
+        const btnBox = document.getElementById('shop-nav-buttons');
+        const breadcrumb = document.getElementById('shop-nav-breadcrumb');
+        if (!btnBox) return;
+
+        const npc = SHOP_NPCS[this.shopNavState.currentNpcId];
+        const npcName = npc ? npc.name : '';
+        const circleBtnBase = 'w-10 h-10 rounded-full flex items-center justify-center font-black text-sm bg-gray-800 border border-gray-600 text-white hover:bg-gray-700 hover:border-gray-400 transition-all shadow-md active:scale-95 select-none';
+        
+        if (mode === 'hub_only') {
+            btnBox.innerHTML = `
+                <div class="flex flex-col items-center gap-1">
+                    <button class="${circleBtnBase}" title="返回商店首頁" onclick="game.returnToShopHub()">✕</button>
+                    <span class="text-[11px] text-gray-400">離開對話</span>
+                </div>
+            `;
+            if (breadcrumb) breadcrumb.innerText = `商店首頁 > ${npcName}`;
+        } else if (mode === 'dual') {
+            btnBox.innerHTML = `
+                <div class="flex flex-col items-center gap-1">
+                    <button class="${circleBtnBase}" title="回上一頁" onclick="game.returnToNpcMenu()">←</button>
+                    <span class="text-[11px] text-gray-400">回上一頁</span>
+                </div>
+                <div class="flex flex-col items-center gap-1">
+                    <button class="${circleBtnBase}" title="返回商店首頁" onclick="game.returnToShopHub()">↑</button>
+                    <span class="text-[11px] text-gray-400">回商店首頁</span>
+                </div>
+            `;
+            if (breadcrumb) breadcrumb.innerText = `商店首頁 > ${npcName} > ${subTitle}`;
+        }
+    },
+
+    returnToNpcMenu: function() {
+        this.initShopNavigation(); // 🛡️ 狀態空值安全防護
+        const npc = SHOP_NPCS[this.shopNavState.currentNpcId];
+        if (npc && npc.type === 'menu') {
+            this.showNpcSubMenu(npc);
+        } else {
+            this.returnToShopHub();
+        }
+    },
+
+    returnToShopHub: function() {
+        this.initShopNavigation();
+        this.shopNavState.currentNpcId = null;
+        this.shopNavState.currentSubTarget = null;
+
+        const hubView = document.getElementById('shop-hub-view');
+        const detailView = document.getElementById('shop-detail-view');
+        if (hubView) hubView.classList.remove('hidden');
+        if (detailView) detailView.classList.add('hidden');
+        this.hideAllShopPanels();
+    },
+
+    hideAllShopPanels: function() {
+        document.querySelectorAll('.shop-panel').forEach(p => p.classList.add('hidden'));
+    },
 
     buybackItem: function(entryId, quantity = 1) {
         const rows = this.ensureBuybackState();
@@ -7114,27 +7697,35 @@ else if (type === 'skill-wizard') color = 'c-skill-wizard';
         let hasAdena = (this.state.adena || 0) >= (recipe.adena || 0);
         return { materialRows, hasMaterials, hasAdena, canCraft: hasMaterials && hasAdena };
     },
-    renderTowerCrafts: function() {
+     renderTowerCrafts: function() {
         const list = document.getElementById('tower-craft-list');
         if (!list) return;
         list.innerHTML = '';
-        const recipes = TOWER_OF_INSOLENCE_CRAFTS.filter(recipe => this.isTowerCraftSuitableForClass(recipe.result));
+        
+        // 🛡️ 放寬限制：不再用 .filter(this.isTowerCraftSuitableForClass) 攔截，全裝備開放製作給隊友！
+        const recipes = TOWER_OF_INSOLENCE_CRAFTS || [];
         if (recipes.length === 0) {
-            list.innerHTML = '<div class="c-sys italic p-2 text-sm">目前職業沒有可製作的傲慢之塔裝備。</div>';
+            list.innerHTML = '<div class="c-sys italic p-2 text-sm">目前沒有可製作的傲慢之塔裝備。</div>';
             return;
         }
+
         recipes.forEach(recipe => {
             let result = ITEMS[recipe.result];
+            if (!result) return;
             let status = this.getTowerCraftStatus(recipe);
             let materialText = status.materialRows.map(row => `${row.name} ${row.owned}/${row.required}`).join('、');
             let adenaText = recipe.adena ? `、金幣 ${this.state.adena.toLocaleString()}/${recipe.adena.toLocaleString()}` : '';
             let disabled = status.canCraft ? '' : 'disabled';
+            
+            // 🎯 掛載原生 Tooltip 屬性框
+            const tooltip = this.getItemTooltipText(recipe.result);
+
             list.insertAdjacentHTML('beforeend', `
                 <div class="list-item">
                     <div class="min-w-0 pr-3">
-                        <div class="c-legendary">${result.name}</div>
+                        <div class="c-legendary font-bold cursor-help inline-block" title="${tooltip}">${result.name}</div>
                         <div class="text-xs c-sys mt-1">需求：${materialText}${adenaText}</div>
-                        <div class="text-xs c-warn mt-1">${result.desc || '傲慢之塔 Boss 裝備。'}</div>
+                        <div class="text-xs c-warn mt-1">${recipe.craftDesc || result.desc || '傲慢之塔 Boss 裝備。'}</div>
                     </div>
                     <button class="btn-ui !px-3 !py-1 shrink-0" ${disabled} onclick="game.craftTowerItem('${recipe.id}')">製作</button>
                 </div>
@@ -7153,13 +7744,11 @@ else if (type === 'skill-wizard') color = 'c-skill-wizard';
         this.logSystem(`${messagePrefix}：${displayName}${suffix}`, isBlessed ? 'blessed' : 'reward');
         return isBlessed;
     },
-    craftTowerItem: function(recipeId) {
+     craftTowerItem: function(recipeId) {
         let recipe = TOWER_OF_INSOLENCE_CRAFTS.find(row => row.id === recipeId);
         if (!recipe || !ITEMS[recipe.result]) return;
-        if (!this.isTowerCraftSuitableForClass(recipe.result)) {
-            this.logSystem(`${this.getClassDef().name} 無法使用 ${ITEMS[recipe.result].name}。`, 'danger');
-            return;
-        }
+        
+        // 🛡️ 拔除職業限制（允許為隊友製作）
         let status = this.getTowerCraftStatus(recipe);
         if (!status.canCraft) {
             this.logSystem(`${ITEMS[recipe.result].name} 的材料或金幣不足。`, 'danger');
@@ -7172,6 +7761,48 @@ else if (type === 'skill-wizard') color = 'c-skill-wizard';
         this.renderInventory();
         this.updateUI();
     },
+     renderAncientCrafts: function() {
+        const list = document.getElementById('ancient-craft-list');
+        if (!list) return;
+        list.innerHTML = '';
+
+        const ancientRecipes = [
+            { sealed: 'sealed_forgotten_sword', result: 'ancient_sword' },
+            { sealed: 'sealed_forgotten_great_sword', result: 'ancient_great_sword' },
+            { sealed: 'sealed_forgotten_crossbow', result: 'ancient_crossbow' },
+            { sealed: 'sealed_forgotten_dual_blade', result: 'ancient_dual_blade' },
+            { sealed: 'sealed_forgotten_staff', result: 'ancient_staff' },
+            { sealed: 'sealed_forgotten_leather_armor', result: 'ancient_leather_armor' },
+            { sealed: 'sealed_forgotten_robe_armor', result: 'ancient_robe_armor' },
+            { sealed: 'sealed_forgotten_metal_armor', result: 'ancient_metal_armor' }
+        ];
+
+        const scrollCount = this.getItemCount('ancient_scroll');
+
+        ancientRecipes.forEach(rec => {
+            const sealedDef = ITEMS[rec.sealed];
+            const resultDef = ITEMS[rec.result];
+            if (!sealedDef || !resultDef) return;
+
+            const sealedCount = this.getItemCount(rec.sealed);
+            const canCraft = (scrollCount >= 1 && sealedCount >= 1);
+            const disabled = canCraft ? '' : 'disabled';
+            const tooltip = this.getItemTooltipText(rec.result);
+
+            list.insertAdjacentHTML('beforeend', `
+                <div class="list-item">
+                    <div class="min-w-0 pr-3">
+                        <div class="c-legendary font-bold cursor-help inline-block" title="${tooltip}">${resultDef.name}</div>
+                        <div class="text-xs c-sys mt-1">
+                            需求：${sealedDef.name} (<span class="${sealedCount >= 1 ? 'c-success' : 'c-err'}">${sealedCount}</span>/1)、古代的卷軸 (<span class="${scrollCount >= 1 ? 'c-success' : 'c-err'}">${scrollCount}</span>/1)
+                        </div>
+                        <div class="text-xs text-gray-500 mt-0.5">${resultDef.desc || ''}</div>
+                    </div>
+                    <button class="btn-ui !px-3 !py-1 shrink-0" ${disabled} onclick="game.craftAncientItem('${rec.sealed}','${rec.result}')">製作</button>
+                </div>
+            `);
+        });
+    },
     craftAncientItem: function(sealedId, resultId) {
         if (this.getItemCount('ancient_scroll') < 1 || this.getItemCount(sealedId) < 1) {
             this.logSystem(`需要古代的卷軸與 ${ITEMS[sealedId].name}。`, 'danger');
@@ -7180,6 +7811,10 @@ else if (type === 'skill-wizard') color = 'c-skill-wizard';
         this.removeItemById('ancient_scroll', 1);
         this.removeItemById(sealedId, 1);
         this.addCraftedEquipment(resultId);
+        
+        // 🛡️ 製作後即時重繪古代裝備清單，材料數量動態扣除並刷新按鈕狀態！
+        if (typeof this.renderAncientCrafts === 'function') this.renderAncientCrafts();
+        
         this.renderInventory();
         this.updateUI();
     },
@@ -7202,6 +7837,117 @@ else if (type === 'skill-wizard') color = 'c-skill-wizard';
         this.state.adena -= requiredAdena;
         this.addCraftedEquipment(armorId);
         this.renderInventory();
+        this.updateUI();
+    },
+    isPetEquippedItemKey: function(itemKey) {
+        if (!itemKey || !this.state.pets) return false;
+        for (const pet of Object.values(this.state.pets)) {
+            if (!pet || !pet.equipment) continue;
+            if (Object.values(pet.equipment).includes(itemKey)) return true;
+        }
+        return false;
+    },
+
+    getUnequippedItemCount: function(itemId) {
+        let count = 0;
+        for (const [key, item] of Object.entries(this.state.inventory || {})) {
+            if (!item || item.itemId !== itemId) continue;
+            if (this.isPetEquippedItemKey(key)) continue;
+            count += item.count;
+        }
+        return count;
+    },
+
+    removeUnequippedItemById: function(itemId, count) {
+        let remain = count;
+        for (const key of Object.keys(this.state.inventory || {})) {
+            if (this.isPetEquippedItemKey(key)) continue;
+            const item = this.state.inventory[key];
+            if (!item || item.itemId !== itemId) continue;
+            const take = Math.min(item.count, remain);
+            this.removeInventory(key, take);
+            remain -= take;
+            if (remain <= 0) return true;
+        }
+        return false;
+    },
+
+    renderPetCrafts: function() {
+        const list = document.getElementById('pet-craft-list');
+        if (!list) return;
+        list.innerHTML = '';
+
+        const recipes = PET_WEAPON_CRAFTS || [];
+        if (recipes.length === 0) {
+            list.innerHTML = '<div class="c-sys italic p-2 text-sm">目前沒有可製作的寵物裝備。</div>';
+            return;
+        }
+
+        recipes.forEach(recipe => {
+            const result = ITEMS[recipe.result];
+            if (!result) return;
+
+            let canCraft = (this.state.adena || 0) >= (recipe.adena || 0);
+            const matParts = [];
+            for (const [matId, reqCount] of Object.entries(recipe.materials || {})) {
+                const matDef = ITEMS[matId];
+                const owned = this.getUnequippedItemCount(matId);
+                if (owned < reqCount) canCraft = false;
+                matParts.push(`${matDef ? matDef.name : matId} ${owned}/${reqCount}`);
+            }
+            const adenaText = recipe.adena ? `、金幣 ${(this.state.adena || 0).toLocaleString()}/${recipe.adena.toLocaleString()}` : '';
+            const disabled = canCraft ? '' : 'disabled';
+            const tooltip = this.getItemTooltipText(recipe.result);
+
+            list.insertAdjacentHTML('beforeend', `
+                <div class="list-item">
+                    <div class="min-w-0 pr-3">
+                        <div class="c-legendary font-bold cursor-help inline-block" title="${tooltip}">${result.name}</div>
+                        <div class="text-xs c-sys mt-1">需求：${matParts.join('、')}${adenaText}</div>
+                        <div class="text-xs c-warn mt-1">${recipe.craftDesc || result.desc || ''}</div>
+                    </div>
+                    <button class="btn-ui !px-3 !py-1 shrink-0" ${disabled} onclick="game.craftPetWeapon('${recipe.id}')">製作</button>
+                </div>
+            `);
+        });
+    },
+
+    craftPetWeapon: function(recipeId) {
+        const recipe = (PET_WEAPON_CRAFTS || []).find(r => r.id === recipeId);
+        if (!recipe) {
+            this.logSystem('製作失敗：找不到指定的寵物武器配方。', 'danger');
+            return;
+        }
+        const result = ITEMS[recipe.result];
+        if (!result) {
+            this.logSystem('製作失敗：找不到指定的裝備資料。', 'danger');
+            return;
+        }
+
+        // 雙重驗證：只計算未裝備在寵物身上的材料與金幣
+        for (const [matId, reqCount] of Object.entries(recipe.materials || {})) {
+            if (this.getUnequippedItemCount(matId) < reqCount) {
+                const matName = ITEMS[matId] ? ITEMS[matId].name : matId;
+                this.logSystem(`製作失敗：需要未裝備的 ${matName} x${reqCount}（請檢查是否已將該武器從寵物身上卸下）。`, 'danger');
+                return;
+            }
+        }
+        if ((this.state.adena || 0) < (recipe.adena || 0)) {
+            this.logSystem(`製作失敗：需要 ${(recipe.adena || 0).toLocaleString()} 金幣。`, 'danger');
+            return;
+        }
+
+        // 安全扣除未裝備的材料與金幣，發放成品
+        for (const [matId, reqCount] of Object.entries(recipe.materials || {})) {
+            this.removeUnequippedItemById(matId, reqCount);
+        }
+        this.state.adena -= (recipe.adena || 0);
+        this.addInventory(recipe.result, 1);
+
+        this.logSystem(`製作成功!艾絲西尼給你【${result.name}】！`, 'reward');
+        this.renderPetCrafts();
+        this.renderInventory();
+        if (typeof this.renderPets === 'function') this.renderPets();
         this.updateUI();
     },
     updateSettingsUI: function() {
