@@ -266,15 +266,17 @@
                 <div id="tab-shop" class="flex-1 flex flex-col h-full overflow-hidden hidden">
     <div class="flex-1 overflow-y-auto custom-scroll pr-2 space-y-6">
 
-        <!-- 💰 頂部常駐：最近出售與買回 -->
+       <!-- 💰 頂部常駐：最近出售與買回（預設收合） -->
         <div class="bg-gray-900 p-4 rounded border border-gray-800">
-            <div class="c-title mb-2 text-lg font-bold flex items-center justify-between">
+            <div class="c-title text-lg font-bold flex items-center justify-between">
                 <span>最近出售與買回</span>
-                <span class="text-xs text-gray-500 font-normal">出售後 10 分鐘內可用原售價買回</span>
+                <button id="btn-toggle-buyback" class="btn-ui !px-2.5 !py-0.5 text-xs border-gray-700 text-gray-300 font-normal" onclick="game.toggleBuybackPanel()">展開</button>
             </div>
-            <div id="shop-buyback-list" class="grid grid-cols-1 gap-2"></div>
+            <div id="shop-buyback-body" class="hidden mt-2">
+                <div class="text-xs text-gray-500 mb-2">出售後 10 分鐘內可用原售價買回</div>
+                <div id="shop-buyback-list" class="grid grid-cols-1 gap-2"></div>
+            </div>
         </div>
-
         <!-- ============================================================ -->
         <!-- 🏛️ 第一層：商會大街（直排 65% 寬、頭像預留、大字等大） -->
         <!-- ============================================================ -->
@@ -1000,10 +1002,10 @@ const ITEMS = {
     antic_chain_mail: { name: '抗魔法鏈甲', type: 'armor', safe: 4, ac: -5, mr: 4, dropRate: 1 },
     arkai_shield: { name: '阿克海盾牌', type: 'shield', safe: 4, ac: -1, dropRate: 10 },
     steel_helmet: { name: '鋼盔', type: 'helmet', safe: 4, ac: -1, dropRate: 1 },
-    helm_heal_magic: { name: '治癒魔法頭盔', type: 'helmet', safe: 4, ac: -1, dropRate: 0.5, classes: ['knight'], desc: '賦予治癒法術。' },
+    helm_heal_magic: { name: '治癒魔法頭盔', type: 'helmet', safe: 4, ac: -1, dropRate: 0.5, classes: ['knight'], desc: '賦予基礎的治癒法術。' },
     cloak_protector: { name: '保護者斗篷', type: 'cloak', safe: 4, ac: -3, dropRate: 5 },
     armor_rattan: { name: '藤甲', type: 'armor', safe: 4, ac: -6, dropRate: 3 },
-    helm_str_magic: { name: '力量魔法頭盔', type: 'helmet', safe: 4, ac: -1, dropRate: 0.2, classes: ['knight'], desc: '賦予體魄強健等法術。' },
+    helm_str_magic: { name: '力量魔法頭盔', type: 'helmet', safe: 4, ac: -1, dropRate: 0.2, classes: ['knight'], desc: '賦予體魄強健術等法術。' },
     armor_bronze: { name: '青銅盔甲', type: 'armor', safe: 4, ac: -6, dropRate: 0.3 },
     gloves_normal: { name: '手套', type: 'gloves', safe: 4, ac: 0, dropRate: 1 },
     gloves_str: { name: '力量手套', type: 'gloves', safe: 4, ac: 0, dropRate: 0.05, desc: '蘊含食人巨魔力量的手套，輕便但能強化力量。' },
@@ -1099,15 +1101,15 @@ const ITEMS = {
     valakas_heart: { name: '巴拉卡斯之心', type: 'quest', unique: true, sellPrice: 100000 },
     ice_queen_staff: { name: '冰之女王魔杖', type: 'weapon', hands: 1, speed: 1000, safe: 6, dice: '1d3', hit: 0, mDmg: 2, dropRate: 0.03, legendary: true , classes: ['wizard'] },
     ice_queen_earring: { name: '冰之女王耳環', type: 'earring', safe: 0, ac: -1, mr: 3, dropRate: 0.03, legendary: true },
-    demon_blood: { name: '惡魔之血', type: 'quest', dropRate: 0.05, sellPrice: 12000 },
-    ancient_scroll: { name: '古代的卷軸', type: 'quest', dropRate: 0.02, sellPrice: 50000 },
+    demon_blood: { name: '惡魔之血', type: 'quest', dropRate: 0.05, sellPrice: 12000, desc: '流淌著惡魔力量的古怪血液，或許有意想不到的用途。' },
+    ancient_scroll: { name: '古代的卷軸', type: 'quest', dropRate: 0.02, sellPrice: 50000, desc: '來自遠古時代，擁有神秘力量的卷軸，能夠解除古代系列裝備的封印。' },
     ancient_great_sword: { name: '古代的大劍', type: 'weapon', hands: 2, speed: 1100, safe: 6, dice: '1d20', hit: 2, dropRate: 0.02, legendary: true },
     ancient_leather_armor: { name: '古代的皮鎧', type: 'armor', safe: 4, ac: -7, mr: 8, dropRate: 0.02, legendary: true },
     wyrm_claw: { name: '飛龍的爪子', type: 'quest', unique: true, sellPrice: 20000 },
-    kalip_weapon_fragment: { name: '卡立普武器碎片', type: 'quest', dropRate: 0.5, sellPrice: 1000, desc: '卡立普袋子中取得的中階武器材料。' },
-    kalip_tempered_steel: { name: '卡立普鍛鋼', type: 'quest', dropRate: 0.35, sellPrice: 1500, desc: '可作為後續武器製作用素材。' },
-    kalip_high_weapon_fragment: { name: '高階武器碎片', type: 'quest', dropRate: 0.2, sellPrice: 3000, desc: '高階武器的破片，保留追裝目標。' },
-    kalip_sealed_weapon_core: { name: '受封印 高階武器核心', type: 'quest', dropRate: 0.1, sellPrice: 6000, desc: '尚未開封的高階武器核心，可先作為製作材料保存。' },
+    kalip_weapon_fragment: { name: '卡立普武器碎片', type: 'quest', dropRate: 0.5, sellPrice: 1000, desc: '蒐集後能與卡立普交換可用的武器或技能。' },
+    kalip_tempered_steel: { name: '卡立普鍛鋼', type: 'quest', dropRate: 0.35, sellPrice: 1500, desc: '蒐集後能與卡立普交換可用的武器或技能。' },
+    kalip_high_weapon_fragment: { name: '高階武器碎片', type: 'quest', dropRate: 0.2, sellPrice: 3000, desc: '高階武器碎片，可與卡立普交換較高級的武器。' },
+    kalip_sealed_weapon_core: { name: '受封印 高階武器核心', type: 'quest', dropRate: 0.1, sellPrice: 6000, desc: '尚未開封的高階武器核心，可與卡立普交換更高級的武器。' },
     book_light: { name: '魔法書(光箭)', type: 'book', spellId: 'light_arrow' },
     book_heal: { name: '魔法書(初級治癒術)', type: 'book', spellId: 'heal' },
     book_shield: { name: '魔法書(保護罩)', type: 'book', spellId: 'shield' },
@@ -1590,7 +1592,7 @@ const MAPS = {
         { id: 'starfish', name: '海星', level: 52, hp: 1150, ac: -38, exp: 2500, atkSpeed: 1800, dice: '5d12+10', hitBonus: 14, weight: 70, adena: [280,450], drops: [{id:'potion_haste', rate: 4}, {id:'potion_blue', rate: 2}, {id:'gem_emerald', rate: 2}, {id:'gem_quality_emerald', rate: 0.6}] },
         { id: 'shark', name: '鯊魚', level: 55, hp: 1400, ac: -42, exp: 2900, atkSpeed: 1600, dice: '6d10+14', hitBonus: 16, weight: 62, adena: [320,520], drops: [{id:'mana_cloak', rate: 0.06}, {id:'belt_mind', rate: 0.03}, {id:'gem_sapphire', rate: 3}, {id:'gem_quality_sapphire', rate: 0.8}] },
         { id: 'water_spirit_lord', name: '水靈王', level: 62, hp: 2600, ac: -50, mr: 65, exp: 3800, atkSpeed: 1800, dice: '7d10+18', hitBonus: 20, isBoss: true, weight: 18, adena: [600,1100], drops: [{id:'crystal_elf_iron_skin', rate: 0.5}, {id:'eva_shield', rate: 0.3}, {id:'water_dragon_scale', rate: 0.3}, {id:'gem_high_sapphire', rate: 0.5}, {id:'gem_high_emerald', rate: 0.3}] },
-        { id: 'fafurion', name: '法利昂', level: 90, hp: 82000, ac: -98, mr: 100, exp: 8101, atkSpeed: 2000, dice: '8d10+22', hitBonus: 35, isBoss: true, weight: 1, adena: [1305,2054], drops: [{id:'katana', rate: 3}, {id:'armor_crystal', rate: 3}, {id:'eva_shield', rate: 1}, {id:'water_dragon_scale', rate: 5}, {id:'water_dragon_scale_armor', rate: 0.05}, {id:'gem_high_sapphire', rate: 2}, {id:'gem_high_diamond', rate: 1}] }
+        { id: 'fafurion', name: '法利昂之影', level: 90, hp: 82000, ac: -98, mr: 100, exp: 8101, atkSpeed: 2000, dice: '8d10+22', hitBonus: 35, isBoss: true, weight: 1, adena: [1305,2054], drops: [{id:'katana', rate: 3}, {id:'armor_crystal', rate: 3}, {id:'eva_shield', rate: 1}, {id:'water_dragon_scale', rate: 5}, {id:'water_dragon_scale_armor', rate: 0.05}, {id:'gem_high_sapphire', rate: 2}, {id:'gem_high_diamond', rate: 1}] }
     ]},
     fire_dragon_cave: { name: '火龍窟', monsters: [
         { id: 'dragon_fly', name: '龍蠅', level: 55, hp: 1200, ac: -42, exp: 2900, atkSpeed: 1600, dice: '5d12+12', hitBonus: 16, weight: 72, adena: [300,500], drops: [{id:'fire_dragon_scale', rate: 0.2}, {id:'gem_ruby', rate: 2}, {id:'gem_quality_ruby', rate: 0.5}] },
@@ -1601,7 +1603,7 @@ const MAPS = {
         { id: 'lava_golem', name: '熔岩高崙', level: 68, hp: 3200, ac: -58, exp: 4800, atkSpeed: 2200, dice: '7d12+22', hitBonus: 22, weight: 38, adena: [520,900], drops: [{id:'armor_metal', rate: 1}, {id:'fire_dragon_scale', rate: 0.5}, {id:'gem_quality_diamond', rate: 1}, {id:'gem_high_diamond', rate: 0.15}] },
         { id: 'ifrit', name: '伊弗利特', level: 75, hp: 9000, ac: -70, mr: 70, exp: 6500, atkSpeed: 1600, dice: '8d10+25', hitBonus: 26, isBoss: true, weight: 10, adena: [900,1800], drops: [{id:'crystal_elf_elemental_fire', rate: 0.5}, {id:'katana', rate: 1}, {id:'fire_dragon_scale', rate: 2}, {id:'book_fire_storm', rate: 0.5}, {id:'gem_high_ruby', rate: 0.8}] },
         { id: 'phoenix', name: '不死鳥', level: 80, hp: 18000, ac: -78, mr: 85, exp: 7600, atkSpeed: 1400, dice: '8d12+28', hitBonus: 30, isBoss: true, weight: 6, adena: [1200,2400], drops: [{id:'katana', rate: 2}, {id:'scroll_weapon_blessed', rate: 0.3}, {id:'fire_dragon_scale', rate: 3}, {id:'gem_high_ruby', rate: 1}, {id:'gem_high_diamond', rate: 0.4}] },
-        { id: 'valakas', name: '巴拉卡斯', level: 93, hp: 90000, ac: -99, mr: 100, exp: 8101, atkSpeed: 2000, dice: '8d10+24', hitBonus: 36, isBoss: true, weight: 1, adena: [1305,2054], drops: [{id:'crystal_elf_elemental_fire', rate: 0.5}, {id:'crystal_elf_dance_of_fire', rate: 0.8}, {id:'book_fire_storm', rate: 0.5}, {id:'fire_dragon_scale', rate: 5}, {id:'fire_dragon_scale_armor', rate: 0.05}, {id:'valakas_heart', rate: 0.05}, {id:'katana', rate: 3}, {id:'scroll_weapon_blessed', rate: 0.5}, {id:'gem_high_ruby', rate: 2}, {id:'gem_high_diamond', rate: 1}] }
+        { id: 'valakas', name: '巴拉卡斯之影', level: 93, hp: 90000, ac: -99, mr: 100, exp: 8101, atkSpeed: 2000, dice: '8d10+24', hitBonus: 36, isBoss: true, weight: 1, adena: [1305,2054], drops: [{id:'crystal_elf_elemental_fire', rate: 0.5}, {id:'crystal_elf_dance_of_fire', rate: 0.8}, {id:'book_fire_storm', rate: 0.5}, {id:'fire_dragon_scale', rate: 5}, {id:'fire_dragon_scale_armor', rate: 0.05}, {id:'valakas_heart', rate: 0.05}, {id:'katana', rate: 3}, {id:'scroll_weapon_blessed', rate: 0.5}, {id:'gem_high_ruby', rate: 2}, {id:'gem_high_diamond', rate: 1}] }
     ]},
     oren_ivory: { name: '歐瑞與象牙塔', monsters: [
         { id: 'ice_man', name: '冰人', level: 58, hp: 1400, ac: -45, exp: 3300, atkSpeed: 2000, dice: '6d10+14', hitBonus: 17, weight: 70, adena: [330,580], drops: [{id:'gem_sapphire', rate: 2}, {id:'gem_quality_sapphire', rate: 0.8}, {id:'potion_blue', rate: 2}] },
@@ -1621,7 +1623,7 @@ const MAPS = {
         { id: 'ancient_guardian', name: '古代守護者', level: 88, hp: 42000, ac: -90, mr: 95, exp: 8101, atkSpeed: 1700, dice: '9d12+34', hitBonus: 34, isBoss: true, weight: 3, adena: [1800,3600], drops: [{id:'ancient_sword', rate: 0.01}, {id:'ancient_crossbow', rate: 0.01}, {id:'ancient_dual_blade', rate: 0.01}, {id:'ancient_staff', rate: 0.01}, {id:'ancient_robe_armor', rate: 0.01}, {id:'ancient_metal_armor', rate: 0.01}, {id:'ancient_scroll', rate: 2}, {id:'ancient_great_sword', rate: 0.01}, {id:'ancient_leather_armor', rate: 0.01}, {id:'gem_high_diamond', rate: 1.5}, {id:'gem_high_sapphire', rate: 1}, {id:'gem_high_ruby', rate: 1}, {id:'gem_high_emerald', rate: 1}] }
     ]},
     antaras_lair: { name: '安塔瑞斯棲息地', monsters: [
-        { id: 'antaras', name: '安塔瑞斯', level: 93, hp: 90000, ac: -99, mr: 100, exp: 8101, atkSpeed: 2000, dice: '8d10+20', hitBonus: 35, isBoss: true, weight: 1, adena: [1305,2054], drops: [{id:'book_knight_counter_barrier', rate: 0.5}, 
+        { id: 'antaras', name: '安塔瑞斯之影', level: 93, hp: 90000, ac: -99, mr: 100, exp: 8101, atkSpeed: 2000, dice: '8d10+20', hitBonus: 35, isBoss: true, weight: 1, adena: [1305,2054], drops: [{id:'book_knight_counter_barrier', rate: 0.5}, 
             {id:'katana', rate: 3}, {id:'sword_tsurugi', rate: 1}, {id:'armor_crystal', rate: 3}, {id:'armor_metal', rate: 1}, {id:'gloves_normal', rate: 1}, 
             {id:'amulet_wis', rate: 0.1}, {id:'amulet_con', rate: 0.1}, {id:'ring_earth', rate: 0.01}, {id:'belt_body', rate: 0.01}, {id:'belt_soul', rate: 0.01}, {id:'belt_mind', rate: 0.01}, 
             {id:'book_weapon_break', rate: 0.5}, {id:'book_slow', rate: 0.5}, {id:'book_tame', rate: 0.5}, {id:'book_str_buff', rate: 0.5}, {id:'book_earth', rate: 0.5}, {id:'book_full_heal', rate: 0.5}, {id:'book_summon', rate: 0.5}, {id:'book_resurrect', rate: 5}
@@ -1816,22 +1818,22 @@ Object.assign(ITEMS, {
     quiver_oriharukon: { name: '奧里哈魯根箭桶', type: 'quiver', safe: 4, ac: 0, arrowDmg: 5, undeadBonus: true, pierceDr: 2, dropRate: 0.08, legendary: true, desc: '遠程傷害+5，無視 2 點減傷。可用盔甲卷軸強化，強化值會套用 AC。' },
     quiver_black_mithril: { name: '黑色米索莉箭桶', type: 'quiver', safe: 4, ac: 0, arrowDmg: 7, dropRate: 0.06, legendary: true, desc: '遠程傷害+7。可用盔甲卷軸強化，強化值會套用 AC。' },
     quiver_ancient: { name: '古代之箭桶', type: 'quiver', safe: 4, ac: 0, arrowDmg: 8, magicArrow: true, dropRate: 0.04, legendary: true, desc: '古老弩槍與沙哈之弓可將箭矢轉為魔法屬性傷害。可用盔甲卷軸強化，強化值會套用 AC。' },
-    sealed_forgotten_sword: { name: '受封印 被遺忘的劍', type: 'quest', dropRate: 0.2, sellPrice: 20000 },
-    sealed_forgotten_great_sword: { name: '受封印 被遺忘的巨劍', type: 'quest', dropRate: 0.2, sellPrice: 20000 },
-    sealed_forgotten_crossbow: { name: '受封印 被遺忘的弩槍', type: 'quest', dropRate: 0.2, sellPrice: 20000 },
-    sealed_forgotten_dual_blade: { name: '受封印 被遺忘的雙刀', type: 'quest', dropRate: 0.2, sellPrice: 20000 },
-    sealed_forgotten_staff: { name: '受封印 被遺忘的魔杖', type: 'quest', dropRate: 0.2, sellPrice: 20000 },
-    sealed_forgotten_leather_armor: { name: '受封印 被遺忘的皮盔甲', type: 'quest', dropRate: 0.2, sellPrice: 20000 },
-    sealed_forgotten_robe_armor: { name: '受封印 被遺忘的長袍盔甲', type: 'quest', dropRate: 0.2, sellPrice: 20000 },
-    sealed_forgotten_metal_armor: { name: '受封印 被遺忘的金屬盔甲', type: 'quest', dropRate: 0.2, sellPrice: 20000 },
-    ancient_sword: { name: '古老的劍', type: 'weapon', hands: 1, speed: 980, safe: 0, dice: '1d25', hit: 5, dropRate: 0.01, legendary: true, classes: ['knight','elf','dark_elf'] },
-    ancient_great_sword: { ...ITEMS.ancient_great_sword, name: '古老的巨劍', dice: '1d35', hit: 7, safe: 0, classes: ['knight'], legendary: true },
-    ancient_crossbow: { name: '古老的弩槍', type: 'weapon', weaponClass: 'bow', hands: 1, speed: 900, safe: 6, dice: '1d8', hit: 5, dmg: 2, dropRate: 0.01, legendary: true, classes: ['elf','dark_elf'], desc: '全遊戲唯一單手弓。' },
-    ancient_dual_blade: { name: '古老的雙刀', type: 'weapon', weaponClass: 'dual_blade', hands: 1, speed: 720, safe: 0, dice: '1d17', hit: 3, dropRate: 0.01, legendary: true, classes: ['dark_elf'] },
-    ancient_staff: { name: '古老的魔杖', type: 'weapon', hands: 1, speed: 1000, safe: 0, dice: '1d13', hit: 4, mDmg: 2, dropRate: 0.01, legendary: true, classes: ['wizard'] },
-    ancient_leather_armor: { ...ITEMS.ancient_leather_armor, name: '古老的皮盔甲', ac: -14, safe: 4, str: 3, dex: 3, hp: 100, hpRegen: 4, mpRegen: 8, dr: 2, classes: ['elf','dark_elf'], legendary: true },
-    ancient_robe_armor: { name: '古老的長袍盔甲', type: 'armor', safe: 4, ac: -12, int: 3, hp: 100, mpRegen: 12, mDmg: 2, dr: 2, dropRate: 0.01, legendary: true, classes: ['wizard'] },
-    ancient_metal_armor: { name: '古老的金屬盔甲', type: 'armor', safe: 4, ac: -16, str: 3, dex: 3, hp: 150, hpRegen: 1, dr: 2, dropRate: 0.01, legendary: true, classes: ['knight'] }
+    sealed_forgotten_sword: { name: '受封印 被遺忘的劍', type: 'quest', dropRate: 0.2, sellPrice: 20000, desc: '力量受到封印的古代長劍。' },
+    sealed_forgotten_great_sword: { name: '受封印 被遺忘的巨劍', type: 'quest', dropRate: 0.2, sellPrice: 20000, desc: '力量受到封印的古代巨劍。' },
+    sealed_forgotten_crossbow: { name: '受封印 被遺忘的弩槍', type: 'quest', dropRate: 0.2, sellPrice: 20000, desc: '力量受到封印的古代弩槍。' },
+    sealed_forgotten_dual_blade: { name: '受封印 被遺忘的雙刀', type: 'quest', dropRate: 0.2, sellPrice: 20000, desc: '力量受到封印的古代雙刀。' },
+    sealed_forgotten_staff: { name: '受封印 被遺忘的魔杖', type: 'quest', dropRate: 0.2, sellPrice: 20000, desc: '力量受到封印的古代魔杖。' },
+    sealed_forgotten_leather_armor: { name: '受封印 被遺忘的皮盔甲', type: 'quest', dropRate: 0.2, sellPrice: 20000, desc: '力量受到封印的古代皮甲。' },
+    sealed_forgotten_robe_armor: { name: '受封印 被遺忘的長袍盔甲', type: 'quest', dropRate: 0.2, sellPrice: 20000 , desc: '力量受到封印的古代法袍。'},
+    sealed_forgotten_metal_armor: { name: '受封印 被遺忘的金屬盔甲', type: 'quest', dropRate: 0.2, sellPrice: 20000, desc: '力量受到封印的古代金屬盔甲。' },
+    ancient_sword: { name: '古老的劍', type: 'weapon', hands: 1, speed: 980, safe: 0, dice: '1d25', hit: 5, dropRate: 0.01, legendary: true, classes: ['knight','elf','dark_elf'], desc: '以古代精湛工藝打造的長劍，外表樸實但威力強大。' },
+    ancient_great_sword: { ...ITEMS.ancient_great_sword, name: '古老的巨劍', dice: '1d35', hit: 7, safe: 0, classes: ['knight'], legendary: true, desc: '古代使用的巨劍，龐大的劍身能輕易擊潰防禦。' },
+    ancient_crossbow: { name: '古老的弩槍', type: 'weapon', weaponClass: 'bow', hands: 1, speed: 900, safe: 6, dice: '1d8', hit: 5, dmg: 2, dropRate: 0.01, legendary: true, classes: ['elf','dark_elf'], desc: '以古代精湛技藝打造的弓弩，僅需單手即可操作。' },
+    ancient_dual_blade: { name: '古老的雙刀', type: 'weapon', weaponClass: 'dual_blade', hands: 1, speed: 720, safe: 0, dice: '1d17', hit: 3, dropRate: 0.01, legendary: true, classes: ['dark_elf'], desc: '古代使用的華美雙刀，揮舞起來輕巧迅捷。' },
+    ancient_staff: { name: '古老的魔杖', type: 'weapon', hands: 1, speed: 1000, safe: 0, dice: '1d13', hit: 4, mDmg: 2, dropRate: 0.01, legendary: true, classes: ['wizard'], desc: '古代使用的沉重魔杖，比起魔法，反而更注重於打擊傷害。' },
+    ancient_leather_armor: { ...ITEMS.ancient_leather_armor, name: '古老的皮盔甲', ac: -14, safe: 4, str: 3, dex: 3, hp: 100, hpRegen: 4, mpRegen: 8, dr: 2, classes: ['elf','dark_elf'], legendary: true, desc: '古代使用的皮甲，不僅防禦力佳，也能提升續戰力。' },
+    ancient_robe_armor: { name: '古老的長袍盔甲', type: 'armor', safe: 4, ac: -12, int: 3, hp: 100, mpRegen: 12, mDmg: 2, dr: 2, dropRate: 0.01, legendary: true, classes: ['wizard'], desc: '古代使用的法袍，兼顧防禦及法系能力提升。' },
+    ancient_metal_armor: { name: '古老的金屬盔甲', type: 'armor', safe: 4, ac: -16, str: 3, dex: 3, hp: 150, hpRegen: 3, dr: 2, dropRate: 0.01, legendary: true, classes: ['knight'], desc: '古代使用的金屬盔甲，對於防禦及續戰力有相當之提升。' }
 });
 
 Object.assign(SPELLS, {
@@ -2146,7 +2148,7 @@ const DICKLE_BALANCE_040 = (() => {
     tune('demon_temple', 'mammoth', { name: '墮落', magicProfile: { text: '以墮落神力壓碎你的靈魂', dice: '7d12+24', chance: 0.45 } });
 
     // Lindvior lair.
-    MAPS.lindvior_lair = { name: '林德拜爾棲息地', monsters: [{ id: 'lindvior', name: '林德拜爾', level: 91, hp: 82000, ac: -96, mr: 100, exp: 8101, atkSpeed: 1800, dice: '8d10+22', hitBonus: 35, isBoss: true, isUndead: true, weight: 1, adena: [2600,4200], magicProfile: { text: '捲起暴風與亡者寒氣貫穿你', dice: '8d12+30', chance: 0.55 }, drops: [{id:'crystal_elf_storm_shot', rate:0.7}, {id:'crystal_elf_wind_shot', rate:1.5}, {id:'book_tornado', rate:0.8}, {id:'book_lightning_storm', rate:0.6}, {id:'scroll_weapon_blessed', rate:0.5}, {id:'scroll_armor_blessed', rate:0.5}, {id:'gem_high_diamond', rate:1.5}, {id:'gem_high_sapphire', rate:1.5}, {id:'ancient_scroll', rate:0.5}] }] };
+    MAPS.lindvior_lair = { name: '林德拜爾棲息地', monsters: [{ id: 'lindvior', name: '林德拜爾之影', level: 91, hp: 82000, ac: -96, mr: 100, exp: 8101, atkSpeed: 1800, dice: '8d10+22', hitBonus: 35, isBoss: true, isUndead: true, weight: 1, adena: [2600,4200], magicProfile: { text: '捲起暴風與亡者寒氣貫穿你', dice: '8d12+30', chance: 0.55 }, drops: [{id:'crystal_elf_storm_shot', rate:0.7}, {id:'crystal_elf_wind_shot', rate:1.5}, {id:'book_tornado', rate:0.8}, {id:'book_lightning_storm', rate:0.6}, {id:'scroll_weapon_blessed', rate:0.5}, {id:'scroll_armor_blessed', rate:0.5}, {id:'gem_high_diamond', rate:1.5}, {id:'gem_high_sapphire', rate:1.5}, {id:'ancient_scroll', rate:0.5}] }] };
 
     Object.values(ITEMS).forEach(def => {
         if (def.type === 'book' && def.spellId && SPELLS[def.spellId]) def.sellPrice = BOOK_SELL_PRICE_OVERRIDES[Object.keys(ITEMS).find(k => ITEMS[k] === def)] || Math.max(500, 250 * SPELLS[def.spellId].level * SPELLS[def.spellId].level);
@@ -4429,6 +4431,7 @@ else if (type === 'skill-wizard') color = 'c-skill-wizard';
         data.equipment[slot] = null;
         this.renderInventory();
         this.renderPets();
+        if (typeof this.renderPetCrafts === 'function') this.renderPetCrafts();
     },
     contractPet: function(petId) {
         const def = PETS[petId];
@@ -5420,7 +5423,9 @@ else if (type === 'skill-wizard') color = 'c-skill-wizard';
     updateUI: function() {
         document.getElementById('ui-level').innerText = this.state.level;
         document.getElementById('ui-class').innerText = this.getClassDef().name;
-        document.getElementById('ui-hp-text').innerText = `${Math.floor(this.state.hp)}/${this.state.maxHp}`;
+        const activeShield = (this.state.playerTempShield > 0 && this.state.playerTempShieldUntil > Date.now()) ? Math.floor(this.state.playerTempShield) : 0;
+        const shieldText = activeShield > 0 ? ` (+護盾${activeShield})` : '';
+        document.getElementById('ui-hp-text').innerText = `${Math.floor(this.state.hp)}/${this.state.maxHp}${shieldText}`;
         document.getElementById('ui-hp-bar').style.width = `${Math.max(0, (this.state.hp/this.state.maxHp)*100)}%`;
         document.getElementById('ui-mp-text').innerText = `${Math.floor(this.state.mp)}/${this.state.maxMp}`;
         document.getElementById('ui-mp-bar').style.width = `${Math.max(0, (this.state.mp/this.state.maxMp)*100)}%`;
@@ -5849,7 +5854,7 @@ else if (type === 'skill-wizard') color = 'c-skill-wizard';
             } else if (def.type === 'quest') {
                 actions += `<button class="btn-ui border-blue-700 text-blue-300" onclick="game.showItemDetail('${key}')">詳細</button> `;
                 if (['kalip_weapon_fragment','kalip_tempered_steel','kalip_high_weapon_fragment','kalip_sealed_weapon_core'].includes(item.itemId)) {
-                    actions += `<button class="btn-ui c-info border-blue-800" onclick="game.switchTab('shop')">兌換</button> `;
+                    actions += `<button class="btn-ui c-info border-blue-800" onclick="game.openKalipSupply()">兌換</button> `;
                 }
             }
 
@@ -6296,14 +6301,22 @@ else if (type === 'skill-wizard') color = 'c-skill-wizard';
         this.updateSettingsUI();
         this.renderInventory();
     },
-    playRebirthCinematic: function(callback) {
+   playRebirthCinematic: function(callback) {
+        // 🌌 建立貫穿整個轉生儀式的純黑神聖底幕（直到命運啟示結束才退場，徹底杜絕露底）
+        let masterBackdrop = document.getElementById('rebirth-master-backdrop');
+        if (!masterBackdrop) {
+            masterBackdrop = document.createElement('div');
+            masterBackdrop.id = 'rebirth-master-backdrop';
+            masterBackdrop.className = 'fixed inset-0 z-[9990] bg-[#050507] opacity-0 transition-opacity duration-1000 ease-out select-none';
+            document.body.appendChild(masterBackdrop);
+        }
+
         const curtain = document.createElement('div');
         curtain.id = 'rebirth-cinematic-overlay';
-        curtain.className = 'fixed inset-0 z-[9999] flex flex-col items-center justify-center bg-[#050507] opacity-0 transition-opacity duration-1000 ease-out select-none';
+        curtain.className = 'fixed inset-0 z-[9992] flex flex-col items-center justify-center bg-transparent opacity-0 transition-opacity duration-1000 ease-out select-none';
         
         // 判定是否為 2 轉以上老手
         const isVeteran = (this.state.rebornCount || 0) >= 2;
-        // 🛡️ 人因修正：絕對定位（不推擠中央文字）+ 預設 opacity-0（靜態隱形等待解鎖）
         const skipBtnHtml = isVeteran ? `
             <div id="rebirth-skip-hint" class="absolute bottom-8 right-8 text-xs text-gray-500 hover:text-gray-300 cursor-pointer opacity-0 transition-opacity duration-800 pointer-events-none select-none">
                 [點擊任意處跳過]
@@ -6326,6 +6339,7 @@ else if (type === 'skill-wizard') color = 'c-skill-wizard';
         const cleanupAndFinish = () => {
             if (isEnded) return;
             isEnded = true;
+            // 只淡出並移除文字層，保留 #rebirth-master-backdrop 繼續墊在彈窗後方
             curtain.classList.remove('opacity-100');
             curtain.classList.add('opacity-0');
             setTimeout(() => {
@@ -6334,7 +6348,6 @@ else if (type === 'skill-wizard') color = 'c-skill-wizard';
             }, 800);
         };
 
-        // 2 轉以上監聽：唯有保護期過後才允許點擊跳過
         if (isVeteran) {
             curtain.addEventListener('click', () => {
                 if (canSkipNow) cleanupAndFinish();
@@ -6342,8 +6355,10 @@ else if (type === 'skill-wizard') color = 'c-skill-wizard';
         }
 
         requestAnimationFrame(() => {
+            masterBackdrop.classList.remove('opacity-0');
+            masterBackdrop.classList.add('opacity-100');
             curtain.classList.remove('opacity-0');
-            curtain.classList.add('opacity-100'); // 黑幕 1.0s 淡入
+            curtain.classList.add('opacity-100');
             
             // 0.8s：中央文字凝實浮現
             setTimeout(() => {
@@ -6354,7 +6369,7 @@ else if (type === 'skill-wizard') color = 'c-skill-wizard';
                 if (line) line.classList.remove('opacity-0');
             }, 800);
 
-            // 1.2s：保護期結束，右下角跳過提示「柔和凝實淡入」並啟動呼吸與點擊！
+            // 1.2s：保護期結束，2 轉以上老手可點擊跳過
             if (isVeteran) {
                 setTimeout(() => {
                     if (isEnded) return;
@@ -6367,10 +6382,10 @@ else if (type === 'skill-wizard') color = 'c-skill-wizard';
                 }, 1200);
             }
 
-            // 3.6s：自然播放完畢淡出
+            // 4.5s：拉長至 4.5 秒後自然淡出文字並銜接彈窗一
             setTimeout(() => {
                 cleanupAndFinish();
-            }, 3600);
+            }, 4500);
         });
     },
     useRebirthPotion: function(itemKey) {
@@ -6438,11 +6453,14 @@ else if (type === 'skill-wizard') color = 'c-skill-wizard';
         this.tempRebornAlloc = { str: 0, dex: 0, con: 0, int: 0, wis: 0 };
         this.tempRebornRemaining = 5;
 
+        const hasMasterBackdrop = !!document.getElementById('rebirth-master-backdrop');
+        const bgClass = hasMasterBackdrop ? 'bg-transparent' : 'bg-black/90 backdrop-blur-md';
+
         let modal = document.getElementById('reborn-stage-modal');
         if (!modal) {
             modal = document.createElement('div');
             modal.id = 'reborn-stage-modal';
-            modal.className = 'fixed inset-0 z-50 flex items-center justify-center bg-black/85 backdrop-blur-md opacity-0 transition-opacity duration-500 ease-out';
+            modal.className = `fixed inset-0 z-[9995] flex items-center justify-center ${bgClass} opacity-0 transition-opacity duration-500 ease-out`;
             document.body.appendChild(modal);
         }
         this.renderRebornStage1Content(modal);
@@ -6566,25 +6584,315 @@ else if (type === 'skill-wizard') color = 'c-skill-wizard';
     // ==========================================
     // ⚔️【儀式落幕：戰鬥打響】
     // ==========================================
-    finalizeRebirthCeremony: function() {
+   finalizeRebirthCeremony: function() {
         const modal = document.getElementById('reborn-stage-modal');
+        const masterBackdrop = document.getElementById('rebirth-master-backdrop');
         if (modal) {
             modal.classList.remove('opacity-100');
             modal.classList.add('opacity-0');
-            setTimeout(() => {
-                modal.remove();
-
-                // 解除暫停戰鬥鎖
-                this.state.isAssigningRebornStats = false;
-                this.logSystem('【重入江湖】你以轉生之姿重新歸來，在隱藏之谷中開始了戰鬥！', 'success');
-
-                if (typeof this.getEffStat === 'function') this.getEffStat();
-                if (this.calculateMaxHpMp) this.calculateMaxHpMp();
-                if (this.updateUI) this.updateUI();
-                if (this.renderInventory) this.renderInventory();
-                if (this.spawnMonster) this.spawnMonster();
-            }, 500);
         }
+        if (masterBackdrop) {
+            masterBackdrop.classList.remove('opacity-100');
+            masterBackdrop.classList.add('opacity-0');
+        }
+        setTimeout(() => {
+            if (modal) modal.remove();
+            if (masterBackdrop) masterBackdrop.remove();
+
+            // 解除暫停戰鬥鎖
+            this.state.isAssigningRebornStats = false;
+            this.logSystem('【重入江湖】你以轉生之姿重新歸來，在隱藏之谷中開始了戰鬥！', 'success');
+
+            if (typeof this.getEffStat === 'function') this.getEffStat();
+            if (this.calculateMaxHpMp) this.calculateMaxHpMp();
+            if (this.updateUI) this.updateUI();
+            if (this.renderInventory) this.renderInventory();
+            if (this.spawnMonster) this.spawnMonster();
+        }, 500);
+    },
+     // 🤝【隊友轉生系統：純黑漸變過場 ＆ 5 點獎勵分配】
+    // ==========================================
+    useRebirthPotionOnActiveCompanion: function(itemKey) {
+        const item = this.state.inventory?.[itemKey];
+        const def = item && ITEMS[item.itemId];
+        if (!item || !def || def.type !== 'rebirth') return;
+
+        const comp = this.getActiveCompanion();
+        if (!comp) {
+            alert('目前沒有出戰中的隊友！');
+            return;
+        }
+
+        const compLevel = this.getCompanionLevel(comp);
+        if (compLevel < 90) {
+            alert('出戰隊友尚未達到90級，無法承受轉生藥水的神聖力量!');
+            return;
+        }
+
+        if (!confirm(`確定要讓【${comp.name}】飲下轉生藥水嗎？飲下後該名隊友將被重置為 1 級（請留意所在地圖的怪物強度），並獲得轉生獎勵。`)) return;
+
+        // 原子扣除轉生藥水後，重新取得最新隊友本體參考（避免 removeInventory 內部整理狀態時換殼）
+        this.removeInventory(itemKey, 1);
+        const freshComp = this.getActiveCompanion();
+        if (!freshComp) return;
+        freshComp.rebornCount = (freshComp.rebornCount || 0) + 1;
+        freshComp.level = 1;
+        freshComp.exp = 0;
+        freshComp.hp = this.getCompanionMaxHp(freshComp);
+        freshComp.mp = this.getCompanionMaxMp(freshComp);
+
+        // 暫停戰鬥，避免過場與分配點數期間 Lv.1 隊友被背景怪物秒殺
+        this.tempCompRebornWasPlaying = !!this.state.isPlaying;
+        if (this.tempCompRebornWasPlaying && typeof this.stopBattle === 'function') {
+            this.stopBattle();
+        }
+
+        this.renderInventory();
+        this.renderCompanionStatus();
+        this.renderCompanions();
+        this.updateUI();
+
+        this.playCompanionRebirthCinematic(freshComp, () => {
+            this.showCompanionRebornModal(freshComp.id);
+        });
+    },
+
+    playCompanionRebirthCinematic: function(comp, callback) {
+        let masterBackdrop = document.getElementById('comp-rebirth-master-backdrop');
+        if (!masterBackdrop) {
+            masterBackdrop = document.createElement('div');
+            masterBackdrop.id = 'comp-rebirth-master-backdrop';
+            masterBackdrop.className = 'fixed inset-0 z-[9990] bg-[#050507] opacity-0 transition-opacity duration-1000 ease-out select-none';
+            document.body.appendChild(masterBackdrop);
+        }
+
+        const curtain = document.createElement('div');
+        curtain.id = 'comp-rebirth-cinematic-overlay';
+        curtain.className = 'fixed inset-0 z-[9992] flex flex-col items-center justify-center bg-transparent opacity-0 transition-opacity duration-1000 ease-out select-none';
+
+        const isVeteran = (comp?.rebornCount || 0) >= 2;
+        const skipBtnHtml = isVeteran ? `
+            <div id="comp-rebirth-skip-hint" class="absolute bottom-8 right-8 text-xs text-gray-500 hover:text-gray-300 cursor-pointer opacity-0 transition-opacity duration-800 pointer-events-none select-none">
+                [點擊任意處跳過]
+            </div>` : '';
+
+        curtain.innerHTML = `
+            <div class="max-w-xl px-6 text-center pointer-events-none">
+                <p id="comp-rebirth-cine-text" class="text-gray-200 text-lg md:text-xl italic tracking-widest leading-relaxed opacity-0 transition-opacity duration-1000 ease-out font-serif" style="text-shadow: 0 0 12px rgba(255,255,255,0.35);">
+                    ${comp.name} 飲下了轉生藥水，<br>身心靈瞬間被強大的神聖力量洗滌重塑……
+                </p>
+                <div class="mt-6 mx-auto w-24 h-0.5 bg-gradient-to-r from-transparent via-blue-400/60 to-transparent opacity-0 transition-opacity duration-1000" id="comp-rebirth-cine-line"></div>
+            </div>
+            ${skipBtnHtml}
+        `;
+        document.body.appendChild(curtain);
+
+        let isEnded = false;
+        let canSkipNow = false;
+
+        const cleanupAndFinish = () => {
+            if (isEnded) return;
+            isEnded = true;
+            curtain.classList.remove('opacity-100');
+            curtain.classList.add('opacity-0');
+            setTimeout(() => {
+                curtain.remove();
+                if (typeof callback === 'function') callback();
+            }, 700);
+        };
+
+        if (isVeteran) {
+            curtain.addEventListener('click', () => {
+                if (canSkipNow) cleanupAndFinish();
+            });
+        }
+
+        requestAnimationFrame(() => {
+            masterBackdrop.classList.remove('opacity-0');
+            masterBackdrop.classList.add('opacity-100');
+            curtain.classList.remove('opacity-0');
+            curtain.classList.add('opacity-100');
+
+            setTimeout(() => {
+                if (isEnded) return;
+                const text = document.getElementById('comp-rebirth-cine-text');
+                const line = document.getElementById('comp-rebirth-cine-line');
+                if (text) text.classList.remove('opacity-0');
+                if (line) line.classList.remove('opacity-0');
+            }, 800);
+
+            if (isVeteran) {
+                setTimeout(() => {
+                    if (isEnded) return;
+                    canSkipNow = true;
+                    const skipHint = document.getElementById('comp-rebirth-skip-hint');
+                    if (skipHint) {
+                        skipHint.classList.remove('opacity-0', 'pointer-events-none');
+                        skipHint.classList.add('opacity-100', 'animate-pulse');
+                    }
+                }, 1200);
+            }
+
+            setTimeout(() => {
+                cleanupAndFinish();
+            }, 3800);
+        });
+    },
+
+    showCompanionRebornModal: function(companionId) {
+        const comp = this.state.companions?.[companionId];
+        if (!comp) return;
+
+        this.tempCompRebornId = companionId;
+        this.tempCompRebornAlloc = { str: 0, dex: 0, con: 0, int: 0, wis: 0 };
+        this.tempCompRebornRemaining = 5;
+
+        const quotes = [
+            '夥伴……就請你指引我成長的道路吧。',
+            '放心選擇吧！無論如何，我都相信你的決定。',
+            '雖然等級下降了，但我一定很快就會追上你的腳步。',
+            '要麻煩你照顧了.....不過，我也會繼續與你並肩作戰，絕不退縮。',
+            '戰友，告訴我該前進的方向，我會勇往直前。'
+        ];
+        this.tempCompRebornQuote = quotes[Math.floor(Math.random() * quotes.length)];
+
+        const hasBackdrop = !!document.getElementById('comp-rebirth-master-backdrop');
+        const bgClass = hasBackdrop ? 'bg-transparent' : 'bg-black/85 backdrop-blur-md';
+
+        let modal = document.getElementById('companion-reborn-modal');
+        if (!modal) {
+            modal = document.createElement('div');
+            modal.id = 'companion-reborn-modal';
+            modal.className = `fixed inset-0 z-[9995] flex items-center justify-center ${bgClass} opacity-0 translate-y-2 transition-all duration-700 ease-out p-4`;
+            document.body.appendChild(modal);
+        }
+        this.renderCompanionRebornModalContent(modal);
+        requestAnimationFrame(() => {
+            modal.classList.remove('opacity-0', 'translate-y-2');
+            modal.classList.add('opacity-100', 'translate-y-0');
+        });
+    },
+
+    renderCompanionRebornModalContent: function(modal) {
+        const comp = this.state.companions?.[this.tempCompRebornId];
+        if (!comp) return;
+
+        const stats = ['str', 'dex', 'con', 'int', 'wis'];
+        const labels = { str: '⚔️ 力量 (STR)', dex: '🏹 敏捷 (DEX)', con: '🛡️ 體質 (CON)', int: '🔮 智力 (INT)', wis: '✨ 精神 (WIS)' };
+        const rarityClass = this.getCompanionRarityClass ? this.getCompanionRarityClass(comp.rarity) : 'text-yellow-400';
+
+        let html = `
+        <div class="bg-gray-900 border border-blue-500/40 rounded-xl p-6 w-[420px] max-w-full shadow-2xl text-center">
+            <h3 class="text-xl font-bold text-blue-300 mb-3" style="text-shadow: 0 0 10px rgba(96,165,250,0.4);">【 選擇隊友轉生獎勵點數 】</h3>
+
+            <!-- 隊友隨機對話框（一體化、純白不斜體） -->
+            <div class="bg-gray-950 border border-gray-800 rounded-lg p-3.5 mb-4 text-left text-sm leading-relaxed">
+                <span class="${rarityClass} font-bold">${comp.name}</span>
+                <span class="text-purple-400 font-bold mx-1">：</span>
+                <span class="text-white font-medium not-italic">「${this.tempCompRebornQuote || ''}」</span>
+            </div>
+
+            <p class="text-gray-400 text-xs mb-4">請為進行第 ${comp.rebornCount} 次轉生的 ${comp.name} 分配 5 點永久能力獎勵：</p>
+            <div class="space-y-2.5 text-left mb-5">`;
+
+        stats.forEach(stat => {
+            const val = this.tempCompRebornAlloc[stat];
+            const currentStat = comp.stats?.[stat] || 0;
+            const disableMinus = val <= 0 ? 'opacity-20 pointer-events-none' : '';
+            const disablePlus = this.tempCompRebornRemaining <= 0 ? 'opacity-20 pointer-events-none' : '';
+            html += `
+            <div class="flex items-center justify-between bg-gray-950 p-2.5 rounded border border-gray-800">
+                <div>
+                    <span class="text-gray-200 font-medium text-sm">${labels[stat]}</span>
+                    <span class="text-xs text-gray-500 ml-1">(目前 ${currentStat})</span>
+                </div>
+                <div class="flex items-center gap-3">
+                    <button class="btn-ui !px-2.5 !py-0.5 text-red-400 border-red-950 bg-red-950/10 ${disableMinus}" onclick="game.handleCompanionRebornStat('${stat}', -1)">-</button>
+                    <span class="text-blue-400 font-bold w-6 text-center text-base">+${val}</span>
+                    <button class="btn-ui !px-2.5 !py-0.5 text-green-400 border-green-950 bg-green-950/10 ${disablePlus}" onclick="game.handleCompanionRebornStat('${stat}', 1)">+</button>
+                </div>
+            </div>`;
+        });
+
+        const canConfirm = this.tempCompRebornRemaining === 0;
+        const confirmBtnClass = canConfirm ? 'bg-blue-600 hover:bg-blue-500 text-white cursor-pointer shadow-lg shadow-blue-900/40 border-blue-500' : 'bg-gray-800 text-gray-500 border-gray-700';
+
+        html += `
+            </div>
+            <div class="mb-5 bg-gray-950 p-2 rounded text-sm text-center border border-dashed border-gray-800">
+                剩餘獎勵點數: <span class="text-xl font-bold ${this.tempCompRebornRemaining > 0 ? 'text-yellow-400 animate-pulse' : 'text-gray-400'}">${this.tempCompRebornRemaining}</span> 點
+            </div>
+            <button class="w-full py-2.5 rounded font-bold transition-all border text-base ${confirmBtnClass}" onclick="game.submitCompanionRebornStats()">確認分配獎勵點數</button>
+        </div>`;
+        modal.innerHTML = html;
+    },
+
+    handleCompanionRebornStat: function(stat, change) {
+        if (change === 1 && this.tempCompRebornRemaining > 0) {
+            this.tempCompRebornAlloc[stat]++;
+            this.tempCompRebornRemaining--;
+        } else if (change === -1 && this.tempCompRebornAlloc[stat] > 0) {
+            this.tempCompRebornAlloc[stat]--;
+            this.tempCompRebornRemaining++;
+        }
+        const modal = document.getElementById('companion-reborn-modal');
+        if (modal) this.renderCompanionRebornModalContent(modal);
+    },
+
+    submitCompanionRebornStats: function() {
+        if (this.tempCompRebornRemaining !== 0) {
+            alert(`你尚有 ${this.tempCompRebornRemaining} 點獎勵點數未使用！請將點數全數分配完畢後，再點擊確認。`);
+            return;
+        }
+
+        const comp = this.state.companions?.[this.tempCompRebornId];
+        if (comp) {
+            if (!comp.stats) comp.stats = {};
+            if (!comp.rebornStats) comp.rebornStats = { str: 0, dex: 0, con: 0, int: 0, wis: 0 };
+            for (const stat in this.tempCompRebornAlloc) {
+                const add = this.tempCompRebornAlloc[stat] || 0;
+                comp.stats[stat] = (comp.stats[stat] || 0) + add;
+                comp.rebornStats[stat] = (comp.rebornStats[stat] || 0) + add;
+            }
+
+            comp.hp = this.getCompanionMaxHp(comp);
+            comp.mp = this.getCompanionMaxMp(comp);
+
+            this.logSystem(`【隊友轉生】${comp.name} 完成了第 ${comp.rebornCount} 次轉生！`, 'reward');
+
+            // SSR 神秘潛能彩蛋提示
+            if (comp.rarity === 'SSR') {
+                if (comp.rebornCount === 1) {
+                    this.logSystem(`你隱約感受到【${comp.name}】似乎覺醒了某種潛能……`, 'blessed');
+                } else {
+                    this.logSystem(`你隱約感受到【${comp.name}】的潛能變得更加強大了……`, 'blessed');
+                }
+            }
+        }
+
+        const modal = document.getElementById('companion-reborn-modal');
+        const backdrop = document.getElementById('comp-rebirth-master-backdrop');
+        if (modal) {
+            modal.classList.remove('opacity-100', 'translate-y-0');
+            modal.classList.add('opacity-0', 'translate-y-2');
+        }
+        if (backdrop) {
+            backdrop.classList.remove('opacity-100');
+            backdrop.classList.add('opacity-0');
+        }
+        setTimeout(() => {
+            if (modal) modal.remove();
+            if (backdrop) backdrop.remove();
+
+            this.renderCompanionStatus();
+            this.renderCompanions();
+            this.updateUI();
+
+            if (this.tempCompRebornWasPlaying && typeof this.startBattle === 'function') {
+                this.tempCompRebornWasPlaying = false;
+                this.startBattle();
+            }
+        }, 500);
     },
     useElixir: function(itemKey) {
         const item = this.state.inventory[itemKey];
@@ -6901,6 +7209,21 @@ else if (type === 'skill-wizard') color = 'c-skill-wizard';
         grid.innerHTML = html;
     },
 
+    toggleBuybackPanel: function() {
+        const body = document.getElementById('shop-buyback-body');
+        const btn = document.getElementById('btn-toggle-buyback');
+        if (!body || !btn) return;
+        const isHidden = body.classList.toggle('hidden');
+        btn.innerText = isHidden ? '展開' : '收合';
+    },
+
+    openKalipSupply: function() {
+        this.switchTab('shop');
+        this.openNpcConversation('kalip');
+        const targetId = 'shop-panel-kalip-fragment';
+        const opt = (SHOP_NPCS?.kalip?.menuOptions || []).find(o => o.target === targetId);
+        this.openNpcSubPanel(targetId, opt ? opt.label : '交換卡立普的補給');
+    },
     // 開啟 NPC 對話會客室（一體化無斜體等大呈現）
     openNpcConversation: function(npcId) {
         this.initShopNavigation();
@@ -7891,9 +8214,14 @@ else if (type === 'skill-wizard') color = 'c-skill-wizard';
             const matParts = [];
             for (const [matId, reqCount] of Object.entries(recipe.materials || {})) {
                 const matDef = ITEMS[matId];
-                const owned = this.getUnequippedItemCount(matId);
-                if (owned < reqCount) canCraft = false;
-                matParts.push(`${matDef ? matDef.name : matId} ${owned}/${reqCount}`);
+                const totalOwned = this.getItemCount(matId);
+                const unequippedOwned = this.getUnequippedItemCount(matId);
+                if (totalOwned < reqCount) canCraft = false;
+
+                const equippedNote = (totalOwned >= reqCount && unequippedOwned < reqCount)
+                    ? ' <span class="text-yellow-400">(皆裝備中)</span>'
+                    : '';
+                matParts.push(`${matDef ? matDef.name : matId} ${totalOwned}/${reqCount}${equippedNote}`);
             }
             const adenaText = recipe.adena ? `、金幣 ${(this.state.adena || 0).toLocaleString()}/${recipe.adena.toLocaleString()}` : '';
             const disabled = canCraft ? '' : 'disabled';
@@ -7924,11 +8252,15 @@ else if (type === 'skill-wizard') color = 'c-skill-wizard';
             return;
         }
 
-        // 雙重驗證：只計算未裝備在寵物身上的材料與金幣
+        // 雙重驗證：先檢查總數是否足夠，再檢查是否皆已卸下至背包
         for (const [matId, reqCount] of Object.entries(recipe.materials || {})) {
+            const matName = ITEMS[matId] ? ITEMS[matId].name : matId;
+            if (this.getItemCount(matId) < reqCount) {
+                this.logSystem(`製作失敗：需要 ${matName} x${reqCount}。`, 'danger');
+                return;
+            }
             if (this.getUnequippedItemCount(matId) < reqCount) {
-                const matName = ITEMS[matId] ? ITEMS[matId].name : matId;
-                this.logSystem(`製作失敗：需要未裝備的 ${matName} x${reqCount}（請檢查是否已將該武器從寵物身上卸下）。`, 'danger');
+                this.logSystem(`製作失敗：請先將【${matName}】從寵物身上卸下至背包後再進行鍛造。`, 'danger');
                 return;
             }
         }
@@ -7944,7 +8276,7 @@ else if (type === 'skill-wizard') color = 'c-skill-wizard';
         this.state.adena -= (recipe.adena || 0);
         this.addInventory(recipe.result, 1);
 
-        this.logSystem(`製作成功!艾絲西尼給你【${result.name}】！`, 'reward');
+        this.logSystem(`製作成功！艾絲西尼給你【${result.name}】！`, 'reward');
         this.renderPetCrafts();
         this.renderInventory();
         if (typeof this.renderPets === 'function') this.renderPets();
@@ -8236,7 +8568,7 @@ else if (type === 'skill-wizard') color = 'c-skill-wizard';
         this.state.dropRateMultiplier = (this.state.dropRateMultiplier || 1.0) * 1.08;
         this.state.hasCodeBreakerTitle = true;
         
-        this.logSystem('🔱【代碼改寫】你將全套神具歸還給神秘D神，他滿意一笑，並在你的靈魂刻印了【破碼者】神光，獲得永久 1.08 倍掉寶！', 'reward');
+        this.logSystem('🔱【代碼改寫】神秘D神在你的靈魂深處刻印【破碼者】神光，獲得永久 1.08 倍掉寶！', 'reward');
         this.updateUI();
         this.renderInventory();
     },
@@ -8341,13 +8673,13 @@ else if (type === 'skill-wizard') color = 'c-skill-wizard';
         // 🎬 路線 1：老號登峰線
         if (rebornCount === 1 && !hasMet) {
             return {
-                buttonText: "繼續征途",
+                buttonText: "繼續旅途",
                 script: [
-                    { text: "再次踏出銀騎士村的剎那，風雲色變，天地間發出劇烈悲鳴！", class: "text-gray-300 text-lg italic tracking-widest", lockTime: 3000 },
+                    { text: "你再次踏出銀騎士村的剎那，風雲色變，天地間發出劇烈悲鳴！", class: "text-gray-300 text-lg italic tracking-widest", lockTime: 3000 },
                     { text: "蒼穹撕裂，神之眼眸猛然睜開，原本威嚴的威壓，在一瞬間轉為不可置信的顫動！", class: "text-gray-300 text-lg italic tracking-wide", lockTime: 3500 },
                     { text: "神秘D神：「什麼？……等等，不對勁……這絕不是一介新人的靈魂！」", class: "text-yellow-400 font-bold text-xl md:text-2xl tracking-wide", lockTime: 3000 },
                     { 
-                        text: "神秘D神：「你......你的靈魂深處，烙印著登頂強者的狂傲？！甘願豪擲重金再入輪迴，真乃求道狂徒！」", 
+                        text: "神秘D神：「你......你的靈魂深處，竟烙印著登頂強者的狂傲？！甘願豪擲重金再入輪迴，閣下真乃求道狂徒！」", 
                         class: "text-yellow-400 font-bold text-xl md:text-2xl tracking-wide", 
                         lockTime: 4000
                     },
@@ -8374,10 +8706,10 @@ else if (type === 'skill-wizard') color = 'c-skill-wizard';
         if (this.state.dGodEncounterPhase === 1) {
             if (hasOldSet) {
                 return {
-                    buttonText: "繼續征途",
+                    buttonText: "繼續旅途",
                     script: [
                         { text: "萬丈神光從九天傾瀉而下，將整個銀騎士村籠罩在白晝之中！", class: "text-gray-300 text-lg italic tracking-widest", lockTime: 3000 },
-                        { text: "神秘D神自虛空中緩緩落下，低首垂眉，目光落在了你懷中四件已不起眼的凡鐵之上……", class: "text-gray-300 text-lg italic tracking-wide", lockTime: 3500 },
+                        { text: "神秘D神自虛空中緩緩落下，低首垂眉，目光落在了你懷中四件已不起眼的凡鐵之上。", class: "text-gray-300 text-lg italic tracking-wide", lockTime: 3500 },
                         { text: "神秘D神：「……你，竟然真的完整保留了這套神力散盡的凡鐵。」", class: "text-yellow-400 font-bold text-xl tracking-widest", lockTime: 3000 },
                         { text: "神秘D神：「世間本多涼薄貪財之輩，唯有你……參透了吾留給你的真正試煉！」", class: "text-yellow-400 font-bold text-xl md:text-2xl tracking-wide", lockTime: 3500 },
                         { 
@@ -8393,25 +8725,25 @@ else if (type === 'skill-wizard') color = 'c-skill-wizard';
                             lockTime: 3000,
                             action: () => { this.unlockBadgeSlot(1); this.upgradeRebornBadge(1); }
                         },
-                        { text: "神秘D神：「去吧，珍重舊情的強者。你的冒險之途，必不孤單......」", class: "text-yellow-400 font-bold text-lg md:text-xl tracking-wide", lockTime: 3000 },
+                        { text: "神秘D神：「去吧，珍重舊情的強者。相信你的冒險之途，必不孤單......」", class: "text-yellow-400 font-bold text-lg md:text-xl tracking-wide", lockTime: 3000 },
                         { text: "神光流轉消散，你望著微微發熱的掌心，感覺自己似乎稍稍掌控了機運......", class: "text-gray-300 text-lg italic tracking-widest", lockTime: 3500 }
                     ]
                 };
             }
             
             return {
-                buttonText: "繼續征途",
+                buttonText: "繼續旅途",
                 script: [
                     { text: "寂風蕭瑟，孤雲散開，熟悉神靈的虛影佇立在天邊遠遠望著你，神色淡漠。", class: "text-gray-300 text-lg italic tracking-widest", lockTime: 3000 },
                     { text: "神秘D神：「冒險者，恭喜你踏上了這條艱困的輪迴之路……但看來，吾之餽贈，已經被你遺忘在凡塵集市之中了。」", class: "text-yellow-400 font-bold text-lg md:text-xl tracking-wide", lockTime: 3800 },
                     { 
-                        text: "神秘D神：「也罷......一切都是大小姐安排的宿命。以吾神力，為你點亮第一道命運神印......」", 
+                        text: "神秘D神：「也罷......一切都是那位大小姐安排的宿命。以吾神力，為你點亮第一道命運神印......」", 
                         class: "text-yellow-400 font-bold text-xl tracking-wide", 
                         lockTime: 3500,
                         action: () => { this.unlockBadgeSlot(1); this.upgradeRebornBadge(1); }
                     },
-                    { text: "神秘D神：「去吧。憑藉你自己的雙手，再次登上顛峰......」", class: "text-yellow-400 font-bold text-lg md:text-xl tracking-wide", lockTime: 3000 },
-                    { text: "神靈虛影消失不見，你望著手中金亮的徽章，心中忽地一痛，不知是羞愧，抑或是懊悔......", class: "text-gray-300 text-lg italic tracking-widest", lockTime: 3500 }
+                    { text: "神秘D神：「去吧。希望你能憑藉自己的雙手，再次登上巔峰......」", class: "text-yellow-400 font-bold text-lg md:text-xl tracking-wide", lockTime: 3000 },
+                    { text: "神靈虛影緩緩消失不見，你望著手中金亮的徽章，心中忽地一痛，不知是羞愧，抑或是懊悔......", class: "text-gray-300 text-lg italic tracking-widest", lockTime: 3500 }
                 ]
             };
         }
@@ -8422,11 +8754,11 @@ else if (type === 'skill-wizard') color = 'c-skill-wizard';
             
             if (rebornCount === 2) {
                 return {
-                    buttonText: "繼續征途",
+                    buttonText: "繼續旅途",
                     script: [
                         commonIntro,
                         { 
-                            text: "神秘D神：「又見面了，不凡的冒險者。你的實力已經觸摸到凡塵桎梏，特許你的徽章吸納九幽之力！」", 
+                            text: "神秘D神：「又見面了，不凡的冒險者。恭喜你的實力已經觸摸到凡塵桎梏，特許你的徽章吸納九幽之力！」", 
                             class: "text-yellow-400 font-bold text-xl md:text-2xl tracking-wide", 
                             lockTime: 3800,
                             action: () => { this.unlockBadgeSlot(2); this.upgradeRebornBadge(2); }
@@ -8436,7 +8768,7 @@ else if (type === 'skill-wizard') color = 'c-skill-wizard';
                 };
             } else if (rebornCount === 3) {
                 return {
-                    buttonText: "繼續征途",
+                    buttonText: "繼續旅途",
                     script: [
                         commonIntro,
                         { 
@@ -8450,7 +8782,7 @@ else if (type === 'skill-wizard') color = 'c-skill-wizard';
                 };
             } else if (rebornCount === 4) {
                 return {
-                    buttonText: "繼續征途",
+                    buttonText: "繼續旅途",
                     script: [
                         commonIntro,
                         { 
@@ -8464,17 +8796,17 @@ else if (type === 'skill-wizard') color = 'c-skill-wizard';
                 };
             } else {
                 return {
-                    buttonText: "繼續征途",
+                    buttonText: "繼續旅途",
                     script: [
                         commonIntro,
                         { 
-                            text: "神秘D神：「（俯首）歷經了無盡的洗鍊......你已不再是冒險者。你即是這片大陸的新神！」", 
+                            text: "神秘D神：「（俯首）歷經了無盡的洗鍊......你終於破繭成蝶。你已不再是平凡的冒險者。你即是這片大陸的新神！」", 
                             class: "text-yellow-400 font-black text-2xl md:text-3xl tracking-widest animate-pulse", 
                             lockTime: 4500,
                             action: () => { this.unlockBadgeSlot(5); this.upgradeRebornBadge(5); }
                         },
                         { 
-                            text: "戴上徽章的瞬間，你的身心煥發出無比狂喜，耳邊卻彷彿聽見一陣輕靈的笑聲：『嘿嘿...還不錯嘛！現在，你算是有資格晉見大小姐了......』", 
+                            text: "戴上徽章的瞬間，你的身心煥發出無比狂喜，但耳邊卻彷彿聽見一陣輕靈的笑聲：『嘻嘻...還不錯嘛！現在，你算是有資格晉見大小姐了......』", 
                             class: "text-pink-300 text-lg md:text-xl font-bold tracking-wide", 
                             lockTime: 4500 
                         }
@@ -8485,14 +8817,14 @@ else if (type === 'skill-wizard') color = 'c-skill-wizard';
 
         // 🎬 路線 0：初代萌新線
         return {
-            buttonText: "接受神諭，啟程！",
+            buttonText: "我要打十個！",
             script: [
-                { text: "剛離開隱藏之谷，踏出銀騎士村的瞬間，四周狂風驟止，時空如寒冰般凝結......", class: "text-gray-300 text-lg italic tracking-widest", lockTime: 4500 },
-                { text: "你眼前的虛空中，一道遮蔽天日的雄偉身影緩緩浮現，無數代碼流光在他身後交織成道道神環。", class: "text-gray-300 text-lg italic tracking-wide", lockTime: 4500 },
-                { text: "神秘D神：「冒險者啊......吾乃掌管此界代碼與秩序之神－神秘D神，恭喜你憑藉自己的實力，脫離了隱藏之谷的庇蔭。」", class: "text-yellow-400 font-bold text-xl md:text-2xl tracking-widest", lockTime: 3800 },
-                { text: "神秘D神：「然而！前方冒險之路的艱難，遠比想像中的更為殘酷、黑暗......」", class: "text-yellow-400 font-bold text-xl md:text-2xl tracking-wide", lockTime: 3500 },
+                { text: "剛離開隱藏之谷，踏出銀騎士村的瞬間，你只覺四周微風驟止，時空如冰河般凝結......", class: "text-gray-300 text-lg italic tracking-widest", lockTime: 4500 },
+                { text: "眼前的虛空中，一道遮蔽天日的雄偉身影緩緩浮現，無數代碼流光在他身後交織成道道神環。", class: "text-gray-300 text-lg italic tracking-wide", lockTime: 4500 },
+                { text: "神秘D神：「冒險者......吾乃掌管此界代碼與秩序者－神秘D神。恭喜你憑藉自己的實力，脫離了隱藏之谷的庇蔭。」", class: "text-yellow-400 font-bold text-xl md:text-2xl tracking-widest", lockTime: 3800 },
+                { text: "神秘D神：「然而，前方的冒險之路，遠比想像中更為殘酷、艱難......」", class: "text-yellow-400 font-bold text-xl md:text-2xl tracking-wide", lockTime: 3500 },
                 { 
-                    text: "神秘D神：「為此，特贈予你本神之恩賜，助你披荊斬棘！收下這四件神具吧......(已獲得神具並自動裝備！)」", 
+                    text: "神秘D神：「為此，特贈予你本神之恩賜，助你披荊斬棘！收下這四件神具吧......(你已獲得神具並自動裝備！)」", 
                     class: "text-yellow-400 font-black text-2xl md:text-3xl tracking-widest animate-pulse", 
                     lockTime: 8500,
                     action: (stage, loot) => {
@@ -8500,10 +8832,10 @@ else if (type === 'skill-wizard') color = 'c-skill-wizard';
                         loot.classList.add('opacity-100');
                         ['d_god_weapon', 'd_god_helm', 'd_god_armor', 'd_god_gloves'].forEach(id => this.addInventory(id, 1));
                         this.autoEquipDGodSet();
-                        this.logSystem('⚡【神蹟顯赫】神秘 Ｄ 神賜予了你一套神具，並已為你自動裝備！', 'reward');
+                        this.logSystem('⚡【神蹟顯赫】神秘D神賜予你一套神具，並已為你自動裝備！', 'reward');
                     } 
                 },
-                { text: "神秘D神：「勇敢地開創你的道路吧，冒險者。但千萬記住，縱使力量逐漸衰退，神之羈絆，仍將永恆共鳴......」", class: "text-yellow-400 font-bold text-lg md:text-xl tracking-wide", lockTime: 5000 },
+                { text: "神秘D神：「勇敢地開創你的道路吧，冒險者。但千萬記住，縱使力量逐漸衰退，神之羈絆，仍將伴隨著你共鳴......」", class: "text-yellow-400 font-bold text-lg md:text-xl tracking-wide", lockTime: 5000 },
                 { text: "神秘身影逐漸消散，時空也再次緩緩恢復流動。你望著身上散發金光的神具，湧現出無比的力量與自信。", class: "text-gray-300 text-lg italic tracking-widest", lockTime: 4000 },
                 { text: "現在，屬於你的冒險之路正式開始了......", class: "text-gray-300 text-xl font-bold tracking-widest", lockTime: 2800 }
             ]
@@ -8511,13 +8843,13 @@ else if (type === 'skill-wizard') color = 'c-skill-wizard';
     },
     // 6. 核心文字電影院導演引擎（Promise 異步時空鎖 ＋ 毫秒級排程）
      playDGodCinematic: function() {
-       this.stopBattle();
+        this.stopBattle();
         this.state.isCinematicPlaying = true;
-        this.logSystem('【神諭降臨】四周的空氣凝結了，時空陷入無盡停滯...', 'warn');
+        this.logSystem('【神諭降臨】大氣彷彿被寒冰凝結，時空流動陷入停滯...', 'warn');
 
         const pkg = this.getDGodCinematicPackage();
         const script = pkg.script;
-        const buttonText = pkg.buttonText || "接受神諭，啟程！";
+        const buttonText = pkg.buttonText || "沒時間了，快按我！";
 
         let cinemaStage = document.createElement('div');
         cinemaStage.className = 'fixed inset-0 bg-[#050507] z-[99999] flex flex-col items-center justify-center p-6 select-none opacity-0';
@@ -8527,13 +8859,13 @@ else if (type === 'skill-wizard') color = 'c-skill-wizard';
                  style="background: radial-gradient(circle at center, rgba(250,204,21,0.65) 0%, rgba(217,119,6,0.25) 45%, transparent 70%);"></div>
 
             <div id="cinema-screen" class="relative z-10 max-w-xl w-full text-center space-y-6 flex flex-col items-center">
-                <div id="cinema-text-wrapper" class="w-full min-h-[140px] flex items-start justify-center">
+                <div id="cinema-text-wrapper" class="w-full min-h-[120px] flex items-center justify-center">
                     <div id="cinema-text" class="w-full font-mono leading-relaxed opacity-0 text-center" style="transition: opacity 1.0s ease-in-out;"></div>
                 </div>
                 
-                <!-- 🗡️ 第四幕：神裝入庫展示區（👑 opacity 縮短至 0.6s，迅速淡出消滅尾巴；transform 維持 1.2s 保留唯美縮小） -->
-                <div id="cinema-loot" class="opacity-0 grid grid-cols-2 gap-3.5 max-w-md mx-auto text-sm text-left w-full transform scale-100" 
-                     style="transition: opacity 0.6s ease-out, transform 1.2s ease-out;">
+                <!-- 🗡️ 神裝入庫展示區（預設 hidden 不佔空間，僅於神裝幕展開） -->
+                <div id="cinema-loot" class="hidden opacity-0 grid grid-cols-2 gap-3.5 max-w-md mx-auto text-sm text-left w-full transform scale-100" 
+                     style="transition: opacity 0.6s ease-out, transform 0.6s ease-out;">
                     <div class="bg-black/80 border-2 border-yellow-600/80 p-3 rounded-lg text-yellow-300 font-bold shadow-[0_0_15px_rgba(234,179,8,0.4)] flex items-center gap-2">🗡️ 神秘D神的萬象之劍</div>
                     <div class="bg-black/80 border-2 border-yellow-600/80 p-3 rounded-lg text-yellow-300 font-bold shadow-[0_0_15px_rgba(234,179,8,0.4)] flex items-center gap-2">👑 神秘D神的千機頭盔</div>
                     <div class="bg-black/80 border-2 border-yellow-600/80 p-3 rounded-lg text-yellow-300 font-bold shadow-[0_0_15px_rgba(234,179,8,0.4)] flex items-center gap-2">🛡️ 神秘D神的百鍊盔甲</div>
@@ -8572,35 +8904,52 @@ else if (type === 'skill-wizard') color = 'c-skill-wizard';
             await sleep(1000);
 
             let hasLootShown = false;
+            let promptPulseTimer = null;
+
+            const clearPromptPulse = () => {
+                if (promptPulseTimer) {
+                    clearTimeout(promptPulseTimer);
+                    promptPulseTimer = null;
+                }
+                promptEl.classList.remove('animate-pulse');
+            };
 
             for (let i = 0; i < script.length; i++) {
                 const scene = script[i];
                 const isLastScene = (i === script.length - 1);
 
-                // 1. 舊文字漸隱，呼吸燈悠悠散去
+                // 1. 舊文字漸隱，並立即清除殘留的呼吸燈計時器（根治提早亂閃）拔除文字呼吸動畫避免退場時閃回，並清除提示燈計時器
+                clearPromptPulse();
+                textEl.classList.remove('animate-pulse');
                 textEl.style.opacity = '0';
                 promptEl.style.opacity = '0';
-                promptEl.classList.remove('animate-pulse');
-                await sleep(800);
+                await sleep(950);
 
-                // 2. 👑【人因美學精修】：進入下一幕時，卡片透明度 0.6 秒迅速蒸發，配合向後縮小 scale(0.85)，視覺上完美移出正中央，絕不遮擋下一句台詞！
+                // 2. 若上一幕有展示神裝卡片，確實等滿 650ms 讓卡片徹底消失再收起，絕不與下一句台詞撞車
                 if (hasLootShown && !scene.isLootScene) {
                     lootEl.style.opacity = '0';
                     lootEl.style.transform = 'scale(0.85) translateY(-10px)';
+                    await sleep(650);
+                    lootEl.classList.add('hidden');
+                    lootEl.classList.remove('opacity-100');
                     hasLootShown = false;
                 }
 
-                await sleep(200);
+                await sleep(150);
 
                 // 3. 換上新台詞
                 textEl.className = `w-full font-mono leading-relaxed text-center ${scene.class}`;
                 textEl.innerText = scene.text;
                 textEl.style.opacity = '1';
 
-                // 4. 特殊演出觸發
+                // 4. 特殊演出觸發（先將 hidden 移除並重置縮放，再執行 action）
                 if (scene.action) {
+                    lootEl.classList.remove('hidden');
+                    lootEl.style.transform = 'scale(1)';
+                    void lootEl.offsetWidth;
                     scene.action(cinemaStage, lootEl, textEl);
                     if (lootEl.classList.contains('opacity-100') || lootEl.style.opacity === '1') {
+                        lootEl.style.opacity = '1';
                         hasLootShown = true;
                         scene.isLootScene = true;
 
@@ -8613,15 +8962,20 @@ else if (type === 'skill-wizard') color = 'c-skill-wizard';
                             godGlow.style.opacity = '0.12';
                             godGlow.style.transform = 'scale(1)';
                         }, 1500);
+                    } else {
+                        lootEl.classList.add('hidden');
                     }
                 }
 
-                // 5. 動態節奏保護期
-                let lockDuration = scene.lockTime || (scene.isLootScene ? 8500 : Math.max(2500, scene.text.length * 120));
+                // 5. 優化動態閱讀保護期（神裝幕 4.0 秒；一般對白 1.8 ~ 2.4 秒）
+                const lockDuration = scene.isLootScene
+                    ? 4000
+                    : Math.max(1800, Math.min(2400, (scene.text || '').length * 55));
                 await sleep(lockDuration);
 
-                // 🌟【終幕分歧】：
+                // 🌟 終幕按鈕淡入
                 if (isLastScene) {
+                    clearPromptPulse();
                     promptEl.classList.add('hidden');
                     actionEl.classList.remove('hidden');
                     await sleep(100);
@@ -8630,25 +8984,27 @@ else if (type === 'skill-wizard') color = 'c-skill-wizard';
                     break;
                 }
 
-                // 🌟【真・神光隱現】
+                // 🌟 輕觸任意處繼續提示淡入
                 promptEl.style.opacity = '1';
-                setTimeout(() => {
+                promptPulseTimer = setTimeout(() => {
                     promptEl.classList.add('animate-pulse');
                 }, 1000);
 
-                // 6. 等待玩家點擊推進
+                // 6. 等待玩家點擊推進（或 7 秒自動推進）
                 await new Promise(next => {
                     let timer = null;
                     const clickHandler = (e) => {
                         if (e.target && e.target.id === 'btn-receive-blessing') return;
                         cinemaStage.removeEventListener('click', clickHandler);
                         clearTimeout(timer);
+                        clearPromptPulse();
                         next();
                     };
 
                     cinemaStage.addEventListener('click', clickHandler);
                     timer = setTimeout(() => {
                         cinemaStage.removeEventListener('click', clickHandler);
+                        clearPromptPulse();
                         next();
                     }, 7000);
                 });
@@ -8657,6 +9013,7 @@ else if (type === 'skill-wizard') color = 'c-skill-wizard';
             // 7. 謝幕確認
             confirmBtn.onclick = () => {
                 confirmBtn.disabled = true;
+                clearPromptPulse();
                 cinemaStage.style.opacity = '0';
                 setTimeout(() => {
                     cinemaStage.remove();
@@ -8726,6 +9083,8 @@ else if (type === 'skill-wizard') color = 'c-skill-wizard';
         if (mapId === 'antaras_lair' && this.state.antarasDeadUntil && Date.now() < this.state.antarasDeadUntil) {
             this.stopBattle();
             this.state.currentMap = mapId;
+            const mapSel = document.getElementById('map-select');
+        if (mapSel) mapSel.value = mapId;
             document.getElementById('target-name').innerText = `安塔瑞斯尚未重生... (${Math.ceil((this.state.antarasDeadUntil - Date.now()) / 1000)}秒)`;
             document.getElementById('target-name').className = 'c-warn font-bold text-2xl mb-4';
             document.getElementById('target-hp-container').classList.add('hidden');
@@ -8743,6 +9102,8 @@ else if (type === 'skill-wizard') color = 'c-skill-wizard';
 
         if (this.state.currentMap === 'hidden_valley' && mapId !== 'hidden_valley') this.clearHiddenValleyReturnPass();
         this.state.currentMap = mapId;
+        const mapSel = document.getElementById('map-select');
+        if (mapSel) mapSel.value = mapId;
         this.logSystem(`移動到了 ${MAPS[mapId].name}。`);
         this.stopBattle();
         this.state.targetMonster = null;
@@ -9162,12 +9523,28 @@ else if (type === 'skill-wizard') color = 'c-skill-wizard';
             if(this.state.targetMonster.hp <= 0) this.monsterDied();
         }
     },
+    applyLightOverhealShield: function(overheal) {
+        if (overheal <= 0) return;
+        const activeComp = this.getActiveCompanion ? this.getActiveCompanion() : null;
+        const passive = this.getCompanionSsrPassive(activeComp);
+        if (!passive.overhealShieldRatio) return;
+        const now = Date.now();
+        const currentShield = (this.state.playerTempShieldUntil && now < this.state.playerTempShieldUntil) ? (this.state.playerTempShield || 0) : 0;
+        const shieldGain = Math.floor(overheal * passive.overhealShieldRatio);
+        if (shieldGain > 0) {
+            this.state.playerTempShield = Math.min(this.state.maxHp, currentShield + shieldGain);
+            this.state.playerTempShieldUntil = now + 3000;
+        }
+    },
     castHealSpell: function(spell, magicDmg = null, sourceName = '') {
         if (!spell || !spell.healBase) return 0;
         let h = spell.healBase + (magicDmg === null ? this.getMagicDmg() : magicDmg);
         if (this.state.buffs.heal_erosion) h = Math.floor(h / 2);
         h = Math.max(1, Math.floor(h));
+        const beforeHp = this.state.hp;
         this.state.hp = Math.min(this.state.maxHp, this.state.hp + h);
+        const overheal = (beforeHp + h) - this.state.hp;
+        if (overheal > 0) this.applyLightOverhealShield(overheal);
         let extra = [];
         if (spell.partyHeal) {
             const activePet = this.getActivePetData();
@@ -9411,15 +9788,28 @@ if(Math.random()*100 <= this.getER()) {
             let baseD = parts[1] ? parseInt(parts[1]) : 0;
             if (dbf.weapon_break > 0) baseD -= 10;
             
-            let dr = this.getDamageReduction();
+            const activeComp = this.getActiveCompanion ? this.getActiveCompanion() : null;
+            const compPassive = this.getCompanionSsrPassive(activeComp);
+            let dr = this.getDamageReduction() + (compPassive.playerDrBonus || 0);
             let dmg = Math.max(1, dDmg + baseD - dr); 
-            if (this.state.buffs.immune_to_harm) dmg = Math.max(1, Math.floor(dmg * 0.7));
+            if (this.state.buffs.immune_to_harm) {
+                const immuneMult = Math.max(0.5, 0.7 - (compPassive.immuneToHarmBonus || 0));
+                dmg = Math.max(1, Math.floor(dmg * immuneMult));
+            }
             if (this.state.buffs.knight_reduction_armor && this.state.classId === 'knight' && this.state.hp <= this.state.maxHp * 0.35) dmg = Math.max(1, Math.floor(dmg * 0.6));
             const guardPetName = this.state.activePet ? this.getPetDisplayName(this.state.activePet) : '';
             let petGuard = this.getPetGuardReduction(dmg);
             if (petGuard > 0) {
                 dmg -= petGuard;
                 this.logCombat(`${guardPetName} 擋下了 ${petGuard} 點傷害。`, 'success');
+            }
+            if (this.state.playerTempShield > 0 && this.state.playerTempShieldUntil > Date.now()) {
+                const absorbed = Math.min(dmg, this.state.playerTempShield);
+                if (absorbed > 0) {
+                    dmg -= absorbed;
+                    this.state.playerTempShield -= absorbed;
+                    this.logCombat(`【光之護盾】為你抵銷了 ${absorbed} 點傷害！`, 'skill-elf');
+                }
             }
             
             this.state.hp -= dmg;
@@ -9538,6 +9928,16 @@ if(Math.random()*100 <= this.getER()) {
         this.state.exp += expGain;
         this.gainPetExp(Math.max(1, Math.floor(expGain * (m.isBoss ? 0.18 : 0.35))));
         this.gainCompanionExp(Math.max(1, Math.floor(expGain * (m.isBoss ? 0.22 : 0.40))));
+        // 🧙‍♂️ 伊爾明斯特 1轉隱藏被動：擊敗怪物時暫時提高 5 智力（持續 10 秒，最多疊加 1+N 層）
+        const activeCompKill = this.getActiveCompanion ? this.getActiveCompanion() : null;
+        if (activeCompKill && activeCompKill.rarity === 'SSR' && activeCompKill.name === '伊爾明斯特' && (activeCompKill.rebornCount || 0) >= 1) {
+            const maxStack = 1 + activeCompKill.rebornCount;
+            const now = Date.now();
+            const curStack = (activeCompKill.tempIntBuffUntil && now < activeCompKill.tempIntBuffUntil) ? (activeCompKill.tempIntBuffStacks || 0) : 0;
+            activeCompKill.tempIntBuffStacks = Math.min(maxStack, curStack + 1);
+            activeCompKill.tempIntBuffUntil = now + 10000;
+            this.logCombat(`伊爾明斯特汲取奧術精華，智力暫時提升 ${activeCompKill.tempIntBuffStacks * 5} 點！（已堆疊 ${activeCompKill.tempIntBuffStacks}/${maxStack} 層）`, 'skill-wizard');
+        }
         
         let multi = m.isBoss ? 10 : 1;
         let goldMsg = '';
@@ -10768,6 +11168,8 @@ Object.assign(game, {
             stats,
             level: Math.max(1, Math.min(90, parseInt(raw.level) || parseInt(this.state.level) || 1)),
             exp: Math.max(0, parseInt(raw.exp) || 0),
+            rebornCount: Math.max(0, parseInt(raw.rebornCount) || 0),
+            rebornStats: raw.rebornStats && typeof raw.rebornStats === 'object' ? { ...raw.rebornStats } : { str: 0, dex: 0, con: 0, int: 0, wis: 0 },
             spells,
             skills: spells.slice(),
             learnedSpells: spells.slice(),
@@ -10783,7 +11185,10 @@ Object.assign(game, {
             potionCooldown: Math.max(0, parseInt(raw.potionCooldown) || 0),
             settings,
             supplyPotions: !!raw.supplyPotions,
-            nextSupplyAt: Math.max(0, parseInt(raw.nextSupplyAt) || 0)
+            nextSupplyAt: Math.max(0, parseInt(raw.nextSupplyAt) || 0),
+            tempIntBuffStacks: Math.max(0, parseInt(raw.tempIntBuffStacks) || 0),
+            tempIntBuffUntil: Math.max(0, parseInt(raw.tempIntBuffUntil) || 0),
+            nextFreeBlessingAt: Math.max(0, parseInt(raw.nextFreeBlessingAt) || 0)
         };
         this.normalizeCompanionVitals(companion);
         return companion;
@@ -11217,12 +11622,89 @@ getCompanionActiveDetailHtml: function(c) {
         return bonus;
     },
 
-    // 取得隊友的最終總屬性 (基礎 + 萬能藥 + 裝備)
+    getCompanionSsrPassive: function(c) {
+        const empty = {
+            strBonus: 0, intBonus: 0, mDmgBonus: 0, magicPenBonus: 0,
+            acBonus: 0, erBonus: 0, drBonus: 0, playerDrBonus: 0,
+            hitBonus: 0, bowDmgBonus: 0, doubleArrowChance: 0,
+            meleeCritChance: 0, meleeCritIntMult: 0, meleeIntDmgRatio: 0, spellStrDmgRatio: 0,
+            ignoreDefChance: 0, doubleCastChance: 0, immuneToHarmBonus: 0,
+            freeLifeBlessing: false, overhealShieldRatio: 0,
+            boobooChance: 0, boobooDmg: 0
+        };
+        if (!c || c.rarity !== 'SSR' || (c.rebornCount || 0) < 1) return empty;
+        const n = Math.min(5, c.rebornCount || 0);
+        const p = { ...empty };
+
+        if (c.name === '吉倫') {
+            p.doubleCastChance = 0.10 + 0.015 * n;
+            p.immuneToHarmBonus = Math.min(0.05, 0.01 * n);
+        } else if (c.name === '傑瑞德') {
+            p.drBonus = 2 * n;
+            p.acBonus = -2 * n;
+            p.playerDrBonus = n;
+        } else if (c.name === '光') {
+            p.freeLifeBlessing = true;
+            p.overhealShieldRatio = 1.0 + Math.min(4, n - 1) * 0.25;
+        } else if (c.name === '索諾菈') {
+            p.hitBonus = 2 * n;
+            p.bowDmgBonus = 5 * Math.min(5, n);
+            p.doubleArrowChance = Math.min(0.50, 0.10 * n);
+        } else if (c.name === '霞月漆') {
+            p.meleeCritChance = 0.15 + 0.02 * n;
+            p.meleeCritIntMult = 1.0 + Math.min(4, n - 1) * 0.2;
+        } else if (c.name === '萊拉斯') {
+            p.strBonus = 3 * n;
+            p.intBonus = 3 * n;
+            p.meleeIntDmgRatio = 0.6;
+            p.spellStrDmgRatio = 2.0;
+        } else if (c.name === '崔斯特') {
+            p.acBonus = -2 * n;
+            p.erBonus = n;
+            p.ignoreDefChance = Math.min(0.50, 0.03 * n);
+        } else if (c.name === '伊爾明斯特') {
+            p.mDmgBonus = 3 * n;
+            p.magicPenBonus = 0.04 * n;
+            if (c.tempIntBuffUntil && Date.now() < c.tempIntBuffUntil && (c.tempIntBuffStacks || 0) > 0) {
+                p.intBonus = c.tempIntBuffStacks * 5;
+            }
+        } else if (c.name === '明斯克&布布') {
+            p.boobooChance = 0.10;
+            p.boobooDmg = 30 + 25 * n;
+        }
+        return p;
+    },
+
     getCompanionEffectiveStat: function(companion, stat) {
         if (!companion) return 0;
         const cls = CLASSES[companion.classId] || CLASSES.knight;
         const baseVal = companion.stats?.[stat] ?? (cls.baseStats?.[stat] || 0);
-        return baseVal + this.getCompanionEquipStatBonus(companion, stat);
+        const passive = this.getCompanionSsrPassive(companion);
+        const ssrBonus = stat === 'str' ? passive.strBonus : (stat === 'int' ? passive.intBonus : 0);
+        return baseVal + this.getCompanionEquipStatBonus(companion, stat) + ssrBonus;
+    },
+    getCompanionRebornVitalBonus: function(companion) {
+        const n = companion?.rebornCount || 0;
+        if (n <= 0) return { hp: 0, mp: 0 };
+
+        let hpPer = 100;
+        let mpPer = 50;
+        if (companion.classId === 'knight') {
+            hpPer = 150;
+            mpPer = 20;
+        } else if (companion.classId === 'wizard') {
+            hpPer = 75;
+            mpPer = 125;
+        }
+
+        let hpBonus = hpPer * n;
+        let mpBonus = mpPer * n;
+
+        // 🐹 明斯克&布布 隱藏被動：額外 HP 加成 200 + 50 * N
+        if (companion.rarity === 'SSR' && companion.name === '明斯克&布布') {
+            hpBonus += 200 + 50 * n;
+        }
+        return { hp: hpBonus, mp: mpBonus };
     },
     getCompanionMaxHp: function(companion) {
         if (!companion) return 1;
@@ -11232,7 +11714,8 @@ getCompanionActiveDetailHtml: function(c) {
         let hp = cls.hpBase + this.getCompanionLevel(companion) * (cls.hpPerLevel + conBonus);
         Object.values(companion.equipment || {}).forEach(key => { if (key && this.state.inventory[key]) hp += ITEMS[this.state.inventory[key].itemId]?.hp || 0; });
         if (companion.buffs?.soul_ascension) hp *= 1.2;
-        return Math.max(1, Math.floor(hp * (companion.rarity === 'SSR' ? 1.12 : companion.rarity === 'SR' ? 1.06 : 1)));
+        const rebornBonus = this.getCompanionRebornVitalBonus(companion);
+        return Math.max(1, Math.floor(hp * (companion.rarity === 'SSR' ? 1.12 : companion.rarity === 'SR' ? 1.06 : 1)) + rebornBonus.hp);
     },
     getCompanionMaxMp: function(companion) {
         if (!companion) return 0;
@@ -11242,26 +11725,31 @@ getCompanionActiveDetailHtml: function(c) {
         let mp = cls.mpBase + this.getCompanionLevel(companion) * Math.max(1, cls.mpPerLevel + wisBonus);
         Object.values(companion.equipment || {}).forEach(key => { if (key && this.state.inventory[key]) mp += ITEMS[this.state.inventory[key].itemId]?.mp || 0; });
         if (companion.buffs?.soul_ascension) mp *= 1.2;
-        return Math.max(0, Math.floor(mp * (companion.rarity === 'SSR' ? 1.12 : companion.rarity === 'SR' ? 1.06 : 1)));
+        const rebornBonus = this.getCompanionRebornVitalBonus(companion);
+        return Math.max(0, Math.floor(mp * (companion.rarity === 'SSR' ? 1.12 : companion.rarity === 'SR' ? 1.06 : 1)) + rebornBonus.mp);
     },
     getCompanionMagicDmg: function(companion) {
-        const int = companion?.stats?.int || 8;
+        const passive = this.getCompanionSsrPassive(companion);
+        const int = this.getCompanionEffectiveStat(companion, 'int') || 8;
         let dmg = int >= 20 ? 6 : int >= 18 ? 4 : int >= 16 ? 3 : int >= 14 ? 2 : int >= 12 ? 1 : 0;
         dmg += Math.max(0, int - 20);
-        Object.values(companion.equipment || {}).forEach(key => { if (key && this.state.inventory[key]) dmg += ITEMS[this.state.inventory[key].itemId]?.mDmg || 0; });
-        if (companion.buffs?.potion_wisdom) dmg += 2;
-        return dmg + Math.floor(this.getCompanionLevel(companion) / 5);
+        Object.values(companion?.equipment || {}).forEach(key => { if (key && this.state.inventory[key]) dmg += ITEMS[this.state.inventory[key].itemId]?.mDmg || 0; });
+        if (companion?.buffs?.potion_wisdom) dmg += 2;
+        return dmg + Math.floor(this.getCompanionLevel(companion) / 5) + passive.mDmgBonus;
     },
     getCompanionMagicPenetrationRate: function(companion) {
-        const int = Math.max(0, parseInt(companion?.stats?.int) || 0);
-        if (int >= 20) return 0.25;
-        if (int >= 18) return 0.18;
-        if (int >= 16) return 0.12;
-        if (int >= 14) return 0.06;
-        return 0;
+        const passive = this.getCompanionSsrPassive(companion);
+        const int = Math.max(0, parseInt(this.getCompanionEffectiveStat(companion, 'int')) || 0);
+        let rate = 0;
+        if (int >= 20) rate = 0.25;
+        else if (int >= 18) rate = 0.18;
+        else if (int >= 16) rate = 0.12;
+        else if (int >= 14) rate = 0.06;
+        return Math.min(0.85, rate + passive.magicPenBonus);
     },
     getCompanionGearStats: function(companion) {
-        let stats = { ac: 0, hit: 0, dmg: 0, dr: 0 };
+        const passive = this.getCompanionSsrPassive(companion);
+        let stats = { ac: passive.acBonus, hit: passive.hitBonus, dmg: 0, dr: passive.drBonus, er: passive.erBonus };
         Object.values(companion?.equipment || {}).forEach(key => {
             if (!key || !this.state.inventory[key]) return;
             const item = this.state.inventory[key];
@@ -11305,8 +11793,9 @@ getCompanionActiveDetailHtml: function(c) {
             el.className = 'text-base c-sys font-normal';
             el.innerText = '尚未召喚';
         } else if (el && active) {
+            const rebornTag = (active.rebornCount || 0) > 0 ? `[${active.rebornCount}轉] ` : '';
             el.className = `text-base font-normal ${this.getCompanionRarityClass(active.rarity)}`;
-            el.innerText = `${active.name} ${CLASSES[active.classId].name}`;
+            el.innerText = `${rebornTag}${active.name} ${CLASSES[active.classId].name}`;
         }
         if (detailEl) {
             const isUserInteracting = detailEl.contains(document.activeElement) && 
@@ -11327,8 +11816,9 @@ getCompanionActiveDetailHtml: function(c) {
                 const req = this.getCompanionNextExp(active);
                 const expPct = req > 0 ? Math.min(100, ((active.exp || 0) / req) * 100) : 100;
                 const buffText = this.getCompanionBuffNames(active).join(' / ');
+                const rebornBadge = (active.rebornCount || 0) > 0 ? `<span class="text-yellow-400 font-bold mr-1">[${active.rebornCount}轉]</span>` : '';
                 statusEl.innerHTML = `
-                    <div class="mb-1"><span class="${this.getCompanionRarityClass(active.rarity)} font-bold">${active.name}</span> <span class="c-sys">Lv.${this.getCompanionLevel(active)} ${CLASSES[active.classId].name}</span></div>
+                    <div class="mb-1">${rebornBadge}<span class="${this.getCompanionRarityClass(active.rarity)} font-bold">${active.name}</span> <span class="c-sys">Lv.${this.getCompanionLevel(active)} ${CLASSES[active.classId].name}</span></div>
                     <div class="space-y-2">
                         <div class="flex items-center">體力:<div class="bar-container flex-1"><div class="bar-fill hp" style="width:${Math.max(0, vitals.hp / maxHp * 100)}%;"></div><span class="bar-text">${Math.floor(vitals.hp)}/${maxHp}</span></div></div>
                         <div class="flex items-center">魔力:<div class="bar-container flex-1"><div class="bar-fill mp" style="width:${maxMp > 0 ? Math.max(0, vitals.mp / maxMp * 100) : 0}%;"></div><span class="bar-text">${Math.floor(vitals.mp)}/${maxMp}</span></div></div>
@@ -11873,35 +12363,46 @@ getCompanionActiveDetailHtml: function(c) {
         const wKey = c.equipment.weapon;
         const w = wKey && this.state.inventory[wKey], wDef = w && ITEMS[w.itemId];
         const gear = this.getCompanionGearStats(c);
+        const passive = this.getCompanionSsrPassive(c);
         const weaponClass = w ? this.getWeaponClass(w.itemId) : 'melee';
         const dice = wDef?.dice || '1d3';
+        const effStr = this.getCompanionEffectiveStat(c, 'str');
+        const effDex = this.getCompanionEffectiveStat(c, 'dex');
+        const effInt = this.getCompanionEffectiveStat(c, 'int');
         const buffStr = (c.buffs?.str_buff ? 5 : 0) + (c.buffs?.de_dress_mighty ? 2 : 0);
         const buffDex = c.buffs?.dex_buff ? 5 : 0;
         const companionLevel = this.getCompanionLevel(c);
         const levelProficiency = Math.floor(companionLevel / 15);
-        let hit = Math.floor((c.stats.str + buffStr + c.stats.dex + buffDex) / 3) + gear.hit + levelProficiency + (c.rarity === 'SSR' ? 5 : c.rarity === 'SR' ? 3 : 1);
+        let hit = Math.floor((effStr + buffStr + effDex + buffDex) / 3) + gear.hit + levelProficiency + (c.rarity === 'SSR' ? 5 : c.rarity === 'SR' ? 3 : 1);
         if (weaponClass === 'bow' && c.buffs?.elf_triple_arrow) hit += 20;
         if (weaponClass === 'bow' && c.buffs?.elf_storm_shot) hit += 4;
         if (weaponClass === 'bow' && c.buffs?.elf_wind_shot) hit += 2;
+
+        // ⚔️ 崔斯特：機率觸發幽影突襲（無視防禦必中）
+        const isDrizztPierce = passive.ignoreDefChance > 0 && Math.random() < passive.ignoreDefChance;
         const roll = rollDice('1d20');
-        let isHit = roll === 20 || (roll !== 1 && roll + hit + companionLevel - this.state.targetMonster.level >= 10 - this.state.targetMonster.ac);
+        let isHit = isDrizztPierce || roll === 20 || (roll !== 1 && roll + hit + companionLevel - this.state.targetMonster.level >= 10 - this.state.targetMonster.ac);
         if (!isHit && roll !== 1 && Math.random() < 0.2) isHit = true;
         if (!isHit) {
             this.logCombat(`${c.name} 的攻擊落空。`, 'normal');
             return false;
         }
-        const mainStat = weaponClass === 'bow' ? c.stats.dex + buffDex : c.stats.str + buffStr;
+
+        const mainStat = weaponClass === 'bow' ? effDex + buffDex : effStr + buffStr;
         let dmg = rollDice(dice) + gear.dmg + Math.floor(mainStat / 3) + Math.floor(companionLevel / 8);
+        if (weaponClass === 'bow' && passive.bowDmgBonus > 0) dmg += passive.bowDmgBonus;
+        if (passive.meleeIntDmgRatio > 0) dmg += Math.floor(effInt * passive.meleeIntDmgRatio);
+
         const tags = [];
         if (weaponClass === 'bow' && c.buffs?.elf_wind_shot) { dmg += 2; tags.push('風之疾走'); }
         if (weaponClass === 'bow' && c.buffs?.elf_storm_shot) { dmg += 5; tags.push('暴風神射'); }
         if (weaponClass === 'bow' && c.buffs?.elf_triple_arrow) { dmg = Math.floor(dmg * 1.25); tags.push('三重矢'); }
         if (weaponClass !== 'bow' && c.buffs?.elf_fire_weapon) {
-            dmg += 4 + Math.max(0, Math.floor(((c.stats.int || 8) - 12) * 0.7)) + Math.floor(this.getCompanionMagicDmg(c) * 0.32) + Math.floor(companionLevel / 12);
+            dmg += 4 + Math.max(0, Math.floor((effInt - 12) * 0.7)) + Math.floor(this.getCompanionMagicDmg(c) * 0.32) + Math.floor(companionLevel / 12);
             tags.push('火焰武器');
         }
-        if (weaponClass !== 'bow' && c.buffs?.elf_elemental_fire && Math.random() < Math.min(0.46, 0.22 + Math.max(0, (c.stats.int || 8) - 12) * 0.01 + this.getCompanionMagicDmg(c) * 0.004)) {
-            let fireDmg = Math.max(8, Math.floor(24 + this.getCompanionMagicDmg(c) * 1.8 + Math.max(0, (c.stats.int || 8) - 12) * 5 + companionLevel * 0.55));
+        if (weaponClass !== 'bow' && c.buffs?.elf_elemental_fire && Math.random() < Math.min(0.46, 0.22 + Math.max(0, effInt - 12) * 0.01 + this.getCompanionMagicDmg(c) * 0.004)) {
+            let fireDmg = Math.max(8, Math.floor(24 + this.getCompanionMagicDmg(c) * 1.8 + Math.max(0, effInt - 12) * 5 + companionLevel * 0.55));
             dmg += fireDmg;
             tags.push('烈焰之魂');
         }
@@ -11909,10 +12410,46 @@ getCompanionActiveDetailHtml: function(c) {
         if (c.buffs?.de_double_break && Math.random() < 0.20) { dmg = Math.floor(dmg * 1.45); tags.push('雙重破壞'); }
         if (c.rarity === 'SSR') dmg = Math.floor(dmg * 1.25);
         if (c.rarity === 'SR') dmg = Math.floor(dmg * 1.12);
-        this.state.targetMonster.hp -= Math.max(1, dmg);
-        this.logCombat(`${c.name} 攻擊 ${this.state.targetMonster.name}，造成 ${Math.max(1, dmg)} 點傷害${tags.length ? `（${tags.join('、')}）` : ''}。`, 'success');
+
+        // 🔥 霞月漆：近戰武器機率暴擊（2倍 + 智力 * 倍率）
+        const isKasumiCrit = weaponClass !== 'bow' && passive.meleeCritChance > 0 && Math.random() < passive.meleeCritChance;
+        if (isKasumiCrit) {
+            dmg = dmg * 2 + Math.floor(effInt * passive.meleeCritIntMult);
+        }
+        if (isDrizztPierce) {
+            dmg = Math.floor(dmg * 1.30);
+        }
+
+        const finalDmg = Math.max(1, dmg);
+        const monsterName = this.state.targetMonster.name;
+        this.state.targetMonster.hp -= finalDmg;
+
+        if (isKasumiCrit) {
+            this.logCombat(`霞月漆的武器迸發炎光，攻擊 ${monsterName} 造成 ${finalDmg} 點暴擊傷害（熾焰暴擊）！`, 'skill-elf');
+        } else if (isDrizztPierce) {
+            this.logCombat(`崔斯特破開 ${monsterName} 的防禦，直擊要害造成 ${finalDmg} 點傷害（幽影突襲）！`, 'skill-dark');
+        } else {
+            this.logCombat(`${c.name} 攻擊 ${monsterName}，造成 ${finalDmg} 點傷害${tags.length ? `（${tags.join('、')}）` : ''}。`, 'success');
+        }
         this.updateMonsterHpBar();
-        if (this.state.targetMonster.hp <= 0) this.monsterDied();
+
+        // 🌪️ 索諾菈：疾風連矢額外追射一箭（50% 傷害）
+        if (this.state.targetMonster && this.state.targetMonster.hp > 0 && weaponClass === 'bow' && passive.doubleArrowChance > 0 && Math.random() < passive.doubleArrowChance) {
+            const bonusDmg = Math.max(1, Math.floor(finalDmg * 0.5));
+            this.state.targetMonster.hp -= bonusDmg;
+            this.logCombat(`索諾菈發動【疾風連矢】，疾速射出一記冷箭，造成 ${bonusDmg} 點額外傷害！`, 'skill-elf');
+            this.updateMonsterHpBar();
+        }
+
+        // 🐹 明斯克&布布：固定機率觸發布布突襲
+        if (this.state.targetMonster && this.state.targetMonster.hp > 0 && passive.boobooChance > 0 && Math.random() < passive.boobooChance) {
+            const boobooDmg = passive.boobooDmg;
+            this.state.targetMonster.hp -= boobooDmg;
+            this.logCombat(`明斯克大喊：「布布，咬他眼睛！」，布布隨即突襲 ${monsterName} ，造成 ${boobooDmg} 點傷害！`, 'skill-knight');
+            this.updateMonsterHpBar();
+        }
+
+        if (this.state.targetMonster && this.state.targetMonster.hp <= 0) this.monsterDied();
         return true;
     },
     getCompanionSpellCost: function(companion, spell) {
@@ -11927,6 +12464,9 @@ getCompanionActiveDetailHtml: function(c) {
         return Math.max(1, baseCost - reduction);
     },
     getCompanionAttackSpellDamageHits: function(c, spell) {
+        const passive = this.getCompanionSsrPassive(c);
+        const effInt = this.getCompanionEffectiveStat(c, 'int') || 8;
+        const effStr = this.getCompanionEffectiveStat(c, 'str') || 8;
         const magicDmg = this.getCompanionMagicDmg(c);
         const penetration = this.getCompanionMagicPenetrationRate(c);
         const spellLevelBonus = Math.max(0, (parseInt(spell.level) || 1) - 1) * 2;
@@ -11952,10 +12492,14 @@ getCompanionActiveDetailHtml: function(c) {
                 dmg = (diceExp ? rollDice(diceExp) : 0) + baseDmg;
                 if (i === hits - 1) dmg += lastHitBonus;
             }
-            if (spell.intScale) dmg += Math.max(0, (c.stats.int || 8) - 12) * spell.intScale;
+            if (spell.intScale) dmg += Math.max(0, effInt - 12) * spell.intScale;
             if (i === hits - 1) dmg += spellLevelBonus;
             let finalDmg = this.calcMagicDmgToMonster(dmg, spell.mrIgnoreRate || 0, penetration);
             if (spell.id === 'ultimate_light_spear' && c.classId === 'wizard') finalDmg = Math.max(1, Math.floor(finalDmg * (this.state.targetMonster.isBoss ? 1.18 : 1.08)));
+            // 🔮 萊拉斯：傷害型法術額外附帶 力量 * 2（於最後一段加上，避免多段法術重複乘算）
+            if (i === hits - 1 && passive.spellStrDmgRatio > 0) {
+                finalDmg += Math.floor(effStr * passive.spellStrDmgRatio);
+            }
             damageHits.push(finalDmg);
         }
         return damageHits;
@@ -11973,7 +12517,10 @@ getCompanionActiveDetailHtml: function(c) {
         let targetName = '你';
         if (target.target === 'player') {
             if (this.state.buffs.heal_erosion) heal = Math.max(1, Math.floor(heal / 2));
+            const beforeHp = this.state.hp;
             this.state.hp = Math.min(this.state.maxHp, this.state.hp + heal);
+            const overheal = (beforeHp + heal) - this.state.hp;
+            if (overheal > 0) this.applyLightOverhealShield(overheal);
         } else if (target.target === 'pet') {
             const activePet = this.getActivePetData();
             if (!activePet) return false;
@@ -12045,7 +12592,20 @@ getCompanionActiveDetailHtml: function(c) {
             const hitText = damageHits.length > 1 ? `${damageHits.length} 段共` : '';
             this.logCombat(`${c.name} 施放 ${spell.name}，${hitText}造成 ${totalDmg} 點魔法傷害。`, spell.classes?.includes('elf') ? 'skill-elf' : 'magic');
             this.updateMonsterHpBar();
-            if (this.state.targetMonster.hp <= 0) this.monsterDied();
+
+            // 🧙‍♂️ 吉倫 1轉隱藏被動：二重施法（不耗魔再次施放）
+            const passive = this.getCompanionSsrPassive(c);
+            if (this.state.targetMonster && this.state.targetMonster.hp > 0 && passive.doubleCastChance > 0 && Math.random() < passive.doubleCastChance) {
+                const extraHits = this.getCompanionAttackSpellDamageHits(c, spell);
+                const extraDmg = extraHits.reduce((sum, dmg) => sum + dmg, 0);
+                this.state.targetMonster.hp -= extraDmg;
+                if (spell.healDice) c.hp = Math.min(this.getCompanionMaxHp(c), (c.hp || 0) + rollDice(spell.healDice));
+                const extraHitText = extraHits.length > 1 ? `${extraHits.length} 段共` : '';
+                this.logCombat(`吉倫發動【二重施法】，無消耗再次施放 ${spell.name}，${extraHitText}造成 ${extraDmg} 點魔法傷害！`, 'skill-wizard');
+                this.updateMonsterHpBar();
+            }
+
+            if (this.state.targetMonster && this.state.targetMonster.hp <= 0) this.monsterDied();
             return true;
         }
         if (spell.type === 'heal') {
@@ -12141,6 +12701,16 @@ getCompanionActiveDetailHtml: function(c) {
         this.normalizeCompanionVitals(c);
         this.advanceCompanionBuffs(c, 2);
         c = this.applyCompanionConsumables(c) || c;
+        // 💧 光 1轉隱藏被動：每 40 秒自動免費施展「生命的祝福」
+        const ssrPassive = this.getCompanionSsrPassive(c);
+        if (ssrPassive.freeLifeBlessing && SPELLS['elf_bless_of_life']) {
+            const now = Date.now();
+            if (!c.nextFreeBlessingAt || now >= c.nextFreeBlessingAt) {
+                c.nextFreeBlessingAt = now + 40000;
+                this.logCombat(`光發動【生之禮讚】，無消耗施展了 生命的祝福！`, 'skill-elf');
+                this.castCompanionHealSpell(c, SPELLS['elf_bless_of_life']);
+            }
+        }
         const autoCasted = this.companionAutoCast(c);
         if (autoCasted) {
             // 自動施法消耗本次隊友行動，避免勾選太多技能造成爆發過高。
