@@ -934,6 +934,7 @@ const SHOP_NPCS = {
     gemini_devil: {
         id: 'gemini_devil',
         name: '潔蜜妮',
+        avatar: 'Gemini.png',
         role: '神秘的小惡魔',
         quotes: [
             '嘻嘻……冒險者，怎麼會來找我啊？有沒有帶祭品呢？',
@@ -947,6 +948,7 @@ const SHOP_NPCS = {
     alpha_pioneer: {
         id: 'alpha_pioneer',
         name: '先驅者阿爾法',
+        avatar: 'Alpha.png',
         role: '神秘的境界守望者',
         quotes: [
             '踏入此界者，必然具備堅定的信念與強大的力量。冒險者，勇敢面對更艱難的挑戰吧。',
@@ -1008,7 +1010,7 @@ const ITEMS = {
     helm_str_magic: { name: '力量魔法頭盔', type: 'helmet', safe: 4, ac: -1, dropRate: 0.2, classes: ['knight'], desc: '賦予體魄強健術等法術。' },
     armor_bronze: { name: '青銅盔甲', type: 'armor', safe: 4, ac: -6, dropRate: 0.3 },
     gloves_normal: { name: '手套', type: 'gloves', safe: 4, ac: 0, dropRate: 1 },
-    gloves_str: { name: '力量手套', type: 'gloves', safe: 4, ac: 0, dropRate: 0.05, desc: '蘊含食人巨魔力量的手套，輕便但能強化力量。' },
+    gloves_str: { name: '力量手套', type: 'gloves', safe: 4, ac: 0, str: 2, dropRate: 0.05, desc: '蘊含食人巨魔力量的手套，輕便但能強化力量。' },
     armor_metal: { name: '金屬盔甲', type: 'armor', safe: 4, ac: -7, dropRate: 1 },
     armor_crystal: { name: '水晶盔甲', type: 'armor', safe: 4, ac: -8, dropRate: 3 },
     helm_antic_magic: { name: '抗魔法頭盔', type: 'helmet', safe: 4, ac: -2, mr: 4, mrPerEnchant: 1, dropRate: 0.1 },
@@ -1023,8 +1025,8 @@ const ITEMS = {
     armor_dk: { name: '死亡騎士盔甲', type: 'armor', safe: 4, ac: -7, dropRate: 0.5, legendary: true },
     helm_dk: { name: '死亡騎士頭盔', type: 'helmet', safe: 4, ac: -3, dropRate: 0.5, legendary: true },
     belt_ogre: { name: '歐吉皮帶', type: 'belt', safe: 0, ac: 0, dropRate: 0.05 },
-    amulet_wis: { name: '精神項鍊', type: 'amulet', safe: 0, ac: 0, dropRate: 0.1, desc: '精神+1' },
-    amulet_con: { name: '體質項鍊', type: 'amulet', safe: 0, ac: 0, dropRate: 0.1, desc: '體質+1' },
+    amulet_wis: { name: '精神項鍊', type: 'amulet', safe: 0, ac: 0, wis: 1, dropRate: 0.1, desc: '鑲嵌著鵝黃色寶石的珍貴項鍊，佩戴時可提升精神。' },
+    amulet_con: { name: '體質項鍊', type: 'amulet', safe: 0, ac: 0, con: 1, dropRate: 0.1, desc: '鑲嵌著琥珀色寶石的珍貴項鍊，佩戴時可提升體質。' },
     ring_earth: { name: '地靈戒指', type: 'ring', safe: 0, ac: 0, mr: 6, dropRate: 0.01 },
     belt_body: { name: '身體腰帶', type: 'belt', safe: 0, ac: 0, dropRate: 0.01, desc: 'HP+50' },
     belt_soul: { name: '靈魂腰帶', type: 'belt', safe: 0, ac: 0, dropRate: 0.01, desc: 'HP+25，MP+25' },
@@ -1032,11 +1034,11 @@ const ITEMS = {
     belt_doro: { name: '多羅皮帶', type: 'belt', safe: 0, ac: 0, dropRate: 0.3 },
     ring_harpy: { name: '哈維戒指', type: 'ring', safe: 0, ac: 0, mr: 3, dropRate: 0.01 },
     ring: { name: '戒指', type: 'ring', safe: 0, ac: 0, dropRate: 0.8 },
-    amulet_dex: { name: '敏捷項鍊', type: 'amulet', safe: 0, ac: 0, dropRate: 0.1, desc: '敏捷+1' },
-    amulet_int: { name: '智力項鍊', type: 'amulet', safe: 0, ac: 0, dropRate: 0.1, desc: '智力+1' },
+    amulet_dex: { name: '敏捷項鍊', type: 'amulet', safe: 0, ac: 0, dex: 1, dropRate: 0.1, desc: '鑲嵌著碧綠寶石的珍貴項鍊，佩戴時可提升敏捷。' },
+    amulet_int: { name: '智力項鍊', type: 'amulet', safe: 0, ac: 0, int: 1, dropRate: 0.1, desc: '鑲嵌著湛藍寶石的珍貴項鍊，佩戴時可提升智力。' },
     ring_wind: { name: '風靈戒指', type: 'ring', safe: 0, ac: 0, mr: 6, dropRate: 0.15 },
-    amulet_str: { name: '力量項鍊', type: 'amulet', safe: 0, ac: 0, dropRate: 0.3, desc: '力量+1' },
-    amulet_hidden_valley: { name: '隱藏之谷項鍊', type: 'amulet', safe: 0, ac: 0, hp: 5, mp: 5, dropRate: 100, unique: true, desc: 'HP+5 / MP+5' },
+    amulet_str: { name: '力量項鍊', type: 'amulet', safe: 0, ac: 0, str: 1, dropRate: 0.3, desc: '鑲嵌著珠紅寶石的珍貴項鍊，佩戴時可提升力量。' },
+    amulet_hidden_valley: { name: '隱藏之谷項鍊', type: 'amulet', safe: 0, ac: 0, hp: 5, mp: 5, dropRate: 100, unique: true, desc: '擊退受詛咒的阿魯巴後獲得的獎勵，雖不算珍貴，卻紀念著你意義重大的第一步。' },
     scroll_weapon: { name: '對武器施法的卷軸', type: 'scroll', target: 'weapon', isBlessed: false, price: 75000 },
     scroll_weapon_blessed: { name: '受祝福的對武器施法的卷軸', type: 'scroll', target: 'weapon', isBlessed: true, sellPrice: 90000 },
     scroll_armor: { name: '對盔甲施法的卷軸', type: 'scroll', target: 'armor', isBlessed: false, price: 30000 },
@@ -1408,7 +1410,8 @@ const ACHIEVEMENTS = [
     { id: 'hidden_valley_graduate', name: '隱谷畢業生', desc: '離開隱藏之谷的保護期。', reward: { passive: { hp: 10 }, adena: 6000 }, check: g => g.state.level > 13 || g.getMapKillCount('hidden_valley') >= 80, progress: g => [g.state.level > 13 || g.getMapKillCount('hidden_valley') >= 80 ? 1 : 0, 1] },
     { id: 'death_knight_down', name: '黑色傳說倒下', desc: '擊敗死亡騎士。', reward: { passive: { dmg: 1, hit: 1 }, items: [{ id: 'scroll_weapon', count: 2 }] }, check: g => g.getMonsterKillCount('death_knight') >= 1, progress: g => [g.getMonsterKillCount('death_knight'), 1] },
     { id: 'dragon_challenger', name: '龍息之下仍前進', desc: '擊敗任一龍族頂級 Boss。', reward: { passive: { ac: 1, dr: 2, mr: 5 }, items: [{ id: 'scroll_armor_blessed', count: 1 }] }, check: g => ['antaras','fafurion','valakas','lindvior'].some(id => g.getMonsterKillCount(id) >= 1), progress: g => [['antaras','fafurion','valakas','lindvior'].filter(id => g.getMonsterKillCount(id) >= 1).length, 1] },
-    { id: 'forgotten_island_steps', name: '被遺忘之地有腳印', desc: '在遺忘之島累積擊敗 50 隻怪物。', reward: { passive: { hp: 20, mp: 10 }, items: [{ id: 'ancient_scroll', count: 1 }] }, check: g => g.getMapKillCount('forgotten_island') >= 50, progress: g => [g.getMapKillCount('forgotten_island'), 50] }
+    { id: 'forgotten_island_steps', name: '被遺忘之地有腳印', desc: '在遺忘之島累積擊敗 50 隻怪物。', reward: { passive: { hp: 20, mp: 10 }, items: [{ id: 'ancient_scroll', count: 1 }] }, check: g => g.getMapKillCount('forgotten_island') >= 50, progress: g => [g.getMapKillCount('forgotten_island'), 50] },
+    { id: 'wall_headbutt_master', hidden: true, name: '空氣牆上的頭槌大師', desc: '轉生後於 13 級前撞擊隱藏之谷空氣牆累計 10 次。', reward: { passive: { ac: 3, dr: 1 } }, check: g => (g.state.escapeAttemptCount || 0) >= 10, progress: g => [Math.min(10, g.state.escapeAttemptCount || 0), 10] }
 ];
 
 const PETS = {
@@ -2986,6 +2989,18 @@ const game = {
                 this.state.hiddenValleyArubaDefeated = !!savedData.hiddenValleyArubaDefeated;
                 this.state.hiddenValleyArubaSummoned = !!savedData.hiddenValleyArubaSummoned;
                 this.state.hiddenValleyReturnPassKills = Math.max(0, parseInt(savedData.hiddenValleyReturnPassKills) || 0);
+                this.state.rebornCount = Math.max(0, parseInt(savedData.rebornCount) || 0);
+                this.state.rebornStats = (savedData.rebornStats && typeof savedData.rebornStats === 'object')
+                    ? { ...savedData.rebornStats }
+                    : { str: 0, dex: 0, con: 0, int: 0, wis: 0 };
+                this.state.isRebornInfant = !!savedData.isRebornInfant;
+                this.state.hasMetDGod = !!savedData.hasMetDGod;
+                this.state.dGodEncounterPhase = parseInt(savedData.dGodEncounterPhase) || 0;
+                this.state.unlockedBadgeSlots = Math.max(0, parseInt(savedData.unlockedBadgeSlots) || 0);
+                this.state.escapeAttemptCount = Math.max(0, parseInt(savedData.escapeAttemptCount) || 0);
+                this.state.wallPenaltyStats = (savedData.wallPenaltyStats && typeof savedData.wallPenaltyStats === 'object')
+                    ? { ...savedData.wallPenaltyStats }
+                    : { str: 0, dex: 0, con: 0, int: 0, wis: 0 };
                 
                 this.state.settings = { ...this.state.settings, ...(savedData.settings || {}) };
                 this.state.settings.autoHpThreshold = parseInt(this.state.settings.autoHpThreshold) || 5;
@@ -3510,12 +3525,19 @@ else if (type === 'skill-wizard') color = 'c-skill-wizard';
             this.renderAchievementList();
         }
     },
+
+    getVisibleAchievements: function() {
+        this.ensureAdventureState();
+        const unlockedMap = this.state.adventure?.achievements || {};
+        return ACHIEVEMENTS.filter(a => !a.hidden || !!unlockedMap[a.id]);
+    },
     renderAdventureSummary: function() {
         const title = document.getElementById('adventure-summary-title');
         const box = document.getElementById('adventure-summary');
         if (!box) return;
-        let unlocked = Object.keys(this.state.adventure.achievements || {}).length;
-        let total = ACHIEVEMENTS.length;
+        const visibleAchievements = this.getVisibleAchievements();
+        let unlocked = visibleAchievements.filter(a => !!this.state.adventure.achievements[a.id]).length;
+        let total = visibleAchievements.length;
         let maps = this.getCompletedMapCount();
         let items = this.getObtainedItemVarietyCount();
         let passiveText = this.getAchievementPassiveText(this.getAchievementPassiveBonuses()) || '尚未啟動';
@@ -3533,12 +3555,13 @@ else if (type === 'skill-wizard') color = 'c-skill-wizard';
             </div>
         `).join('');
     },
+
    toggleMapDropDetail: function(mapId) {
         this.openedRecordMaps = this.openedRecordMaps || {};
         this.openedRecordMaps[mapId] = !this.openedRecordMaps[mapId];
         let isOpen = !!this.openedRecordMaps[mapId];
 
-        // 🎯 局部操作：精準抓取該張地圖的元素，不再整批 20 張地圖砍掉重練！
+        // 🎯 局部操作：精準抓取該張地圖的元素，不再整批地圖砍掉重練！
         const detailEl = document.getElementById(`map-drop-detail-${mapId}`);
         const btnEl = document.getElementById(`btn-toggle-drop-${mapId}`);
         const cardEl = document.getElementById(`map-card-${mapId}`);
@@ -4194,14 +4217,16 @@ else if (type === 'skill-wizard') color = 'c-skill-wizard';
             </div>
         `;
     },
+
     renderAchievementList: function() {
         const list = document.getElementById('achievement-list');
         const count = document.getElementById('achievement-count');
         if (!list) return;
-        let unlockedCount = Object.keys(this.state.adventure.achievements || {}).length;
-        if (count) count.innerText = `${unlockedCount}/${ACHIEVEMENTS.length}`;
+        const visibleAchievements = this.getVisibleAchievements();
+        let unlockedCount = visibleAchievements.filter(a => !!this.state.adventure.achievements[a.id]).length;
+        if (count) count.innerText = `${unlockedCount}/${visibleAchievements.length}`;
         list.innerHTML = '';
-        ACHIEVEMENTS.forEach(achievement => {
+        visibleAchievements.forEach(achievement => {
             let unlocked = this.state.adventure.achievements[achievement.id];
             let progress = this.getAchievementProgress(achievement);
             let doneClass = unlocked ? 'achievement-card-done' : 'border-gray-800 bg-gray-900';
@@ -4982,7 +5007,7 @@ else if (type === 'skill-wizard') color = 'c-skill-wizard';
 
     getEffStat: function(stat) {
         this.normalizeElixirStats();
-        let val = (parseInt(this.state.baseStats[stat]) || 0) + (parseInt(this.state.elixirStats[stat]) || 0);
+        let val = (parseInt(this.state.baseStats[stat]) || 0) + (parseInt(this.state.elixirStats[stat]) || 0) + (parseInt(this.state.rebornStats?.[stat]) || 0);
         if (stat === 'str' && this.state.buffs.de_dress_mighty) val += 2;
         if (stat === 'wis' && this.state.buffs.elf_clear_mind) val += 3;
         for(let slot in this.state.equipment) {
@@ -4992,19 +5017,9 @@ else if (type === 'skill-wizard') color = 'c-skill-wizard';
                 if(def && def[stat]) val += def[stat];
             }
         }
-        let amuKey = this.state.equipment.amulet;
-        if (amuKey && this.state.inventory[amuKey]) {
-            let amuId = this.state.inventory[amuKey].itemId;
-            let amuletBonus = { amulet_str: 'str', amulet_dex: 'dex', amulet_con: 'con', amulet_int: 'int', amulet_wis: 'wis' };
-            if (amuletBonus[amuId] === stat) val += 1;
-        }
-        if (stat === 'str' && this.state.equipment.gloves) {
-            let gKey = this.state.equipment.gloves;
-            if (this.state.inventory[gKey]) {
-                let gName = ITEMS[this.state.inventory[gKey].itemId].name;
-                if (gName === '力量手套') val += 2;
-            }
-        }
+        
+        const wallPenalty = parseInt(this.state.wallPenaltyStats?.[stat]) || 0;
+        if (wallPenalty > 0) val = Math.max(1, val - wallPenalty);
         return val;
     },
 
@@ -5627,9 +5642,7 @@ else if (type === 'skill-wizard') color = 'c-skill-wizard';
         };
 
         const legacyDetailBonuses = {
-            gloves_str: { str: 2 },
-            amulet_str: { str: 1 }, amulet_dex: { dex: 1 }, amulet_con: { con: 1 }, amulet_int: { int: 1 }, amulet_wis: { wis: 1 },
-            belt_body: { hp: 50 }, belt_soul: { hp: 25, mp: 25 }, belt_mind: { mp: 50 },
+                belt_body: { hp: 50 }, belt_soul: { hp: 25, mp: 25 }, belt_mind: { mp: 50 },
             robe_black_elder: { mp: 50, mpRegen: 12 }, sandals_black_elder: { mpRegen: 5 }
         };
         let legacyBonus = legacyDetailBonuses[item.itemId];
@@ -7191,8 +7204,8 @@ else if (type === 'skill-wizard') color = 'c-skill-wizard';
             <div class="bg-gray-950 p-4 rounded-2xl border border-gray-800 hover:border-purple-800/60 transition-all flex items-center justify-between shadow-lg">
                 <div class="flex items-center gap-3.5 min-w-0 pr-2">
                     <!-- 🖼️ 大小姐指示：標準頭像預留框 -->
-                    <div class="w-[120px] h-[120px] rounded-xl bg-gray-900 border border-gray-700/80 flex items-center justify-center text-4xl shrink-0 shadow-inner select-none">
-                        ${icon}
+                    <div class="w-[150px] h-[150px] rounded-xl bg-gray-900 border border-gray-700/80 flex items-center justify-center text-4xl shrink-0 shadow-inner select-none overflow-hidden">
+                        ${npc.avatar ? `<img src="${npc.avatar}" alt="${npc.name}" class="w-full h-full object-cover">` : icon}
                     </div>
                     <!-- 🏷️ 大小姐指示：名稱與職責字級完全等大（text-base）、無大小落差 -->
                     <div class="text-base truncate">
@@ -8162,21 +8175,24 @@ else if (type === 'skill-wizard') color = 'c-skill-wizard';
         this.renderInventory();
         this.updateUI();
     },
-    isPetEquippedItemKey: function(itemKey) {
-        if (!itemKey || !this.state.pets) return false;
+   getPetEquippedCountForKey: function(itemKey) {
+        if (!itemKey || !this.state.pets) return 0;
+        let equipped = 0;
         for (const pet of Object.values(this.state.pets)) {
             if (!pet || !pet.equipment) continue;
-            if (Object.values(pet.equipment).includes(itemKey)) return true;
+            for (const slotKey of Object.values(pet.equipment)) {
+                if (slotKey === itemKey) equipped++;
+            }
         }
-        return false;
+        return equipped;
     },
 
     getUnequippedItemCount: function(itemId) {
         let count = 0;
         for (const [key, item] of Object.entries(this.state.inventory || {})) {
             if (!item || item.itemId !== itemId) continue;
-            if (this.isPetEquippedItemKey(key)) continue;
-            count += item.count;
+            const equippedCount = this.getPetEquippedCountForKey(key);
+            count += Math.max(0, item.count - equippedCount);
         }
         return count;
     },
@@ -8184,10 +8200,11 @@ else if (type === 'skill-wizard') color = 'c-skill-wizard';
     removeUnequippedItemById: function(itemId, count) {
         let remain = count;
         for (const key of Object.keys(this.state.inventory || {})) {
-            if (this.isPetEquippedItemKey(key)) continue;
             const item = this.state.inventory[key];
             if (!item || item.itemId !== itemId) continue;
-            const take = Math.min(item.count, remain);
+            const available = Math.max(0, item.count - this.getPetEquippedCountForKey(key));
+            if (available <= 0) continue;
+            const take = Math.min(available, remain);
             this.removeInventory(key, take);
             remain -= take;
             if (remain <= 0) return true;
@@ -8218,9 +8235,12 @@ else if (type === 'skill-wizard') color = 'c-skill-wizard';
                 const unequippedOwned = this.getUnequippedItemCount(matId);
                 if (totalOwned < reqCount) canCraft = false;
 
-                const equippedNote = (totalOwned >= reqCount && unequippedOwned < reqCount)
-                    ? ' <span class="text-yellow-400">(皆裝備中)</span>'
-                    : '';
+                let equippedNote = '';
+                if (totalOwned >= reqCount && unequippedOwned < reqCount) {
+                    equippedNote = totalOwned === 1
+                        ? ' <span class="text-yellow-400">(裝備中)</span>'
+                        : ' <span class="text-yellow-400">(皆裝備中)</span>';
+                }
                 matParts.push(`${matDef ? matDef.name : matId} ${totalOwned}/${reqCount}${equippedNote}`);
             }
             const adenaText = recipe.adena ? `、金幣 ${(this.state.adena || 0).toLocaleString()}/${recipe.adena.toLocaleString()}` : '';
@@ -8239,7 +8259,6 @@ else if (type === 'skill-wizard') color = 'c-skill-wizard';
             `);
         });
     },
-
     craftPetWeapon: function(recipeId) {
         const recipe = (PET_WEAPON_CRAFTS || []).find(r => r.id === recipeId);
         if (!recipe) {
@@ -9063,8 +9082,169 @@ else if (type === 'skill-wizard') color = 'c-skill-wizard';
         this.state.mapChangeLoop = setTimeout(() => this.startBattle(), 2000);
     },
 
+    showAirWallModal: function(theme, message) {
+        const themes = {
+            newbie:  { title: '【 隱藏之谷的結界 】', border: 'border-sky-500/50', titleColor: 'text-sky-300', btnClass: 'bg-sky-700 hover:bg-sky-600 border-sky-500 text-white', btnText: '我知道了' },
+            tease:   { title: '【 空間跳躍失敗 】', border: 'border-purple-500/50', titleColor: 'text-purple-300', btnClass: 'bg-purple-700 hover:bg-purple-600 border-purple-500 text-white', btnText: '確定' },
+            achieve: { title: '【 隱藏成就：空氣牆上的頭槌大師 】', border: 'border-yellow-500/70', titleColor: 'text-yellow-300', btnClass: 'bg-yellow-600 hover:bg-yellow-500 border-yellow-400 text-white', btnText: '確定' },
+            warn:    { title: '【 空間警告 】', border: 'border-red-500/60', titleColor: 'text-red-400', btnClass: 'bg-red-700 hover:bg-red-600 border-red-500 text-white', btnText: '確定' },
+            penalty: { title: '【 空間反噬 】', border: 'border-red-600/80', titleColor: 'text-red-400', btnClass: 'bg-red-800 hover:bg-red-700 border-red-500 text-white', btnText: '確定' },
+            kill:    { title: '【 虛空抹殺 】', border: 'border-red-700', titleColor: 'text-red-500', btnClass: 'bg-red-900 hover:bg-red-800 border-red-600 text-white', btnText: '確定' }
+        };
+        const t = themes[theme] || themes.tease;
+
+        const existing = document.getElementById('air-wall-modal');
+        if (existing) existing.remove();
+
+        const modal = document.createElement('div');
+        modal.id = 'air-wall-modal';
+        modal.className = 'fixed inset-0 z-[9995] flex items-center justify-center bg-black/75 backdrop-blur-sm opacity-0 transition-opacity duration-200 p-4';
+        modal.innerHTML = `
+            <div class="bg-gray-900 border ${t.border} rounded-xl p-6 w-[420px] max-w-full shadow-2xl text-center space-y-4">
+                <h3 class="text-lg font-bold ${t.titleColor}">${t.title}</h3>
+                <p class="text-gray-100 text-sm md:text-base leading-relaxed text-left bg-gray-950 p-4 rounded-lg border border-gray-800">${message}</p>
+                <button id="btn-close-air-wall" class="w-full py-2 rounded font-bold border transition-all text-sm cursor-pointer ${t.btnClass}">${t.btnText}</button>
+            </div>
+        `;
+        document.body.appendChild(modal);
+
+        requestAnimationFrame(() => {
+            modal.classList.remove('opacity-0');
+            modal.classList.add('opacity-100');
+        });
+
+        const closeModal = () => {
+            modal.classList.remove('opacity-100');
+            modal.classList.add('opacity-0');
+            setTimeout(() => modal.remove(), 200);
+        };
+        modal.querySelector('#btn-close-air-wall').onclick = closeModal;
+        modal.onclick = (e) => { if (e.target === modal) closeModal(); };
+    },
+
+    handleRebornHiddenValleyEscapeAttempt: function() {
+        if (!this.state.wallPenaltyStats || typeof this.state.wallPenaltyStats !== 'object') {
+            this.state.wallPenaltyStats = { str: 0, dex: 0, con: 0, int: 0, wis: 0 };
+        }
+
+        // 💀 累計被扣除 10 點能力值後仍不死心：虛空抹殺
+        const totalPenalty = Object.values(this.state.wallPenaltyStats).reduce((sum, v) => sum + (parseInt(v) || 0), 0);
+        if (totalPenalty >= 10) {
+            this.showAirWallModal('kill', '冰冷的聲音不再出現，但一股憑空傳來的虛空力量瞬間將你撕碎……');
+            this.logSystem('離開隱藏之谷失敗，你被虛空力量撕碎抹殺，以示懲戒。', 'danger');
+            this.state.hp = 0;
+            this.updateUI();
+            if (typeof this.checkPlayerDeath === 'function') this.checkPlayerDeath();
+            return;
+        }
+
+        this.state.escapeAttemptCount = (this.state.escapeAttemptCount || 0) + 1;
+        const count = this.state.escapeAttemptCount;
+
+        // 扣款邏輯：記錄扣款前金幣狀態
+        const prevAdena = this.state.adena || 0;
+        let feeStatus = 'paid';
+        let costLog = '你被扣除了 100,000 金幣';
+        if (prevAdena >= 100000) {
+            this.state.adena -= 100000;
+        } else if (prevAdena > 0) {
+            this.state.adena = 0;
+            feeStatus = 'poor';
+            costLog = `你被沒收了身上所有的（${prevAdena.toLocaleString()} 金幣）`;
+        } else {
+            feeStatus = 'broke';
+            costLog = '但你身上已經沒有任何金幣了';
+        }
+
+        // 1. 特殊里程碑（第 10 次成就 / 第 11 次最後警告 / 第 12 次起永久扣能力）
+        if (count === 10) {
+            this.ensureAdventureState();
+            if (!this.state.adventure.achievements.wall_headbutt_master) {
+                this.state.adventure.achievements.wall_headbutt_master = { unlockedAt: Date.now() };
+            }
+            if (typeof this.checkAchievements === 'function') this.checkAchievements();
+            if (typeof this.calculateMaxHpMp === 'function') this.calculateMaxHpMp();
+            this.showAirWallModal('achieve', '（輕靈笑聲）：「整整十次!散盡百萬只為撞一面看不見的牆?!我收回前言,你簡直是全大陸最純粹的笨蛋!這屈辱與榮耀並存的紀念就賞給你吧!」');
+            this.logSystem(`離開隱藏之谷失敗，${costLog}，但解鎖隱藏成就【空氣牆上的頭槌大師】！`, 'reward');
+            this.updateUI();
+            return;
+        }
+
+        if (count === 11) {
+            this.showAirWallModal('warn', '原本輕靈的笑聲變得有些冰冷：「……玩笑差不多開夠了吧？下一次，你損失的就不只金錢，還有寶貴的能力值哦。好自為之吧……」');
+            this.logSystem(`離開隱藏之谷失敗，${costLog}。`, 'reward');
+            this.updateUI();
+            return;
+        }
+
+        if (count >= 12) {
+            const statNames = { str: '力量', dex: '敏捷', con: '體質', int: '智力', wis: '精神' };
+            const candidates = ['str', 'dex', 'con', 'int', 'wis'].filter(s => this.getEffStat(s) > 1);
+            const picked = candidates.length > 0
+                ? candidates[Math.floor(Math.random() * candidates.length)]
+                : 'str';
+            this.state.wallPenaltyStats[picked] = (this.state.wallPenaltyStats[picked] || 0) + 1;
+            if (typeof this.calculateMaxHpMp === 'function') this.calculateMaxHpMp();
+            const costText = feeStatus === 'paid'
+                ? '不僅損失了100,000金幣，且'
+                : (feeStatus === 'poor' ? '不僅損失了所有的金幣，且' : '');
+            this.showAirWallModal('penalty', `冰冷的聲音傳來：「已經警告過你了……既然還不死心，那就付出代價吧。」你被一道無形力量狠狠震飛，${costText}(${statNames[picked]})永久減少了1點！`);
+            this.logSystem(`離開隱藏之谷失敗，${costLog}，且(${statNames[picked]})永久減少了 1 點！`, 'danger');
+            this.updateUI();
+            return;
+        }
+
+        // 2. 第 1~9 次：若餘額不足 10 萬或身無分文，觸發貧窮/零元嘲諷
+        if (feeStatus === 'poor') {
+            const poorQuotes = [
+                '（輕靈笑聲）：「噗......你身上居然連十萬都沒有?!堂堂轉生強者出門不帶錢包?金幣我就全收下了~回去打弱化妖魔賺錢吧，魯蛇♪」',
+                '（輕靈笑聲）：「唉,口袋跟腦袋一樣空,別鬧了吧? 但錢我還是要扣哦~」'
+            ];
+            this.showAirWallModal('tease', poorQuotes[Math.floor(Math.random() * poorQuotes.length)]);
+            this.logSystem(`離開隱藏之谷失敗，${costLog}。`, 'reward');
+            this.updateUI();
+            return;
+        }
+
+        if (feeStatus === 'broke') {
+            this.showAirWallModal('tease', '（輕靈笑聲）：「身無分文、兜比臉還乾淨,竟然還敢來撞空氣牆?!本次反彈力道加倍!給我回去砍弱化妖魔吧!」');
+            this.logSystem(`離開隱藏之谷失敗，${costLog}。`, 'reward');
+            this.updateUI();
+            return;
+        }
+
+        // 3. 第 1~9 次：正常扣款 10 萬金幣之累計嘲弄
+        const normalQuotes = {
+            1: '(耳邊傳來一陣輕靈的笑聲)......哎呀呀,靈魂都已經歷過輪迴了,身體才幾級就急著想逃跑呀?空間跳躍失敗!本次『時空維護手續費』十萬金幣承蒙惠顧~下次再試圖逃課,可就沒那麼簡單囉❤️',
+            2: '（輕靈笑聲）：「碰!——這撞在空氣牆上的悶響可真動聽呢。十萬再次沒收~你該不會很享受這種被彈回來的感覺吧?變態♪」',
+            3: '（輕靈笑聲）：「第三次了呢。難道您那登頂過的無上智慧,還沒教會您 13 級前老老實實砍妖魔嗎?請回吧。」',
+            4: '（輕靈笑聲）：「哇!又送十萬!照這進度,我都快能替大小姐買下一整座奇岩城堡莊園了呢~歡迎下次光臨~!」',
+            5: '（輕靈笑聲）：「五次了......一直挑戰未知存在的耐性,你確定真的承受得起代價嗎?十萬拿來,退回去。」',
+            6: '（輕靈笑聲）：「十萬已扣除。你到底是多討厭隱谷? 把空氣牆當跑步機在踩是吧?」',
+            7: '（輕靈笑聲）：「以為多撞幾次, 我就會放水嗎? 沒關係, 就繼續耍白痴♪」',
+            8: '（輕靈笑聲）：「金幣很多是吧? 拿來吧你!」',
+            9: '（輕靈笑聲）：「還敢來啊冰鳥......真的不怕鼻梁被打歪是嗎?」'
+        };
+        const msg = normalQuotes[count] || '（輕靈笑聲）：「十萬已扣除。你到底是多討厭隱谷? 把空氣牆當跑步機在踩是吧?」';
+        this.showAirWallModal('tease', msg);
+        this.logSystem(`離開隱藏之谷失敗，${costLog}。`, 'reward');
+        this.updateUI();
+    },
+
     changeMap: function(mapId) {
-       if (mapId === 'hidden_valley' && this.state.level >= 13) {
+       // 🧱 13 級前隱藏之谷空氣牆攔截
+        if (this.state.currentMap === 'hidden_valley' && mapId !== 'hidden_valley' && (this.state.level || 1) < 13) {
+            const mapSel = document.getElementById('map-select');
+            if (mapSel) mapSel.value = 'hidden_valley';
+            if ((this.state.rebornCount || 0) < 1) {
+                this.showAirWallModal('newbie', '空中傳來一道溫和的聲音：「別急，等13級時再前往亞丁大陸吧～」');
+                this.logSystem('離開隱藏之谷失敗，需達到 13 級方可前往亞丁大陸。', 'reward');
+            } else {
+                this.handleRebornHiddenValleyEscapeAttempt();
+            }
+            return;
+        }
+        if (mapId === 'hidden_valley' && this.state.level >= 13) {
             let fee = this.getHiddenValleyReturnFee();
             // 只有「跨地圖進入隱谷」且「身上無有效許可」時才扣款，杜絕同圖手癢重複扣款
             if (this.state.currentMap !== 'hidden_valley' && !this.hasHiddenValleyAccess()) {
