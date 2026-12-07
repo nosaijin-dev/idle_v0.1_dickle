@@ -500,49 +500,72 @@
 </div>
                 <!-- === 🎖️ 【徽章專屬管理與合成中心】 === -->
 <div id="tab-badges" class="flex-1 flex flex-col h-full overflow-hidden hidden">
-    <div class="flex-1 overflow-y-auto custom-scroll pr-2 space-y-6">
-        
-        <!-- 區塊 1：主角命運徽章槽位 -->
-        <div class="bg-gray-900 p-4 rounded border border-yellow-700/40">
-            <div class="c-title mb-3 border-b border-gray-800 pb-2 text-xl flex items-center justify-between">
-                <span class="text-yellow-400 font-bold">🎖️ 角色徽章欄位</span>
-                <span class="text-xs text-gray-400">依轉生階級逐步開放</span>
+    <div class="flex-1 overflow-y-auto custom-scroll pr-2 space-y-4">
+
+        <!-- 區塊 1：角色徽章（手風琴） -->
+        <div class="bg-gray-900 rounded border border-yellow-600/50 overflow-hidden">
+            <button type="button" onclick="game.toggleBadgeAccordion('slots')" class="w-full px-4 py-3 flex items-center justify-between gap-4 bg-gray-950/60 hover:bg-gray-800/70 transition-colors text-left">
+                <div class="flex flex-wrap items-baseline gap-x-2 gap-y-1 min-w-0">
+                    <span class="text-yellow-400 font-bold text-lg shrink-0">角色徽章</span>
+                    <span id="badge-acc-summary-slots" class="text-sm text-white font-medium break-all"></span>
+                </div>
+                <span id="badge-acc-btn-slots" class="shrink-0 px-2.5 py-0.5 rounded bg-gray-800 border border-gray-500 text-xs text-white font-bold">收合</span>
+            </button>
+            <div id="badge-acc-body-slots" class="p-4 border-t border-gray-800 space-y-4">
+                <!-- 5 格橫排展示架（直立勳章卡） -->
+                <div id="player-badge-slots" class="grid grid-cols-2 md:grid-cols-5 gap-2.5"></div>
+                <!-- 當前徽章總加成橫幅（移至下方） -->
+                <div id="player-badge-total-banner" class="bg-black/50 border border-yellow-700/40 rounded px-3 py-2 text-sm text-white"></div>
             </div>
-            <!-- 動態渲染槽位：包含裝備中資訊、未裝備空槽、🔒 未解鎖提示 -->
-            <div id="player-badge-slots" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
         </div>
 
-        <!-- 區塊 2：出戰隊友徽章槽位 -->
-        <div class="bg-gray-900 p-4 rounded border border-blue-700/40">
-            <div class="c-title mb-3 border-b border-gray-800 pb-2 text-xl flex items-center justify-between">
-                <span class="text-blue-400 font-bold">🛡️ 當前出戰隊友徽章</span>
-                <span id="companion-badge-summary" class="text-xs text-gray-400"></span>
+        <!-- 區塊 2：當前出戰隊友徽章（手風琴） -->
+        <div class="bg-gray-900 rounded border border-blue-600/50 overflow-hidden">
+            <button type="button" onclick="game.toggleBadgeAccordion('companion')" class="w-full px-4 py-3 flex items-center justify-between gap-4 bg-gray-950/60 hover:bg-gray-800/70 transition-colors text-left">
+                <div class="flex flex-wrap items-baseline gap-x-2 gap-y-1 min-w-0">
+                    <span class="text-blue-400 font-bold text-lg shrink-0">當前出戰隊友徽章</span>
+                    <span id="badge-acc-summary-companion" class="text-sm text-white font-medium break-all"></span>
+                </div>
+                <span id="badge-acc-btn-companion" class="shrink-0 px-2.5 py-0.5 rounded bg-gray-800 border border-gray-500 text-xs text-white font-bold">展開</span>
+            </button>
+            <div id="badge-acc-body-companion" class="p-4 border-t border-gray-800 hidden">
+                <div id="companion-badge-slots" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
             </div>
-            <!-- 動態渲染隊友槽位：未1轉顯示鎖定，1轉後開放裝備多餘徽章 -->
-            <div id="companion-badge-slots" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
         </div>
 
-        <!-- 區塊 3：動態三合一升級專區（僅符合條件時自動浮現） -->
-        <div id="badge-upgrade-section" class="bg-gray-900 p-4 rounded border border-green-700/40 hidden">
-            <div class="c-title mb-3 border-b border-gray-800 pb-2 text-xl flex items-center justify-between">
-                <span class="text-green-400 font-bold"> 徽章升級</span>
-                <span class="text-xs text-green-300">集齊 3 枚相同且同階之徽章可升級</span>
+        <!-- 區塊 3：徽章升級（手風琴） -->
+        <div id="badge-upgrade-section" class="bg-gray-900 rounded border border-green-600/50 overflow-hidden">
+            <button type="button" onclick="game.toggleBadgeAccordion('upgrade')" class="w-full px-4 py-3 flex items-center justify-between gap-4 bg-gray-950/60 hover:bg-gray-800/70 transition-colors text-left">
+                <div class="flex flex-wrap items-baseline gap-x-2 gap-y-1 min-w-0">
+                    <span class="text-green-400 font-bold text-lg shrink-0">徽章升級</span>
+                    <span id="badge-acc-summary-upgrade" class="text-sm text-white font-medium"></span>
+                </div>
+                <span id="badge-acc-btn-upgrade" class="shrink-0 px-2.5 py-0.5 rounded bg-gray-800 border border-gray-500 text-xs text-white font-bold">展開</span>
+            </button>
+            <div id="badge-acc-body-upgrade" class="p-4 border-t border-gray-800 space-y-3 hidden">
+                <div class="text-sm text-green-200 bg-green-950/30 border border-green-800/50 rounded px-3 py-1.5">
+                    蒐集同等級之相同徽章 3 枚即可升級
+                </div>
+                <div id="badge-upgrade-list" class="space-y-3"></div>
             </div>
-            <div id="badge-upgrade-list" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
         </div>
 
-        <!-- 區塊 4：徽章圖鑑與背包收納庫 -->
-        <div class="bg-gray-900 p-4 rounded border border-gray-800">
-            <div class="c-title mb-3 border-b border-gray-800 pb-2 text-xl flex items-center justify-between">
-                <span class="text-gray-200 font-bold">📦 徽章圖鑑</span>
-                <span class="text-xs text-gray-500">轉生徽章置頂保護・未擁有以暗色呈現</span>
+        <!-- 區塊 4：徽章圖鑑（手風琴） -->
+        <div class="bg-gray-900 rounded border border-gray-700 overflow-hidden">
+            <button type="button" onclick="game.toggleBadgeAccordion('catalog')" class="w-full px-4 py-3 flex items-center justify-between gap-4 bg-gray-950/60 hover:bg-gray-800/70 transition-colors text-left">
+                <div class="flex flex-wrap items-baseline gap-x-2 gap-y-1 min-w-0">
+                    <span class="text-white font-bold text-lg shrink-0">徽章圖鑑</span>
+                    <span id="badge-acc-summary-catalog" class="text-sm text-white font-medium"></span>
+                </div>
+                <span id="badge-acc-btn-catalog" class="shrink-0 px-2.5 py-0.5 rounded bg-gray-800 border border-gray-500 text-xs text-white font-bold">展開</span>
+            </button>
+            <div id="badge-acc-body-catalog" class="p-4 border-t border-gray-800 hidden">
+                <div id="badge-collection-list" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
             </div>
-            <!-- 動態圖鑑列表：卡片式排列，支援裝備、批次售出與取得途徑說明 -->
-            <div id="badge-collection-list" class="grid grid-cols-1 md:grid-cols-3 gap-3"></div>
-           </div>
-
         </div>
-     </div>
+
+    </div>
+</div>
     <div id="tab-records" class="flex-1 flex flex-col h-full overflow-y-auto custom-scroll pr-3 space-y-6 hidden" style="contain: layout paint;">
     <!-- 隱形插槽：供底層舊變數安全相容，避免報錯 -->
     <div class="hidden">
@@ -838,6 +861,7 @@ const SHOP_NPCS = {
     derrek: {
         id: 'derrek',
         name: '獵人戴芮克',
+        avatar: 'Derrek.png',
         role: '弓箭商人',
         quotes: [
             '嘿，要不要來把手製好弓啊？雖說，叫不出龍魂就是了……',
@@ -1001,7 +1025,7 @@ const ITEMS = {
     shield_large: { name: '大盾牌', type: 'shield', safe: 4, ac: -2, dropRate: 3 },
     antic_cloak: { name: '抗魔法斗篷', type: 'cloak', safe: 4, ac: -1, mr: 10, mrPerEnchant: 2, dropRate: 1 },
     orc_cloak: { name: '歐西斯斗篷', type: 'cloak', safe: 4, ac: 0, dropRate: 5 },
-    antic_chain_mail: { name: '抗魔法鏈甲', type: 'armor', safe: 4, ac: -5, mr: 4, dropRate: 1 },
+    antic_chain_mail: { name: '抗魔法鏈甲', type: 'armor', safe: 4, ac: -5, mr: 4, mrPerEnchant: 2, dropRate: 1 },
     arkai_shield: { name: '阿克海盾牌', type: 'shield', safe: 4, ac: -1, dropRate: 10 },
     steel_helmet: { name: '鋼盔', type: 'helmet', safe: 4, ac: -1, dropRate: 1 },
     helm_heal_magic: { name: '治癒魔法頭盔', type: 'helmet', safe: 4, ac: -1, dropRate: 0.5, classes: ['knight'], desc: '賦予基礎的治癒法術。' },
@@ -1010,12 +1034,12 @@ const ITEMS = {
     helm_str_magic: { name: '力量魔法頭盔', type: 'helmet', safe: 4, ac: -1, dropRate: 0.2, classes: ['knight'], desc: '賦予體魄強健術等法術。' },
     armor_bronze: { name: '青銅盔甲', type: 'armor', safe: 4, ac: -6, dropRate: 0.3 },
     gloves_normal: { name: '手套', type: 'gloves', safe: 4, ac: 0, dropRate: 1 },
-    gloves_str: { name: '力量手套', type: 'gloves', safe: 4, ac: 0, str: 2, dropRate: 0.05, desc: '蘊含食人巨魔力量的手套，輕便但能強化力量。' },
+    gloves_str: { name: '力量手套', type: 'gloves', safe: 4, ac: 0, str: 2, dropRate: 0.05, desc: '蘊含食人巨魔血脈之力的手套，輕便而能強化力量。' },
     armor_metal: { name: '金屬盔甲', type: 'armor', safe: 4, ac: -7, dropRate: 1 },
     armor_crystal: { name: '水晶盔甲', type: 'armor', safe: 4, ac: -8, dropRate: 3 },
-    helm_antic_magic: { name: '抗魔法頭盔', type: 'helmet', safe: 4, ac: -2, mr: 4, mrPerEnchant: 1, dropRate: 0.1 },
-    robe_black_elder: { name: '黑長者長袍', type: 'armor', safe: 4, ac: -7, mDmg: 1, dropRate: 0.05, legendary: true, desc: 'MP+50, 魔力恢復+12' },
-    sandals_black_elder: { name: '黑長者涼鞋', type: 'boots', safe: 4, ac: -3, dropRate: 0.05, legendary: true, desc: '魔力恢復+5' },
+    helm_antic_magic: { name: '抗魔法頭盔', type: 'helmet', safe: 4, ac: -2, mr: 4, mrPerEnchant: 2, dropRate: 0.1 },
+    robe_black_elder: { name: '黑長者長袍', type: 'armor', safe: 4, ac: -7, mDmg: 1, mp:50, mpRegen: 12, dropRate: 0.05, classes: ['wizard'], legendary: true, desc: '整體漆黑的長袍，帶有墮落黑巫師的強大魔力。' },
+    sandals_black_elder: { name: '黑長者涼鞋', type: 'boots', safe: 4, ac: -3, mpRegen: 5, dropRate: 0.05, legendary: true, classes: ['wizard'], desc: '被墮落黑巫師強大魔力浸染的法師便鞋，能提升魔力恢復。' },
     helm_dex_magic: { name: '敏捷魔法頭盔', type: 'helmet', safe: 4, ac: -1, dropRate: 0.5, classes: ['knight'], desc: '賦予加速術等法術。' },
     shield_skeleton: { name: '骷髏盾牌', type: 'shield', safe: 0, ac: -3, dropRate: 1 },
     armor_skeleton: { name: '骷髏盔甲', type: 'armor', safe: 0, ac: -5, dropRate: 1 },
@@ -1028,9 +1052,9 @@ const ITEMS = {
     amulet_wis: { name: '精神項鍊', type: 'amulet', safe: 0, ac: 0, wis: 1, dropRate: 0.1, desc: '鑲嵌著鵝黃色寶石的珍貴項鍊，佩戴時可提升精神。' },
     amulet_con: { name: '體質項鍊', type: 'amulet', safe: 0, ac: 0, con: 1, dropRate: 0.1, desc: '鑲嵌著琥珀色寶石的珍貴項鍊，佩戴時可提升體質。' },
     ring_earth: { name: '地靈戒指', type: 'ring', safe: 0, ac: 0, mr: 6, dropRate: 0.01 },
-    belt_body: { name: '身體腰帶', type: 'belt', safe: 0, ac: 0, dropRate: 0.01, desc: 'HP+50' },
-    belt_soul: { name: '靈魂腰帶', type: 'belt', safe: 0, ac: 0, dropRate: 0.01, desc: 'HP+25，MP+25' },
-    belt_mind: { name: '精神腰帶', type: 'belt', safe: 0, ac: 0, dropRate: 0.01, desc: 'MP+50' },
+    belt_body: { name: '身體腰帶', type: 'belt', safe: 0, ac: 0, hp: 50, dropRate: 0.01, desc: '穿戴時可強健體魄的腰帶。' },
+    belt_soul: { name: '靈魂腰帶', type: 'belt', safe: 0, ac: 0, hp: 25, mp: 25, dropRate: 0.01, desc: '穿戴時可壯大靈魂的腰帶。' },
+    belt_mind: { name: '精神腰帶', type: 'belt', safe: 0, ac: 0, mp: 50, dropRate: 0.01, desc: '穿戴時可澄明精神的腰帶。' },
     belt_doro: { name: '多羅皮帶', type: 'belt', safe: 0, ac: 0, dropRate: 0.3 },
     ring_harpy: { name: '哈維戒指', type: 'ring', safe: 0, ac: 0, mr: 3, dropRate: 0.01 },
     ring: { name: '戒指', type: 'ring', safe: 0, ac: 0, dropRate: 0.8 },
@@ -1476,7 +1500,7 @@ const MAPS = {
         { id: 'troll', name: '食人妖精', level: 22, hp: 250, ac: -6, exp: 485, atkSpeed: 2000, dice: '3d8+5', hitBonus: 3, weight: 78, adena: [46,359], drops: [{id:'battle_axe', rate: 2}, {id:'berserk_axe', rate: 1}, {id:'giant_axe', rate: 2}, {id:'armor_rattan', rate: 3}, {id:'book_fireball', rate: 0.5}, {id:'book_weapon_break', rate: 0.4}, {id:'book_fire_arrow', rate: 0.2}] },
         { id: 'troll_king', name: '食人妖精王', level: 30, hp: 400, ac: -13, exp: 901, atkSpeed: 2000, dice: '4d8+6', hitBonus: 5, weight: 70, adena: [153,254], drops: [{id:'book_str_buff', rate: 0.08}, {id:'crystal_dark_shadow_armor', rate: 0.05}, {id:'club', rate: 5}, {id:'battle_axe', rate: 2}, {id:'berserk_axe', rate: 1}, {id:'giant_axe', rate: 2}, {id:'helm_str_magic', rate: 0.2}, {id:'armor_rattan', rate: 3}, {id:'book_fireball', rate: 0.5}, {id:'book_weapon_break', rate: 0.4}, {id:'book_disease', rate: 0.1}, {id:'dagger_ori', rate: 0.1}] },
         { id: 'hellhound', name: '地獄犬', level: 24, hp: 120, ac: -20, exp: 577, atkSpeed: 2000, dice: '3d10+3', hitBonus: 3, weight: 76, adena: [102,173], drops: [{id:'crystal_elf_fire_weapon', rate: 0.05}, {id:'magic_staff', rate: 2}, {id:'book_fireball', rate: 0.5}, {id:'book_weapon_break', rate: 0.4}, {id:'book_immune', rate: 0.03}] },
-       { id: 'elite_black_knight_captain', name: '精銳黑騎士隊長', level: 38, hp: 3200, ac: -36, mr: 45, exp: 2450, atkSpeed: 1500, dice: '4d10+8', hitBonus: 12, isBoss: true, weight: 3, adena: [800,1200], spawnMsg: '騎士洞穴深處傳來沉重的鐵靴聲……精銳黑騎士隊長從黑暗中大步走出！', standoffMsg: '【對峙】精銳黑騎士隊長緩緩拔劍，頭盔裡冰冷的目光鎖定了你。你屏氣凝神，握緊了武器……', standoffDuration: 3500, magicProfile: { get curHp() { const m = typeof game !== 'undefined' && game.state && game.state.targetMonster; return (m && m.id === 'elite_black_knight_captain') ? m.hp : 3200; }, get text() { const hp = this.curHp; if (hp <= 480) return '戰意狂飆「不會讓你阻礙肯恩大人！同歸於盡吧！」，狂舞揮劍發動【極限・滅殺斬】'; if (hp <= 1280) { const p2 = ['憤怒咆哮「受死吧，不知天高地厚的傢伙！」，猛力揮劍發動【滅殺斬】', '高聲怒吼「肯恩陛下之刃，無堅不摧！」，猛力揮劍發動【滅殺斬】']; return p2[Math.floor(Math.random() * p2.length)]; } const p1 = ['大喊「投降吧，冒險者！」，舉劍發動【裂地斬】', '冷笑「見證黑騎士隊長的實力！」，舉劍發動【裂地斬】']; return p1[Math.floor(Math.random() * p1.length)]; }, get dice() { const hp = this.curHp; return hp <= 480 ? '5d12+32' : (hp <= 1280 ? '4d12+24' : '3d12+16'); }, get chance() { const hp = this.curHp; return hp <= 480 ? 0.5 : (hp <= 1280 ? 0.4 : 0.3); } }, drops: [{id:'scroll_armor', rate: 20}, {id:'scroll_weapon', rate: 8}, {id:'sword_black_captain', rate: 1}, {id:'sword_red_knight', rate: 10}, {id:'shield_red_knight', rate: 10}, {id:'bandana_red_knight', rate: 10}, {id:'dagger_ori', rate: 1.8}, {id:'helm_str_magic', rate: 3}, {id:'book_str_buff', rate: 1.5}, {id:'sword_two_handed', rate: 10}, {id:'giant_axe', rate: 8}]}
+       { id: 'elite_black_knight_captain', name: '精銳黑騎士隊長', level: 38, hp: 3200, ac: -36, mr: 45, exp: 2450, atkSpeed: 1500, dice: '4d10+8', hitBonus: 12, isBoss: true, weight: 3, adena: [800,1200], spawnMsg: '騎士洞穴深處傳來沉重的鐵靴聲……精銳黑騎士隊長從黑暗中大步走出！', standoffMsg: '【對峙】精銳黑騎士隊長緩緩拔劍，頭盔裡冰冷的目光鎖定了你。你屏氣凝神，握緊了武器……', standoffDuration: 3500, magicProfile: { get curHp() { const m = typeof game !== 'undefined' && game.state && game.state.targetMonster; return (m && m.id === 'elite_black_knight_captain') ? m.hp : 3200; }, get text() { const hp = this.curHp; if (hp <= 480) return '戰意高漲「不會讓你阻礙肯恩大人！同歸於盡吧！」，狂舞揮劍發動【極限・滅殺斬】'; if (hp <= 1280) { const p2 = ['憤怒咆哮「受死吧，不知天高地厚的傢伙！」，猛力揮劍發動【滅殺斬】', '高聲怒吼「肯恩陛下之刃，無堅不摧！」，猛力揮劍發動【滅殺斬】']; return p2[Math.floor(Math.random() * p2.length)]; } const p1 = ['大喊「投降吧，冒險者！」，舉劍發動【裂地斬】', '冷笑「見證黑騎士隊長的實力！」，舉劍發動【裂地斬】']; return p1[Math.floor(Math.random() * p1.length)]; }, get dice() { const hp = this.curHp; return hp <= 480 ? '5d12+32' : (hp <= 1280 ? '4d12+24' : '3d12+16'); }, get chance() { const hp = this.curHp; return hp <= 480 ? 0.5 : (hp <= 1280 ? 0.4 : 0.3); } }, drops: [{id:'scroll_armor', rate: 20}, {id:'scroll_weapon', rate: 8}, {id:'sword_black_captain', rate: 1}, {id:'sword_red_knight', rate: 10}, {id:'shield_red_knight', rate: 10}, {id:'bandana_red_knight', rate: 10}, {id:'dagger_ori', rate: 1.8}, {id:'helm_str_magic', rate: 3}, {id:'book_str_buff', rate: 1.5}, {id:'sword_two_handed', rate: 10}, {id:'giant_axe', rate: 8}]}
     ]},
     gludio_dungeon: { name: '古魯丁地監周邊', monsters: [
         { id: 'skeleton', name: '骷髏', level: 10, hp: 80, ac: 3, exp: 101, atkSpeed: 2000, dice: '1d8+4', isUndead: true, weight: 10, adena: [25,54], drops: [{id:'scimitar', rate: 1}, {id:'steel_helmet', rate: 1}, {id:'antic_cloak', rate: 1}, {id:'shield_large', rate: 3}, {id:'dagger_mithril', rate: 0.5}] },
@@ -1758,7 +1782,7 @@ Object.assign(MAPS, {
         { id: 'earth_spirit_lord_grave', name: '地靈之主', level: 71, hp: 9800, ac: -74, mr: 98, exp: 6700, atkSpeed: 1600, dice: '8d10+30', hitBonus: 30, isBoss: true, weight: 6, adena: [1150,2300], magicProfile: { text: '地靈之主撕開大地裂隙', dice: '7d10+30', chance: 0.38 }, drops: [{id:'crystal_elf_iron_skin', rate:0.35}, {id:'crystal_elf_release_elemental', rate:0.22}, {id:'crystal_elf_earth_skin', rate:0.8}, {id:'gem_high_diamond', rate:1}, {id:'gem_quality_diamond', rate:5}, {id:'stone_maphr', rate:6}, {id:'scroll_armor_blessed', rate:0.18}, {id:'scroll_armor', rate:1.5}] },
         { id: 'mambo_rabbit_minion', name: '曼波兔手下', level: 68, hp: 5200, ac: -66, mr: 85, exp: 5600, atkSpeed: 1250, dice: '7d12+24', hitBonus: 29, weight: 10, adena: [900,1700], magicProfile: { text: '曼波兔手下跳躍而起，落地時散發波動', dice: '6d10+24', chance: 0.32 }, drops: [{id:'crystal_elf_triple_arrow', rate:0.12}, {id:'crystal_elf_soul_to_mind', rate:0.12}, {id:'crystal_elf_storm_shot', rate:0.12}, {id:'crystal_elf_iron_skin', rate:0.08}, {id:'gem_quality_diamond', rate:1.2}, {id:'gem_quality_emerald', rate:1.2}, {id:'gem_quality_sapphire', rate:1.2}, {id:'gem_quality_ruby', rate:1.2}, {id:'stone_paagrio', rate:0.5}, {id:'stone_saha', rate:0.5}, {id:'stone_maphr', rate:0.5}, {id:'stone_eva', rate:0.5}, {id:'potion_haste', rate:6}, {id:'potion_blue', rate:8}] },
         { id: 'mambo_king', name: '曼波王', level: 74, hp: 12000, ac: -76, mr: 95, exp: 7200, atkSpeed: 1250, dice: '8d12+30', hitBonus: 32, isBoss: true, weight: 5, adena: [1400,2800], magicProfile: { text: '曼波王重重跳躍引發猛烈波動', dice: '7d12+30', chance: 0.42 }, drops: [{id:'crystal_elf_triple_arrow', rate:0.35}, {id:'crystal_elf_soul_to_mind', rate:0.35}, {id:'crystal_elf_storm_shot', rate:0.3}, {id:'crystal_elf_iron_skin', rate:0.25}, {id:'crystal_elf_release_elemental', rate:0.18}, {id:'gem_high_diamond', rate:1}, {id:'gem_high_emerald', rate:1}, {id:'gem_high_sapphire', rate:1}, {id:'gem_high_ruby', rate:1}, {id:'stone_paagrio', rate:2.5}, {id:'stone_saha', rate:2.5}, {id:'stone_maphr', rate:2.5}, {id:'stone_eva', rate:2.5}, {id:'scroll_weapon_blessed', rate:0.25}, {id:'scroll_armor_blessed', rate:0.25}] },
-        { id: 'elf_supervisor', name: '精靈監督者', level: 78, hp: 18000, ac: -82, mr: 105, exp: 7800, atkSpeed: 1350, dice: '9d12+32', hitBonus: 34, isBoss: true, weight: 3, adena: [1800,3600], magicProfile: { text: '精靈監督者噴吐出紫色烈焰', dice: '8d12+32', chance: 0.45 }, drops: [{id:'crystal_elf_elemental_fire', rate:0.35}, {id:'crystal_elf_dance_of_fire', rate:0.4}, {id:'crystal_elf_iron_skin', rate:0.35}, {id:'crystal_elf_storm_shot', rate:0.45}, {id:'crystal_elf_triple_arrow', rate:0.4}, {id:'crystal_elf_soul_to_mind', rate:0.4}, {id:'crystal_elf_release_elemental', rate:0.3}, {id:'book_knight_shock_stun', rate:0.2}, {id:'bow_moon', rate:0.12}, {id:'ring_harpy', rate:0.2}, {id:'gem_high_diamond', rate:2}, {id:'gem_high_emerald', rate:2}, {id:'gem_high_sapphire', rate:2}, {id:'gem_high_ruby', rate:2}, {id:'stone_paagrio', rate:4}, {id:'stone_saha', rate:4}, {id:'stone_maphr', rate:4}, {id:'stone_eva', rate:4}, {id:'scroll_weapon_blessed', rate:0.5}, {id:'scroll_armor_blessed', rate:0.5}] }
+        { id: 'elf_supervisor', name: '精靈監督者', level: 78, hp: 18000, ac: -82, mr: 105, exp: 7800, atkSpeed: 1350, dice: '9d12+32', hitBonus: 34, isBoss: true, weight: 3, adena: [1800,3600], magicProfile: { text: '精靈監督者召喚紫色烈焰', dice: '8d12+32', chance: 0.45 }, drops: [{id:'crystal_elf_elemental_fire', rate:0.35}, {id:'crystal_elf_dance_of_fire', rate:0.4}, {id:'crystal_elf_iron_skin', rate:0.35}, {id:'crystal_elf_storm_shot', rate:0.45}, {id:'crystal_elf_triple_arrow', rate:0.4}, {id:'crystal_elf_soul_to_mind', rate:0.4}, {id:'crystal_elf_release_elemental', rate:0.3}, {id:'book_knight_shock_stun', rate:0.2}, {id:'bow_moon', rate:0.12}, {id:'ring_harpy', rate:0.2}, {id:'gem_high_diamond', rate:2}, {id:'gem_high_emerald', rate:2}, {id:'gem_high_sapphire', rate:2}, {id:'gem_high_ruby', rate:2}, {id:'stone_paagrio', rate:4}, {id:'stone_saha', rate:4}, {id:'stone_maphr', rate:4}, {id:'stone_eva', rate:4}, {id:'scroll_weapon_blessed', rate:0.5}, {id:'scroll_armor_blessed', rate:0.5}] }
     ]},
     shadow_temple: { name: '暗影神殿', monsters: [
         { id: 'shadow_beast', name: '影子魔獸', level: 58, hp: 1800, ac: -50, mr: 70, exp: 3600, atkSpeed: 1500, dice: '7d10+18', hitBonus: 22, weight: 48, adena: [420,760], drops: [{id:'cloak_shadow', rate: 0.18}, {id:'crystal_dark_shadow_armor', rate: 0.18}, {id:'gem_quality_diamond', rate: 0.8}] },
@@ -2455,17 +2479,17 @@ const DICKLE_TOWER_OF_INSOLENCE_090 = (() => {
         toi_boss_soul: { name: '傲慢支配者精粹', type: 'quest', dropRate: 0.1, sellPrice: 25000, desc: '傲慢之塔 Boss 殘留的精粹，是製作塔內畢業裝的核心素材。' },
         toi_reaper_core: { name: '死神核心', type: 'quest', dropRate: 0.02, sellPrice: 120000, desc: '死神掉落的最上級素材，可用於製作死神鐮刀。' },
         memory_candle: { name: '回憶蠟燭', type: 'stat_reset', dropRate: 0.015, sellPrice: 50000, desc: '使用後重置可分配能力點，回到職業初始能力，並返還創角點數與 50 級後升級點數。萬能藥效果會保留。' },
-        elixir_str: { name: '萬能藥(力量)', type: 'elixir', stat: 'str', dropRate: 0.006, sellPrice: 180000, desc: '使用後永久增加 1 點力量，不受 35 點上限限制。' },
-        elixir_dex: { name: '萬能藥(敏捷)', type: 'elixir', stat: 'dex', dropRate: 0.006, sellPrice: 180000, desc: '使用後永久增加 1 點敏捷，不受 35 點上限限制。' },
-        elixir_con: { name: '萬能藥(體質)', type: 'elixir', stat: 'con', dropRate: 0.006, sellPrice: 180000, desc: '使用後永久增加 1 點體質，不受 35 點上限限制。' },
-        elixir_int: { name: '萬能藥(智力)', type: 'elixir', stat: 'int', dropRate: 0.006, sellPrice: 180000, desc: '使用後永久增加 1 點智力，不受 35 點上限限制。' },
-        elixir_wis: { name: '萬能藥(精神)', type: 'elixir', stat: 'wis', dropRate: 0.006, sellPrice: 180000, desc: '使用後永久增加 1 點精神，不受 35 點上限限制。' },
+        elixir_str: { name: '萬能藥(力量)', type: 'elixir', stat: 'str', dropRate: 0.006, sellPrice: 180000, desc: '使用後永久增加 1 點力量，無使用上限，但給予的屬性，效益會逐漸遞減。' },
+        elixir_dex: { name: '萬能藥(敏捷)', type: 'elixir', stat: 'dex', dropRate: 0.006, sellPrice: 180000, desc: '使用後永久增加 1 點敏捷，無使用上限，但給予的屬性，效益會逐漸遞減。' },
+        elixir_con: { name: '萬能藥(體質)', type: 'elixir', stat: 'con', dropRate: 0.006, sellPrice: 180000, desc: '使用後永久增加 1 點體質，無使用上限，但給予的屬性，效益會逐漸遞減。' },
+        elixir_int: { name: '萬能藥(智力)', type: 'elixir', stat: 'int', dropRate: 0.006, sellPrice: 180000, desc: '使用後永久增加 1 點智力，無使用上限，但給予的屬性，效益會逐漸遞減。' },
+        elixir_wis: { name: '萬能藥(精神)', type: 'elixir', stat: 'wis', dropRate: 0.006, sellPrice: 180000, desc: '使用後永久增加 1 點精神，無使用上限，但給予的屬性，效益會逐漸遞減。' },
         ring_zenith: { name: '潔尼斯戒指', type: 'ring', safe: 0, ac: -1, mr: 10, hp: 40, dr: 1, dropRate: 0.04, legendary: true, desc: '潔尼斯王妃的珍貴守護戒指，但未能拯救她的悲慘宿命……' },
         amulet_seer: { name: '幻象眼魔項鍊', type: 'amulet', safe: 0, ac: -1, int: 1, wis: 1, mp: 50, mr: 8, dropRate: 0.04, legendary: true, desc: '隱隱散發著精神波動的詭異項鍊，猶如在窺視著你的內心……' },
-        cloak_vampire: { name: '吸血鬼斗篷', type: 'cloak', safe: 4, ac: -4, hp: 80, hpRegen: 6, mr: 5, dropRate: 0.035, legendary: true, desc: '夜之君王的緋紅斗篷，據說能汲取生命力滋養穿戴者。' },
+        cloak_vampire: { name: '吸血鬼斗篷', type: 'cloak', safe: 4, ac: -4, hp: 80, hpRegen: 6, mr: 5, dropRate: 0.035, legendary: true, desc: '夜之君主的緋紅斗篷，據說能汲取敵人的生命力滋養穿戴者。' },
         belt_zombie_lord: { name: '殭屍王腰帶', type: 'belt', safe: 0, ac: -1, hp: 120, dr: 1, dropRate: 0.035, legendary: true, desc: '浸染著血肉暗漬的厚實腰帶，雖然笨重，卻能抵禦一定傷害。' },
         boots_cougar: { name: '庫格長靴', type: 'boots', safe: 4, ac: -4, dex: 1, hit: 2, dropRate: 0.03, legendary: true, desc: '輕巧的戰靴，穿上後腳步猶如獵豹般無聲迅捷。' },
-        crown_mummy_lord: { name: '木乃伊王冠', type: 'helmet', safe: 4, ac: -5, mr: 8, dr: 1, dropRate: 0.028, legendary: true, desc: '歷經數千年仍燦爛完好的黃金王冠，為抵禦刺客而做得十分堅固。' },
+        crown_mummy_lord: { name: '木乃伊王冠', type: 'helmet', safe: 4, ac: -5, mr: 8, dr: 1, dropRate: 0.028, legendary: true, desc: '歷經千年仍燦爛完好的黃金王冠，為抵禦刺客而做得十分堅固。' },
         amulet_iris: { name: '艾莉絲項鍊', type: 'amulet', safe: 0, ac: -1, int: 2, mp: 80, mpRegen: 4, mr: 10, dropRate: 0.025, legendary: true, desc: '艾莉絲珍愛的項鍊，當中藏放有父親的照片。' },
         sword_knight_vald: { name: '騎士范德之劍', type: 'weapon', hands: 2, speed: 1050, safe: 6, dice: '1d24', hit: 5, dmg: 6, dropRate: 0.022, legendary: true, classes: ['knight'], desc: '沉重的佩劍，彷彿寄託著范德對君王的絕對忠誠，以及對愛女的無盡思念。' },
         staff_lich: { name: '巫妖魔杖', type: 'weapon', hands: 1, speed: 1000, safe: 6, dice: '1d6', hit: 1, mDmg: 5, mp: 60, mpRegen: 6, dropRate: 0.018, legendary: true, classes: ['wizard'], desc: '以骸骨與魔晶打造的邪惡魔杖，似乎呢喃著不祥的低語……。' },
@@ -2799,7 +2823,7 @@ const game = {
         document.getElementById('creation-menu').classList.add('hidden');
         document.getElementById('start-menu').classList.remove('hidden');
     },
-    getSaveData: function() {
+  getSaveData: function() {
         this.ensureAdventureState();
         this.ensureCompanionState();
         this.ensureTowerProgressState();
@@ -2816,7 +2840,16 @@ const game = {
             companions: this.state.companions || {}, activeCompanion: this.state.activeCompanion || null, companionSeq: this.state.companionSeq || 0,
             adventure: this.state.adventure,
             buybackItems: this.state.buybackItems, buybackSeq: this.state.buybackSeq || 0,
-            settings: this.state.settings, currentMap: this.state.currentMap, antarasDeadUntil: this.state.antarasDeadUntil, hiddenValleyArubaDefeated: this.state.hiddenValleyArubaDefeated, hiddenValleyArubaSummoned: this.state.hiddenValleyArubaSummoned, hiddenValleyReturnPassKills: this.state.hiddenValleyReturnPassKills || 0
+            settings: this.state.settings, currentMap: this.state.currentMap, antarasDeadUntil: this.state.antarasDeadUntil, hiddenValleyArubaDefeated: this.state.hiddenValleyArubaDefeated, hiddenValleyArubaSummoned: this.state.hiddenValleyArubaSummoned, hiddenValleyReturnPassKills: this.state.hiddenValleyReturnPassKills || 0,
+            rebornCount: this.state.rebornCount || 0,
+            rebornStats: this.state.rebornStats || { str: 0, dex: 0, con: 0, int: 0, wis: 0 },
+            isRebornInfant: !!this.state.isRebornInfant,
+            hasMetDGod: !!this.state.hasMetDGod,
+            dGodEncounterPhase: parseInt(this.state.dGodEncounterPhase) || 0,
+            unlockedBadgeSlots: parseInt(this.state.unlockedBadgeSlots) || 0,
+            escapeAttemptCount: parseInt(this.state.escapeAttemptCount) || 0,
+            wallPenaltyStats: this.state.wallPenaltyStats || { str: 0, dex: 0, con: 0, int: 0, wis: 0 },
+            unlockedBadges: Array.isArray(this.state.unlockedBadges) ? this.state.unlockedBadges : []
         };
     },
     saveGame: function() {
@@ -2912,10 +2945,14 @@ const game = {
                         let isBlessed = !!item.isBlessed;
                         let newKey = this.getItemKey(item.itemId, enchant, isBlessed);
                         migratedInv[newKey] = { itemId: item.itemId, enchant: enchant, count: item.count, isBlessed: isBlessed };
+                        if (item.name) migratedInv[newKey].name = item.name;
+                        if (item.desc) migratedInv[newKey].desc = item.desc;
+                        if (item.dynamicBonus) migratedInv[newKey].dynamicBonus = { ...item.dynamicBonus };
+                        if (item.isRebornBadge) migratedInv[newKey].isRebornBadge = true;
                     }
                 }
 
-                let defaultEq = { weapon: null, shield: null, quiver: null, helmet: null, tshirt: null, armor: null, leggings: null, boots: null, cloak: null, gloves: null, amulet: null, earring1: null, earring2: null, ring1: null, ring2: null, belt: null };
+                let defaultEq = { weapon: null, shield: null, quiver: null, helmet: null, tshirt: null, armor: null, leggings: null, boots: null, cloak: null, gloves: null, amulet: null, earring1: null, earring2: null, ring1: null, ring2: null, belt: null, badge1: null, badge2: null, badge3: null, badge4: null, badge5: null };
                 let equipmentMap = { ...defaultEq };
                 
                 if (savedData.equipment) {
@@ -2997,11 +3034,15 @@ const game = {
                 this.state.hasMetDGod = !!savedData.hasMetDGod;
                 this.state.dGodEncounterPhase = parseInt(savedData.dGodEncounterPhase) || 0;
                 this.state.unlockedBadgeSlots = Math.max(0, parseInt(savedData.unlockedBadgeSlots) || 0);
+                if ((this.state.rebornCount || 0) > (this.state.unlockedBadgeSlots || 0)) {
+                    this.state.unlockedBadgeSlots = Math.min(5, this.state.rebornCount);
+                }
                 this.state.escapeAttemptCount = Math.max(0, parseInt(savedData.escapeAttemptCount) || 0);
                 this.state.wallPenaltyStats = (savedData.wallPenaltyStats && typeof savedData.wallPenaltyStats === 'object')
                     ? { ...savedData.wallPenaltyStats }
                     : { str: 0, dex: 0, con: 0, int: 0, wis: 0 };
-                
+                this.state.unlockedBadges = Array.isArray(savedData.unlockedBadges) ? savedData.unlockedBadges.filter(id => ITEMS[id]) : [];
+                if (typeof this.syncUnlockedBadgesFromOwned === 'function') this.syncUnlockedBadgesFromOwned();
                 this.state.settings = { ...this.state.settings, ...(savedData.settings || {}) };
                 this.state.settings.autoHpThreshold = parseInt(this.state.settings.autoHpThreshold) || 5;
                 this.state.settings.autoPetHpThreshold = parseInt(this.state.settings.autoPetHpThreshold) || 30;
@@ -3119,6 +3160,7 @@ else if (type === 'skill-wizard') color = 'c-skill-wizard';
         document.getElementById('tab-pet').classList.add('hidden');
         document.getElementById('tab-companion').classList.add('hidden');
         document.getElementById('tab-shop').classList.add('hidden');
+        document.getElementById('tab-badges').classList.add('hidden');
         document.getElementById('tab-records').classList.add('hidden');
         document.getElementById('tab-settings').classList.add('hidden');
         document.getElementById(`tab-${tabId}`).classList.remove('hidden');
@@ -4786,6 +4828,7 @@ else if (type === 'skill-wizard') color = 'c-skill-wizard';
         if (!wKey || !this.state.inventory[wKey]) return false;
         return this.getWeaponClass(this.state.inventory[wKey].itemId) === 'melee';
     },
+
     getIntMagicProfile: function() {
         let int = this.getEffStat('int');
         if (int >= 20) return { tier: 20, penetration: 0.25, shield: 0.25, costReduction: 4 };
@@ -4794,6 +4837,7 @@ else if (type === 'skill-wizard') color = 'c-skill-wizard';
         if (int >= 14) return { tier: 14, penetration: 0.06, shield: 0.06, costReduction: 1 };
         return { tier: 0, penetration: 0, shield: 0, costReduction: 0 };
     },
+
     getMagicPenetrationRate: function() {
         return this.getIntMagicProfile().penetration;
     },
@@ -4802,6 +4846,7 @@ else if (type === 'skill-wizard') color = 'c-skill-wizard';
         let effectiveMR = Math.floor(rawMR * (1 - this.getMagicPenetrationRate()));
         return Math.max(0, Math.min(100, effectiveMR));
     },
+
     getElfFireWeaponBonus: function() {
         if (!this.isElfMeleeWeaponStyle()) return 0;
         let intBonus = Math.max(0, Math.floor((this.getEffStat('int') - 12) * 0.75));
@@ -4809,6 +4854,7 @@ else if (type === 'skill-wizard') color = 'c-skill-wizard';
         let levelBonus = Math.max(0, Math.floor((this.state.level - 40) / 10));
         return Math.max(2, intBonus + magicBonus + levelBonus);
     },
+
     getElfElementalFireChance: function() {
         if (!this.isElfMeleeWeaponStyle()) return 0;
         return Math.min(0.5, 0.22 + this.getMagicPenetrationRate() * 0.75 + Math.max(0, this.state.level - 40) * 0.002);
@@ -5005,19 +5051,53 @@ else if (type === 'skill-wizard') color = 'c-skill-wizard';
         this.startBattle();
     },
 
-    getEffStat: function(stat) {
+    // 萬能藥分段遞減曲線（1~15: 1:1，16~35: 2:1，36~65: 3:1，66~105: 5:1，106+: 8:1）
+    calcElixirEffectiveBonus: function(rawCount) {
+        const n = Math.max(0, Math.floor(Number(rawCount) || 0));
+        if (n <= 0) return 0;
+        let bonus = Math.min(n, 15);
+        if (n > 15) bonus += Math.floor((Math.min(n, 35) - 15) / 2);
+        if (n > 35) bonus += Math.floor((Math.min(n, 65) - 35) / 3);
+        if (n > 65) bonus += Math.floor((Math.min(n, 105) - 65) / 5);
+        if (n > 105) bonus += Math.floor((n - 105) / 8);
+        return bonus;
+    },
+
+    // 計算第 1 軌（100% 線性全額：基礎 + 轉生點 + 非徽章裝備 + 徽章 + Buff）
+    getLinearStatBase: function(stat) {
+        if (!stat) return 0;
         this.normalizeElixirStats();
-        let val = (parseInt(this.state.baseStats[stat]) || 0) + (parseInt(this.state.elixirStats[stat]) || 0) + (parseInt(this.state.rebornStats?.[stat]) || 0);
+        let val = (parseInt(this.state.baseStats[stat]) || 0) + (parseInt(this.state.rebornStats?.[stat]) || 0);
         if (stat === 'str' && this.state.buffs.de_dress_mighty) val += 2;
         if (stat === 'wis' && this.state.buffs.elf_clear_mind) val += 3;
-        for(let slot in this.state.equipment) {
+        for (let slot in this.state.equipment) {
+            if (slot.startsWith('badge')) continue;
             let itemKey = this.state.equipment[slot];
-            if(itemKey && this.state.inventory[itemKey]) {
+            if (itemKey && this.state.inventory[itemKey]) {
                 let def = ITEMS[this.state.inventory[itemKey].itemId];
-                if(def && def[stat]) val += def[stat];
+                if (def && def[stat]) val += def[stat];
             }
         }
-        
+        if (typeof this.getEquippedBadgeBonuses === 'function') {
+            val += this.getEquippedBadgeBonuses()[stat] || 0;
+        }
+        return val;
+    },
+
+    // 真實總和（供左側屬性面板顯示與空氣牆扣點檢查，含全額萬能藥）
+    getRawDisplayStat: function(stat) {
+        if (!stat) return 0;
+        let val = this.getLinearStatBase(stat) + (parseInt(this.state.elixirStats[stat]) || 0);
+        const wallPenalty = parseInt(this.state.wallPenaltyStats?.[stat]) || 0;
+        if (wallPenalty > 0) val = Math.max(1, val - wallPenalty);
+        return val;
+    },
+
+    // 雙軌有效能力值（供所有戰鬥、血魔、命中、魔法、恢復與離線補算使用）
+    getEffStat: function(stat) {
+        if (!stat) return 0;
+        const rawElixir = parseInt(this.state.elixirStats[stat]) || 0;
+        let val = this.getLinearStatBase(stat) + this.calcElixirEffectiveBonus(rawElixir);
         const wallPenalty = parseInt(this.state.wallPenaltyStats?.[stat]) || 0;
         if (wallPenalty > 0) val = Math.max(1, val - wallPenalty);
         return val;
@@ -5080,20 +5160,19 @@ else if (type === 'skill-wizard') color = 'c-skill-wizard';
         let conBonus = effCon <= 15 ? 0 : effCon - 15;
         let calcMaxHp = cls.hpBase + (this.state.level * (cls.hpPerLevel + conBonus));
         let beltKey = this.state.equipment.belt;
-        if (beltKey && this.state.inventory[beltKey]) {
-            let beltName = ITEMS[this.state.inventory[beltKey].itemId].name;
-            if (beltName === '身體腰帶') calcMaxHp += 50;
-            if (beltName === '靈魂腰帶') calcMaxHp += 25;
-        }
+        
         let sets = this.getSetBonuses();
         calcMaxHp += sets.hp;
         for(let slot in this.state.equipment) {
+            if (slot.startsWith('badge')) continue;
             let itemKey = this.state.equipment[slot];
             if(itemKey && this.state.inventory[itemKey]) {
                 let def = ITEMS[this.state.inventory[itemKey].itemId];
                 if(def && def.hp) calcMaxHp += def.hp;
             }
         }
+        let badgeBonus = this.getEquippedBadgeBonuses();
+        calcMaxHp += badgeBonus.maxHp || 0;
         let achievementBonus = this.getAchievementPassiveBonuses();
         calcMaxHp += achievementBonus.hp || 0;
         if (this.state.buffs.soul_ascension) calcMaxHp = Math.floor(calcMaxHp * 1.2);
@@ -5109,23 +5188,18 @@ else if (type === 'skill-wizard') color = 'c-skill-wizard';
         if(effWis > 18) wisBonus = 4 + (effWis - 18);
         
         let calcMaxMp = cls.mpBase + (this.state.level * Math.max(1, cls.mpPerLevel + wisBonus));
-        if (beltKey && this.state.inventory[beltKey]) {
-            let beltName = ITEMS[this.state.inventory[beltKey].itemId].name;
-            if (beltName === '精神腰帶') calcMaxMp += 50;
-            if (beltName === '靈魂腰帶') calcMaxMp += 25;
-        }
+        
         let robeKey = this.state.equipment.armor;
-        if (robeKey && this.state.inventory[robeKey]) {
-            let robeName = ITEMS[this.state.inventory[robeKey].itemId].name;
-            if (robeName === '黑長者長袍') calcMaxMp += 50;
-        }
+        
         for(let slot in this.state.equipment) {
+            if (slot.startsWith('badge')) continue;
             let itemKey = this.state.equipment[slot];
             if(itemKey && this.state.inventory[itemKey]) {
                 let def = ITEMS[this.state.inventory[itemKey].itemId];
                 if(def && def.mp) calcMaxMp += def.mp;
             }
         }
+        calcMaxMp += badgeBonus.maxMp || 0;
         calcMaxMp += sets.mp || 0;
         calcMaxMp += achievementBonus.mp || 0;
         if (this.state.buffs.soul_ascension) calcMaxMp = Math.floor(calcMaxMp * 1.2);
@@ -5133,6 +5207,7 @@ else if (type === 'skill-wizard') color = 'c-skill-wizard';
         if(this.state.hp > this.state.maxHp) this.state.hp = this.state.maxHp;
         if(this.state.mp > this.state.maxMp) this.state.mp = this.state.maxMp;
     },
+
     getAC: function() {
         let ac = 10;
         ac -= Math.floor(this.state.level / 8);
@@ -5141,6 +5216,7 @@ else if (type === 'skill-wizard') color = 'c-skill-wizard';
         ac -= Math.floor(dex / div);
         
         for(let slot in this.state.equipment) {
+            if (slot.startsWith('badge')) continue;
             let itemKey = this.state.equipment[slot];
             if(itemKey && this.state.inventory[itemKey]) {
                 let item = this.state.inventory[itemKey];
@@ -5169,6 +5245,7 @@ else if (type === 'skill-wizard') color = 'c-skill-wizard';
         let sets = this.getSetBonuses();
         ac -= (sets.ac || 0);
         ac -= (this.getAchievementPassiveBonuses().ac || 0);
+        ac -= (this.getEquippedBadgeBonuses().ac || 0);
         
         let shieldStyle = this.getKnightShieldStyleBonuses();
         if (shieldStyle && shieldStyle.shieldAc) ac -= shieldStyle.shieldAc;
@@ -5182,6 +5259,7 @@ else if (type === 'skill-wizard') color = 'c-skill-wizard';
         
         return ac;
     },
+
     getDamageReduction: function() {
         let dr = 0;
         for(let slot in this.state.equipment) {
@@ -5213,6 +5291,25 @@ else if (type === 'skill-wizard') color = 'c-skill-wizard';
         dr += this.getAchievementPassiveBonuses().dr || 0;
         return dr;
     },
+
+   // 起手配點（STR/DEX/INT/WIS）永久獎勵（動態讀取 baseStats，回憶蠟燭洗點即時同步）
+    getStartStatBonuses: function() {
+        const cls = this.getClassDef();
+        const extraStr = Math.max(0, (parseInt(this.state.baseStats?.str) || 0) - (cls.baseStats?.str || 0));
+        const extraDex = Math.max(0, (parseInt(this.state.baseStats?.dex) || 0) - (cls.baseStats?.dex || 0));
+        const extraInt = Math.max(0, (parseInt(this.state.baseStats?.int) || 0) - (cls.baseStats?.int || 0));
+        const extraWis = Math.max(0, (parseInt(this.state.baseStats?.wis) || 0) - (cls.baseStats?.wis || 0));
+        return {
+            meleeDmg: Math.floor(extraStr / 3),
+            strHit: Math.floor(extraStr / 4),
+            dexHit: Math.floor(extraDex / 3),
+            bowDmg: Math.floor(extraDex / 4),
+            er: Math.floor(extraDex / 5),
+            mDmg: Math.floor(extraInt / 3),
+            mpRegen: Math.floor(extraWis / 3)
+        };
+    },
+
     getStrBonus: function() {
         let str = this.getEffStat('str') + (this.state.buffs.str_buff ? 5 : 0);
         let dmg = 0, hit = 0;
@@ -5234,6 +5331,7 @@ else if (type === 'skill-wizard') color = 'c-skill-wizard';
         hit = classicHit[str] !== undefined ? classicHit[str] : 15 + Math.floor((str - 25) / 2);
         return { dmg, hit };
     },
+
     getDexBonus: function() {
         let dex = this.getEffStat('dex') + (this.state.buffs.dex_buff ? 5 : 0);
         let hit = 0, er = 0;
@@ -5254,6 +5352,7 @@ else if (type === 'skill-wizard') color = 'c-skill-wizard';
         }
         return { hit, er };
     },
+
     getMeleeHit: function() {
         let strBonus = this.getStrBonus().hit;
         let dexBonus = this.getDexBonus().hit;
@@ -5279,6 +5378,8 @@ else if (type === 'skill-wizard') color = 'c-skill-wizard';
         wpnHit += this.getAchievementPassiveBonuses().hit || 0;
         let shieldStyle = this.getKnightShieldStyleBonuses();
         wpnHit += shieldStyle.hit;
+        let startBonus = this.getStartStatBonuses();
+        wpnHit += startBonus.strHit + startBonus.dexHit;
         let isElfBowStyle = this.state.classId === 'elf' && weaponClass === 'bow';
         let isWearingElm = this.state.equipment?.helmet && this.state.inventory[this.state.equipment.helmet]?.itemId === 'helm_elm';
         if (isElfBowStyle && isWearingElm) wpnHit += 1;
@@ -5346,19 +5447,22 @@ else if (type === 'skill-wizard') color = 'c-skill-wizard';
         }
         let gearDmg = 0;
         for(let slot in this.state.equipment) {
-            if (slot === 'weapon') continue;
+            if (slot === 'weapon' || slot.startsWith('badge')) continue;
             let itemKey = this.state.equipment[slot];
             if(itemKey && this.state.inventory[itemKey]) gearDmg += ITEMS[this.state.inventory[itemKey].itemId]?.dmg || 0;
         }
         wpnDmg += gearDmg;
+        wpnDmg += this.getEquippedBadgeBonuses().dmg || 0;
         wpnDmg += this.getAchievementPassiveBonuses().dmg || 0;
+        let startBonus = this.getStartStatBonuses();
         let sets = this.getSetBonuses();
         let cls = this.getClassDef();
         let classDmg = cls.meleeDmgBonusEvery && weaponClass === 'melee' ? Math.floor(this.state.level / cls.meleeDmgBonusEvery) : 0;
-        if (weaponClass === 'bow') return Math.floor(dexBonus * 1.5) + wpnDmg + sets.dmg;
-        if (this.state.classId === 'dark_elf' && ['claw','dual_blade'].includes(weaponClass)) return strBonus + wpnDmg + sets.dmg + 2;
-        return strBonus + wpnDmg + sets.dmg + classDmg;
+        if (weaponClass === 'bow') return Math.floor(dexBonus * 1.5) + wpnDmg + sets.dmg + startBonus.bowDmg;
+        if (this.state.classId === 'dark_elf' && ['claw','dual_blade'].includes(weaponClass)) return strBonus + wpnDmg + sets.dmg + 2 + startBonus.meleeDmg;
+        return strBonus + wpnDmg + sets.dmg + classDmg + startBonus.meleeDmg;
     },
+
     getMagicDmg: function() {
         let int = this.getEffStat('int');
         let m = 0;
@@ -5384,8 +5488,30 @@ else if (type === 'skill-wizard') color = 'c-skill-wizard';
         if (this.state.buffs.pet_blessing) m += 3;
         m += this.getSetBonuses().mDmg || 0;
         m += this.getAchievementPassiveBonuses().mDmg || 0;
+        m += this.getStartStatBonuses().mDmg;
         return m + Math.floor(this.state.level / 4);
     },
+
+    // 統一魔力自然恢復結算（即時與離線掛機共用）
+    getMpRegen: function() {
+        let wis = this.getEffStat('wis');
+        let r = wis <= 14 ? 1 : wis <= 16 ? 2 : wis === 17 ? 3 : 4;
+        if (this.state.buffs.potion_blue) r += (wis <= 11 ? 1 : 1 + (wis - 10));
+        if (this.state.buffs.potion_wisdom) r += 2;
+        if (this.state.classId === 'wizard' && this.state.buffs.soul_ascension) r += 4 + Math.floor(this.getEffStat('int') / 10);
+        for (let slot in this.state.equipment) {
+            let itemKey = this.state.equipment[slot];
+            if (itemKey && this.state.inventory[itemKey]) {
+                let def = ITEMS[this.state.inventory[itemKey].itemId];
+                if (def && def.mpRegen) r += def.mpRegen;
+            }
+        }
+        r += this.getSetBonuses().mpRegen || 0;
+        r += this.getAchievementPassiveBonuses().mpRegen || 0;
+        r += this.getStartStatBonuses().mpRegen || 0;
+        return Math.max(0, r);
+    },
+
     getMR: function() {
         let effWis = this.getEffStat('wis');
         let mr = 0;
@@ -5398,6 +5524,7 @@ else if (type === 'skill-wizard') color = 'c-skill-wizard';
         mr += Math.floor(this.state.level / 4);
 
         for(let slot in this.state.equipment) {
+            if (slot.startsWith('badge')) continue;
             let itemKey = this.state.equipment[slot];
             if(itemKey && this.state.inventory[itemKey]) {
                 let item = this.state.inventory[itemKey];
@@ -5411,10 +5538,18 @@ else if (type === 'skill-wizard') color = 'c-skill-wizard';
         if (this.state.buffs.knight_solid_carriage && this.isKnightOneHandShieldStyle()) mr += 8;
         mr += this.getSetBonuses().mr || 0;
         mr += this.getAchievementPassiveBonuses().mr || 0;
-        return Math.min(100, mr);
+        return Math.max(0, mr);
     },
+
+    // 抗魔漸進遞減減傷率：MR / (MR + 100)，永不達 100% 免傷
+    getMrReductionRate: function() {
+        const mr = this.getMR();
+        return mr > 0 ? (mr / (mr + 150)) : 0;
+    },
+
     getER: function() {
         let er = this.getDexBonus().er;
+        er += this.getStartStatBonuses().er;
         er += this.getSetBonuses().er || 0;
         if (this.state.buffs.knight_solid_carriage) er += this.isKnightOneHandShieldStyle() ? 20 : 15;
         if (this.state.buffs.de_uncanny_dodge) er += 10;
@@ -5456,13 +5591,15 @@ else if (type === 'skill-wizard') color = 'c-skill-wizard';
         }
         
         document.getElementById('ui-adena').innerText = this.state.adena.toLocaleString();
-        document.getElementById('ui-str').innerText = this.getEffStat('str') + (this.state.buffs.str_buff ? ' (+5)' : '');
-        document.getElementById('ui-dex').innerText = this.getEffStat('dex') + (this.state.buffs.dex_buff ? ' (+5)' : '');
-        document.getElementById('ui-con').innerText = this.getEffStat('con');
-        document.getElementById('ui-int').innerText = this.getEffStat('int');
-        document.getElementById('ui-wis').innerText = this.getEffStat('wis');
+        document.getElementById('ui-str').innerText = this.getRawDisplayStat('str') + (this.state.buffs.str_buff ? ' (+5)' : '');
+        document.getElementById('ui-dex').innerText = this.getRawDisplayStat('dex') + (this.state.buffs.dex_buff ? ' (+5)' : '');
+        document.getElementById('ui-con').innerText = this.getRawDisplayStat('con');
+        document.getElementById('ui-int').innerText = this.getRawDisplayStat('int');
+        document.getElementById('ui-wis').innerText = this.getRawDisplayStat('wis');
         document.getElementById('ui-ac').innerText = this.getAC();
-        document.getElementById('ui-mr').innerText = this.getMR() + '%';
+        const mrVal = this.getMR();
+        const mrPct = Math.round(this.getMrReductionRate() * 100);
+        document.getElementById('ui-mr').innerText = `${mrVal} (${mrPct}%)`;
         document.getElementById('ui-er').innerText = this.getER();
         document.getElementById('ui-dmg').innerText = this.getMeleeDmg() >= 0 ? `+${this.getMeleeDmg()}` : this.getMeleeDmg();
         document.getElementById('ui-hit').innerText = this.getMeleeHit() >= 0 ? `+${this.getMeleeHit()}` : this.getMeleeHit();
@@ -5524,6 +5661,7 @@ else if (type === 'skill-wizard') color = 'c-skill-wizard';
         if(this.state.buffs.player_weapon_break) buffHtml += '<span class="c-err mr-2">[武器受損]</span>';
         if(this.state.buffs.poison_storm) buffHtml += '<span class="c-err mr-2">[毒氣風暴]</span>';
         if(this.state.buffs.petrified) buffHtml += '<span class="c-err mr-2">[石化]</span>';
+        if(this.state.buffs.frozen) buffHtml += '<span class="c-info mr-2">[凍結]</span>';
         if(this.state.buffs.heal_erosion) buffHtml += '<span class="c-err mr-2">[治癒侵蝕]</span>';
         if(this.state.buffs.stun) buffHtml += '<span class="c-err mr-2">[衝暈]</span>';
         if(this.state.buffs.soul_ascension) buffHtml += '<span class="c-skill-wizard mr-2">[靈魂昇華]</span>';
@@ -5642,8 +5780,7 @@ else if (type === 'skill-wizard') color = 'c-skill-wizard';
         };
 
         const legacyDetailBonuses = {
-                belt_body: { hp: 50 }, belt_soul: { hp: 25, mp: 25 }, belt_mind: { mp: 50 },
-            robe_black_elder: { mp: 50, mpRegen: 12 }, sandals_black_elder: { mpRegen: 5 }
+                
         };
         let legacyBonus = legacyDetailBonuses[item.itemId];
         if (legacyBonus) {
@@ -5662,7 +5799,7 @@ else if (type === 'skill-wizard') color = 'c-skill-wizard';
             if (effectiveAC !== undefined && effectiveAC !== 0) html += `<div>防禦力 (AC): <span class="text-white">${effectiveAC}</span></div>`;
             if (def.type === 'quiver') html += `<div>目前強化 AC: <span class="text-white">${-(Number(item.enchant) || 0)}</span></div>`;
             if (def.safe !== undefined) html += `<div>安定值: <span class="text-white">${def.safe !== undefined ? def.safe : 0}</span></div>`;
-            if (def.mr) html += `<div>魔防 (MR): <span class="text-white">+${def.mr}%</span></div>`;
+            if (def.mr) html += `<div>魔防 (MR): <span class="text-white">+${def.mr}</span></div>`;
             if (def.dr) html += `<div>傷害減免: <span class="text-white">+${def.dr}</span></div>`;
             if (def.mDmg) html += `<div>魔法額外傷害: <span class="text-white">+${def.mDmg}</span></div>`;
             if (def.arrowDmg) html += `<div>遠程傷害: <span class="text-white">+${def.arrowDmg}</span></div>`;
@@ -5707,6 +5844,7 @@ else if (type === 'skill-wizard') color = 'c-skill-wizard';
         let key = this.getItemKey(itemId, enchant, isBlessed);
         if(this.state.inventory[key]) this.state.inventory[key].count += count;
         else this.state.inventory[key] = { itemId: itemId, enchant: Number(enchant), count: count, isBlessed: isBlessed };
+        if (def.type === 'badge' && typeof this.unlockBadgeInCatalog === 'function') this.unlockBadgeInCatalog(itemId);
         if (!skipRecord) this.recordItemObtained(itemId, count, silentRecord);
         if(!this.state.isPlaying) return;
         this.renderInventory();
@@ -5727,6 +5865,7 @@ else if (type === 'skill-wizard') color = 'c-skill-wizard';
                     Object.keys(c.equipment || {}).forEach(slot => {
                         if (c.equipment[slot] === itemKey) c.equipment[slot] = null;
                     });
+                    if (c.equippedBadgeKey === itemKey) c.equippedBadgeKey = null;
                 });
                 delete this.state.inventory[itemKey];
             }
@@ -5765,6 +5904,7 @@ else if (type === 'skill-wizard') color = 'c-skill-wizard';
 
         let equippedPairs = [];
         for(let slot in this.state.equipment) {
+            if (slot.startsWith('badge')) continue; // 🎖️ 徽章統一於【徽章分頁】展示與管理
             let itemKey = this.state.equipment[slot];
             if(itemKey && this.state.inventory[itemKey]) equippedPairs.push({slot: slot, key: itemKey});
         }
@@ -5802,6 +5942,7 @@ else if (type === 'skill-wizard') color = 'c-skill-wizard';
         itemKeys.forEach(key => {
             let item = this.state.inventory[key];
             let def = ITEMS[item.itemId] || { type: 'unknown', name: '未知' };
+            if (def.type === 'badge') return; // 🎖️ 徽章統一於【徽章分頁】展示與管理
             let equippedCount = 0;
             for(let slot in this.state.equipment) { if(this.state.equipment[slot] === key) equippedCount++; }
             for(let pid in this.state.pets) {
@@ -5905,34 +6046,171 @@ else if (type === 'skill-wizard') color = 'c-skill-wizard';
         });
     },
     
-    // === 🎖️【徽章屬性效果與圖鑑輔助引擎】===
-    // 解析徽章數值並轉為乾淨的 UI 文字
-    getBadgeEffectDesc: function(def) {
-        if (!def) return '無特殊效果';
-        let parts = [];
-        if (def.str) parts.push(`力量 +${def.str}`);
-        if (def.dex) parts.push(`敏捷 +${def.dex}`);
-        if (def.con) parts.push(`體質 +${def.con}`);
-        if (def.int) parts.push(`智力 +${def.int}`);
-        if (def.wis) parts.push(`精神 +${def.wis}`);
-        if (def.maxHp) parts.push(`HP +${def.maxHp}`);
-        if (def.maxMp) parts.push(`MP +${def.maxMp}`);
-        if (def.dmg) parts.push(`近戰傷害 +${def.dmg}`);
-        if (def.ac) parts.push(`防禦 +${def.ac}`);
-        if (def.expBonus) parts.push(`經驗值 +${Math.round(def.expBonus * 100)}%`);
-        
-        // 若為動態加成（如升級後的輪迴徽章）
-        if (def.dynamicBonus) {
-            let b = def.dynamicBonus;
-            if (b.maxHp) parts.push(`HP +${b.maxHp}`);
-            if (b.maxMp) parts.push(`MP +${b.maxMp}`);
-            if (b.dmg) parts.push(`近戰傷害 +${b.dmg}`);
-            if (b.ac) parts.push(`防禦 +${b.ac}`);
-            if (b.expBonus) parts.push(`經驗值 +${Math.round(b.expBonus * 100)}%`);
-        }
-
-        return parts.length > 0 ? parts.join(' / ') : (def.desc || '神聖的命運徽章');
+    // 讀取單枚徽章實例的完整屬性加成（ac 正數代表減防變強）
+    readBadgeStats: function(itemKey) {
+        const res = { str: 0, dex: 0, con: 0, int: 0, wis: 0, maxHp: 0, maxMp: 0, dmg: 0, ac: 0, expBonus: 0 };
+        if (!itemKey || !this.state.inventory?.[itemKey]) return res;
+        const item = this.state.inventory[itemKey];
+        const def = ITEMS[item.itemId];
+        if (!def) return res;
+        const b = item.dynamicBonus || def.dynamicBonus || {};
+        ['str', 'dex', 'con', 'int', 'wis', 'dmg', 'ac', 'expBonus'].forEach(k => {
+            res[k] = (Number(def[k]) || 0) + (Number(b[k]) || 0);
+        });
+        res.maxHp = (Number(def.maxHp) || 0) + (Number(def.hp) || 0) + (Number(b.maxHp) || 0) + (Number(b.hp) || 0);
+        res.maxMp = (Number(def.maxMp) || 0) + (Number(def.mp) || 0) + (Number(b.maxMp) || 0) + (Number(b.mp) || 0);
+        return res;
     },
+
+    // 彙總主角身上 badge1~badge5 的所有徽章總加成
+    getEquippedBadgeBonuses: function() {
+        const total = { str: 0, dex: 0, con: 0, int: 0, wis: 0, maxHp: 0, maxMp: 0, dmg: 0, ac: 0, expBonus: 0 };
+        for (let i = 1; i <= 5; i++) {
+            const key = this.state.equipment?.[`badge${i}`];
+            if (!key) continue;
+            const s = this.readBadgeStats(key);
+            Object.keys(total).forEach(k => total[k] += s[k]);
+        }
+        return total;
+    },
+
+    // === 🎖️【徽章屬性效果與圖鑑輔助引擎】===
+    // 解析徽章數值並轉為乾淨的 UI 文字（支援靜態 def 與動態 item.dynamicBonus）
+    getBadgeEffectDesc: function(def, item = null) {
+        if (!def) return '無特殊效果';
+        const b = item?.dynamicBonus || def.dynamicBonus || {};
+        const stats = {
+            str: (def.str || 0) + (b.str || 0),
+            dex: (def.dex || 0) + (b.dex || 0),
+            con: (def.con || 0) + (b.con || 0),
+            int: (def.int || 0) + (b.int || 0),
+            wis: (def.wis || 0) + (b.wis || 0),
+            maxHp: (def.maxHp || 0) + (b.maxHp || 0),
+            maxMp: (def.maxMp || 0) + (b.maxMp || 0),
+            dmg: (def.dmg || 0) + (b.dmg || 0),
+            ac: (def.ac || 0) + (b.ac || 0),
+            expBonus: (def.expBonus || 0) + (b.expBonus || 0)
+        };
+        let parts = [];
+        if (stats.str) parts.push(`力量 +${stats.str}`);
+        if (stats.dex) parts.push(`敏捷 +${stats.dex}`);
+        if (stats.con) parts.push(`體質 +${stats.con}`);
+        if (stats.int) parts.push(`智力 +${stats.int}`);
+        if (stats.wis) parts.push(`精神 +${stats.wis}`);
+        if (stats.maxHp) parts.push(`HP +${stats.maxHp}`);
+        if (stats.maxMp) parts.push(`MP +${stats.maxMp}`);
+        if (stats.dmg) parts.push(`近戰傷害 +${stats.dmg}`);
+        if (stats.ac) parts.push(`防禦 ${stats.ac > 0 ? '-' + stats.ac : '+' + Math.abs(stats.ac)}`);
+        if (stats.expBonus) parts.push(`經驗值 +${Math.round(stats.expBonus * 100)}%`);
+
+        return parts.length > 0 ? parts.join(' / ') : (item?.desc || def.desc || '神聖的命運徽章');
+    },
+
+    // 取得指定徽章 ID 目前「未裝備在玩家與任何隊友身上」的可用背包 Key 清單
+    getIdleBadgeKeys: function(badgeId) {
+        const idleKeys = [];
+        if (!this.state.inventory) return idleKeys;
+        const equippedCounts = {};
+        for (let i = 1; i <= 5; i++) {
+            const k = this.state.equipment?.[`badge${i}`];
+            if (k) equippedCounts[k] = (equippedCounts[k] || 0) + 1;
+        }
+        Object.values(this.state.companions || {}).forEach(comp => {
+            if (comp?.equippedBadgeKey) {
+                const k = comp.equippedBadgeKey;
+                equippedCounts[k] = (equippedCounts[k] || 0) + 1;
+            }
+        });
+        for (let k in this.state.inventory) {
+            const item = this.state.inventory[k];
+            if (!item || item.itemId !== badgeId) continue;
+            const total = item.count || 1;
+            const used = equippedCounts[k] || 0;
+            const free = total - used;
+            for (let i = 0; i < free; i++) idleKeys.push(k);
+        }
+        return idleKeys;
+    },
+
+    // 從徽章圖鑑為玩家裝備徽章
+    equipBadgeFromTab: function(badgeId) {
+        const unlockedSlots = this.state.unlockedBadgeSlots || 0;
+        if (unlockedSlots < 1) {
+            this.logSystem('尚未解鎖徽章欄位。', 'danger');
+            return;
+        }
+        const idleKeys = this.getIdleBadgeKeys(badgeId);
+        if (idleKeys.length === 0) {
+            this.logSystem('沒有可裝備的閒置徽章槽！', 'danger');
+            return;
+        }
+        let targetSlot = null;
+        for (let i = 1; i <= Math.min(5, unlockedSlots); i++) {
+            const s = `badge${i}`;
+            if (!this.state.equipment?.[s] || !this.state.inventory[this.state.equipment[s]]) {
+                targetSlot = s;
+                break;
+            }
+        }
+        if (!targetSlot) {
+            this.logSystem('請先卸下一枚徽章再裝備！', 'danger');
+            return;
+        }
+        const itemKey = idleKeys[0];
+        const item = this.state.inventory[itemKey];
+        const def = ITEMS[badgeId];
+        if (!this.state.equipment) this.state.equipment = {};
+        this.state.equipment[targetSlot] = itemKey;
+        this.calculateMaxHpMp();
+        if (typeof this.updateSettingsUI === 'function') this.updateSettingsUI();
+        this.updateUI();
+        this.renderBadgesTab();
+        this.logSystem(`已裝備徽章【${item?.name || def?.name || badgeId}】。`, 'reward');
+    },
+
+    // 從徽章圖鑑為出戰隊友裝備徽章
+    equipBadgeToCompanionFromTab: function(badgeId) {
+        const activeComp = this.getActiveCompanion ? this.getActiveCompanion() : null;
+        if (!activeComp) {
+            this.logSystem('目前沒有出戰中的隊友！', 'danger');
+            return;
+        }
+        if ((activeComp.rebornCount || 0) < 1) {
+            this.logSystem('該隊友至少需完成 1 轉才可佩戴徽章！', 'danger');
+            return;
+        }
+        const def = ITEMS[badgeId];
+        if (def?.isRebornBadge) {
+            this.logSystem('隊友無法佩戴轉生徽章！', 'danger');
+            return;
+        }
+        const idleKeys = this.getIdleBadgeKeys(badgeId);
+        if (idleKeys.length === 0) {
+            this.logSystem('沒有可佩戴的閒置徽章！', 'danger');
+            return;
+        }
+        const itemKey = idleKeys[0];
+        const item = this.state.inventory[itemKey];
+        activeComp.equippedBadgeKey = itemKey;
+        this.calculateMaxHpMp();
+        this.updateUI();
+        if (typeof this.renderCompanions === 'function') this.renderCompanions();
+        this.renderBadgesTab();
+        this.logSystem(`已為【${activeComp.name}】佩戴徽章【${item?.name || def?.name || badgeId}】。`, 'reward');
+    },
+
+    // 卸下出戰隊友徽章
+    unequipCompanionBadge: function() {
+        const activeComp = this.getActiveCompanion ? this.getActiveCompanion() : null;
+        if (!activeComp || !activeComp.equippedBadgeKey) return;
+        activeComp.equippedBadgeKey = null;
+        this.calculateMaxHpMp();
+        this.updateUI();
+        if (typeof this.renderCompanions === 'function') this.renderCompanions();
+        this.renderBadgesTab();
+        this.logSystem(`已卸下【${activeComp.name}】的徽章。`);
+    },
+
 
     // 取得所有徽章目錄（供徽章圖鑑渲染）
     getAllBadgeCatalog: function() {
@@ -5951,25 +6229,364 @@ else if (type === 'skill-wizard') color = 'c-skill-wizard';
         return count;
     },
 
-    // 取得目前可三合一升級的徽章清單（防呆預設空陣列）
-    getUpgradeableBadgeList: function() {
-        return [];
+    getAllBadgeCatalog: function() {
+        return Object.keys(ITEMS).filter(id => ITEMS[id] && ITEMS[id].type === 'badge');
     },
 
-    renderBadgesTab: function() {
+
+
+    // 手風琴展開/收合記憶（預設僅展開角色欄位）
+    toggleBadgeAccordion: function(sectionKey) {
+        if (!this.badgeAccordionState) {
+            this.badgeAccordionState = { slots: true, companion: false, upgrade: false, catalog: false };
+        }
+        this.badgeAccordionState[sectionKey] = !this.badgeAccordionState[sectionKey];
+        this.applyBadgeAccordionState();
+    },
+
+   applyBadgeAccordionState: function() {
+        if (!this.badgeAccordionState) {
+            this.badgeAccordionState = { slots: true, companion: false, upgrade: false, catalog: false };
+        }
+        ['slots', 'companion', 'upgrade', 'catalog'].forEach(key => {
+            const isOpen = !!this.badgeAccordionState[key];
+            const body = document.getElementById(`badge-acc-body-${key}`);
+            const btn = document.getElementById(`badge-acc-btn-${key}`);
+            const summary = document.getElementById(`badge-acc-summary-${key}`);
+            if (body) body.classList.toggle('hidden', !isOpen);
+            if (btn) btn.innerText = isOpen ? '收合' : '展開';
+            if (summary) summary.classList.toggle('hidden', isOpen);
+        });
+    },
+
+    // 將單枚徽章能力拆成陣列（供 5 格橫排卡片逐行顯示）
+    getBadgeEffectLines: function(def, item = null) {
+        if (!def) return ['無特殊效果'];
+        const b = item?.dynamicBonus || def.dynamicBonus || {};
+        const stats = {
+            str: (Number(def.str) || 0) + (Number(b.str) || 0),
+            dex: (Number(def.dex) || 0) + (Number(b.dex) || 0),
+            con: (Number(def.con) || 0) + (Number(b.con) || 0),
+            int: (Number(def.int) || 0) + (Number(b.int) || 0),
+            wis: (Number(def.wis) || 0) + (Number(b.wis) || 0),
+            maxHp: (Number(def.maxHp) || 0) + (Number(def.hp) || 0) + (Number(b.maxHp) || 0) + (Number(b.hp) || 0),
+            maxMp: (Number(def.maxMp) || 0) + (Number(def.mp) || 0) + (Number(b.maxMp) || 0) + (Number(b.mp) || 0),
+            dmg: (Number(def.dmg) || 0) + (Number(b.dmg) || 0),
+            ac: (Number(def.ac) || 0) + (Number(b.ac) || 0),
+            expBonus: (Number(def.expBonus) || 0) + (Number(b.expBonus) || 0)
+        };
+        const lines = [];
+        if (stats.str) lines.push(`力量 +${stats.str}`);
+        if (stats.dex) lines.push(`敏捷 +${stats.dex}`);
+        if (stats.con) lines.push(`體質 +${stats.con}`);
+        if (stats.int) lines.push(`智力 +${stats.int}`);
+        if (stats.wis) lines.push(`精神 +${stats.wis}`);
+        if (stats.maxHp) lines.push(`HP +${stats.maxHp}`);
+        if (stats.maxMp) lines.push(`MP +${stats.maxMp}`);
+        if (stats.dmg) lines.push(`傷害 +${stats.dmg}`);
+        if (stats.ac) lines.push(`防禦 ${stats.ac > 0 ? '-' + stats.ac : '+' + Math.abs(stats.ac)}`);
+        if (stats.expBonus) lines.push(`經驗 +${Math.round(stats.expBonus * 100)}%`);
+        return lines.length > 0 ? lines : [item?.desc || def.desc || '神聖的命運徽章'];
+    },
+
+    // 永久點亮徽章圖鑑
+    unlockBadgeInCatalog: function(itemId) {
+        if (!itemId || !ITEMS[itemId] || ITEMS[itemId].type !== 'badge') return;
+        if (!Array.isArray(this.state.unlockedBadges)) this.state.unlockedBadges = [];
+        if (!this.state.unlockedBadges.includes(itemId)) {
+            this.state.unlockedBadges.push(itemId);
+        }
+    },
+
+    // 掃描身上與背包既有徽章並補齊永久點亮
+    syncUnlockedBadgesFromOwned: function() {
+        if (!Array.isArray(this.state.unlockedBadges)) this.state.unlockedBadges = [];
+        if (!this.state.inventory) return;
+        for (let k in this.state.inventory) {
+            const item = this.state.inventory[k];
+            if (item && ITEMS[item.itemId]?.type === 'badge') {
+                this.unlockBadgeInCatalog(item.itemId);
+            }
+        }
+    },
+
+    // 計算徽章階級（支援 ITEMS.tier，未填則透過 nextTierId 鏈自動推算）
+    getBadgeTier: function(badgeId) {
+        const def = ITEMS[badgeId];
+        if (!def) return 1;
+        if (def.tier) return Number(def.tier) || 1;
+        const catalog = this.getAllBadgeCatalog();
+        const prevMap = {};
+        catalog.forEach(id => {
+            const nextId = ITEMS[id]?.nextTierId;
+            if (nextId) prevMap[nextId] = id;
+        });
+        let tier = 1;
+        let cur = badgeId;
+        const visited = new Set([cur]);
+        while (prevMap[cur] && !visited.has(prevMap[cur])) {
+            tier++;
+            cur = prevMap[cur];
+            visited.add(cur);
+        }
+        return tier;
+    },
+
+    // 取得指定徽章 ID 的完整持有與裝備分佈細節（嚴格對齊實例 UUID）
+   getAllBadgeUsageDetails: function(badgeId) {
+        let totalCount = 0;
+        const playerSlots = [];
+        const companionUsers = [];
+        const equippedCounts = {};
+
+        for (let i = 1; i <= 5; i++) {
+            const slotKey = `badge${i}`;
+            const k = this.state.equipment?.[slotKey];
+            if (k && this.state.inventory?.[k]?.itemId === badgeId) {
+                equippedCounts[k] = (equippedCounts[k] || 0) + 1;
+                playerSlots.push({ slotKey });
+            }
+        }
+
+        Object.values(this.state.companions || {}).forEach(comp => {
+            if (comp?.equippedBadgeKey && this.state.inventory?.[comp.equippedBadgeKey]?.itemId === badgeId) {
+                const k = comp.equippedBadgeKey;
+                equippedCounts[k] = (equippedCounts[k] || 0) + 1;
+                companionUsers.push({ id: comp.id, name: comp.name });
+            }
+        });
+
+        const idleKeys = [];
+        const slotIcons = [];
+        for (let k in (this.state.inventory || {})) {
+            const item = this.state.inventory[k];
+            if (!item || item.itemId !== badgeId) continue;
+            const cnt = item.count || 1;
+            totalCount += cnt;
+            const used = equippedCounts[k] || 0;
+            const free = Math.max(0, cnt - used);
+            for (let i = 0; i < free; i++) idleKeys.push(k);
+        }
+
+        playerSlots.forEach(p => slotIcons.push({ status: 'player', label: '裝備中', ownerType: 'player', ownerRef: p.slotKey }));
+        companionUsers.forEach(c => slotIcons.push({ status: 'companion', label: `隊友・${c.name} 裝備中`, ownerType: 'companion', ownerRef: c.id }));
+        for (let i = 0; i < idleKeys.length; i++) slotIcons.push({ status: 'idle', label: '', ownerType: 'idle', ownerRef: null });
+
+        return {
+            totalCount,
+            idleKeys,
+            idleCount: idleKeys.length,
+            playerEquippedCount: playerSlots.length,
+            companionUsers: companionUsers.map(c => c.name),
+            slotIcons
+        };
+    },
+
+    // 自製中央提示彈窗（不凍結遊戲計時器）
+    showBadgeNoticeModal: function(title, message) {
+        const existing = document.getElementById('badge-notice-modal');
+        if (existing) existing.remove();
+        const modal = document.createElement('div');
+        modal.id = 'badge-notice-modal';
+        modal.className = 'fixed inset-0 z-50 flex items-center justify-center bg-black/75 px-4';
+        modal.onclick = (e) => { if (e.target === modal) modal.remove(); };
+        const safeMsg = String(message || '').replace(/\n/g, '<br>');
+        modal.innerHTML = `
+            <div class="bg-gray-900 border-2 border-amber-500/80 rounded-xl max-w-md w-full p-5 shadow-2xl space-y-4">
+                <div class="flex items-center justify-between border-b border-gray-700 pb-2.5">
+                    <span class="text-lg font-bold text-amber-300">⚠️ ${title}</span>
+                    <button type="button" class="text-gray-300 hover:text-white text-lg font-bold px-2" onclick="document.getElementById('badge-notice-modal')?.remove()">✕</button>
+                </div>
+                <div class="text-sm text-white leading-relaxed">${safeMsg}</div>
+                <div class="flex justify-end pt-1">
+                    <button type="button" class="btn-ui border-amber-500 bg-amber-950/60 text-amber-200 !px-5 !py-1.5 text-sm font-bold" onclick="document.getElementById('badge-notice-modal')?.remove()">確認</button>
+                </div>
+            </div>
+        `;
+        document.body.appendChild(modal);
+    },
+
+    // 自製中央確認彈窗（支援確定/取消回呼，不凍結遊戲計時器）
+    showCustomConfirmModal: function(title, message, onConfirm, confirmText = '確定', cancelText = '取消') {
+        const existing = document.getElementById('custom-confirm-modal');
+        if (existing) existing.remove();
+        const modal = document.createElement('div');
+        modal.id = 'custom-confirm-modal';
+        modal.className = 'fixed inset-0 z-50 flex items-center justify-center bg-black/75 px-4';
+        modal.onclick = (e) => { if (e.target === modal) modal.remove(); };
+        const safeMsg = String(message || '').replace(/\n/g, '<br>');
+        modal.innerHTML = `
+            <div class="bg-gray-900 border-2 border-amber-500/80 rounded-xl max-w-md w-full p-5 shadow-2xl space-y-4">
+                <div class="flex items-center justify-between border-b border-gray-700 pb-2.5">
+                    <span class="text-lg font-bold text-amber-300">⚠️ ${title}</span>
+                    <button type="button" class="text-gray-300 hover:text-white text-lg font-bold px-2" id="custom-confirm-close">✕</button>
+                </div>
+                <div class="text-sm text-white leading-relaxed">${safeMsg}</div>
+                <div class="flex justify-end gap-2.5 pt-1">
+                    <button type="button" id="custom-confirm-cancel" class="btn-ui border-gray-600 text-gray-200 !px-4 !py-1.5 text-sm">${cancelText}</button>
+                    <button type="button" id="custom-confirm-ok" class="btn-ui border-red-600 bg-red-950/60 text-red-200 !px-4 !py-1.5 text-sm font-bold">${confirmText}</button>
+                </div>
+            </div>
+        `;
+        document.body.appendChild(modal);
+        document.getElementById('custom-confirm-close').onclick = () => modal.remove();
+        document.getElementById('custom-confirm-cancel').onclick = () => modal.remove();
+        document.getElementById('custom-confirm-ok').onclick = () => {
+            modal.remove();
+            if (typeof onConfirm === 'function') onConfirm();
+        };
+    },
+
+    // 升級區專用：快速卸下主角或任意隊友（含備戰）身上的佔用徽章
+    quickUnequipBadgeForCraft: function(ownerType, ownerRef) {
+        if (ownerType === 'player' && ownerRef) {
+            if (!this.state.equipment?.[ownerRef]) return;
+            const itemKey = this.state.equipment[ownerRef];
+            const item = this.state.inventory?.[itemKey];
+            const def = item && ITEMS[item.itemId];
+            this.state.equipment[ownerRef] = null;
+            this.calculateMaxHpMp();
+            if (typeof this.updateSettingsUI === 'function') this.updateSettingsUI();
+            this.updateUI();
+            this.renderBadgesTab();
+            this.logSystem(`已快速卸下【${item?.name || def?.name || '徽章'}】。`);
+        } else if (ownerType === 'companion' && ownerRef) {
+            const comp = this.state.companions?.[ownerRef];
+            if (!comp || !comp.equippedBadgeKey) return;
+            const item = this.state.inventory?.[comp.equippedBadgeKey];
+            const def = item && ITEMS[item.itemId];
+            comp.equippedBadgeKey = null;
+            this.calculateMaxHpMp();
+            this.updateUI();
+            if (typeof this.renderCompanions === 'function') this.renderCompanions();
+            this.renderBadgesTab();
+            this.logSystem(`已快速卸下隊友【${comp.name}】身上的【${item?.name || def?.name || '徽章'}】。`);
+        }
+    },
+
+    // 依徽章階級回傳名稱顏色（LV.1~5：綠、藍、紅、紫、金；轉生徽章維持亮金黃）
+    getBadgeTierColorClass: function(badgeId) {
+        const def = ITEMS[badgeId];
+        if (!def) return 'text-white';
+        if (def.isRebornBadge) return 'text-yellow-300';
+        const tier = this.getBadgeTier(badgeId);
+        if (tier === 1) return 'text-emerald-300';
+        if (tier === 2) return 'text-sky-300';
+        if (tier === 3) return 'text-rose-300';
+        if (tier === 4) return 'text-purple-300';
+        return 'text-amber-300';
+    },
+
+    // 格式化總加成為高可讀文字
+    formatBadgeTotalSummary: function(bonus) {
+        if (!bonus) return '尚未裝備任何徽章';
+        const parts = [];
+        if (bonus.str) parts.push(`力量 +${bonus.str}`);
+        if (bonus.dex) parts.push(`敏捷 +${bonus.dex}`);
+        if (bonus.con) parts.push(`體質 +${bonus.con}`);
+        if (bonus.int) parts.push(`智力 +${bonus.int}`);
+        if (bonus.wis) parts.push(`精神 +${bonus.wis}`);
+        if (bonus.maxHp) parts.push(`HP +${bonus.maxHp}`);
+        if (bonus.maxMp) parts.push(`MP +${bonus.maxMp}`);
+        if (bonus.dmg) parts.push(`近戰傷害 +${bonus.dmg}`);
+        if (bonus.ac) parts.push(`防禦 ${bonus.ac > 0 ? '-' + bonus.ac : '+' + Math.abs(bonus.ac)}`);
+        if (bonus.expBonus) parts.push(`經驗 +${Math.round(bonus.expBonus * 100)}%`);
+        return parts.length > 0 ? parts.join(' / ') : '尚未裝備任何徽章';
+    },
+
+    // 撈出目前可進行三合一升級的徽章清單（含裝備中實例，以確保配方亮起並提示卸下）
+    getUpgradeableBadgeList: function() {
+        const list = [];
+        this.getAllBadgeCatalog().forEach(id => {
+            const def = ITEMS[id];
+            if (!def || def.isRebornBadge || !def.nextTierId || !ITEMS[def.nextTierId]) return;
+            const usage = this.getAllBadgeUsageDetails(id);
+            if (usage.totalCount >= 3) {
+                list.push({ id: id, idleCount: usage.idleCount, usage: usage });
+            }
+        });
+        return list;
+    },
+
+    // 徽章圖鑑三合一升級（嚴格禁止誤吃裝備中素材）
+     craftBadgeUpgrade: function(badgeId) {
+        const curDef = ITEMS[badgeId];
+        if (!curDef || curDef.isRebornBadge || !curDef.nextTierId || !ITEMS[curDef.nextTierId]) return;
+        const usage = this.getAllBadgeUsageDetails(badgeId);
+        if (usage.totalCount < 3) {
+            this.showBadgeNoticeModal(`需要 3 枚【${curDef.name}】方可進行合成！`);
+            return;
+        }
+        if (usage.idleKeys.length < 3) {
+            const holders = [];
+            if (usage.playerEquippedCount > 0) holders.push(`您的角色`);
+            if (usage.companionUsers.length > 0) holders.push(`隊友 ${usage.companionUsers.join('、')}`);
+            this.showBadgeNoticeModal(
+                '部分徽章裝備中',
+                `無法進行合成！部分【${curDef.name}】正由 ${holders.join(' 與 ')} 裝備中，請先點擊素材下方的【卸下】按鈕卸下徽章後，再進行合成！`
+            );
+            return;
+        }
+        for (let i = 0; i < 3; i++) {
+            this.removeInventory(usage.idleKeys[i], 1);
+        }
+        this.addInventory(curDef.nextTierId, 1, 0, false);
+        this.logSystem(`⚡3 枚【${curDef.name}】融合升級為【${ITEMS[curDef.nextTierId].name}】！`, 'reward');
+        this.updateUI();
+        this.renderBadgesTab();
+    },
+
+    // 徽章圖鑑批次售出未裝備之多餘徽章（嚴格防誤賣 ＋ 自製中央提示視窗）
+    sellBadgePrompt: function(badgeId) {
+        const def = ITEMS[badgeId];
+        if (!def || def.isRebornBadge) {
+            this.logSystem('轉生專屬徽章無法販賣！', 'danger');
+            return;
+        }
+        const usage = this.getAllBadgeUsageDetails(badgeId);
+        if (usage.idleKeys.length <= 0) {
+            this.showBadgeNoticeModal('無法出售', `【${def.name}】目前皆裝備在角色或隊友身上，請先卸下徽章再進行出售！`);
+            return;
+        }
+        const unitPrice = def.sellPrice || this.getEquipmentSellPrice(this.state.inventory[usage.idleKeys[0]], def) || 0;
+        if (unitPrice <= 0) {
+            this.showBadgeNoticeModal('無法出售', '此徽章無法販賣。');
+            return;
+        }
+        const totalPrice = unitPrice * usage.idleKeys.length;
+        if (!confirm(`確定要售出所有未裝備的【${def.name}】共 ${usage.idleKeys.length} 枚，換取 ${totalPrice.toLocaleString()} 金幣嗎？`)) return;
+        usage.idleKeys.forEach(k => this.removeInventory(k, 1));
+        this.state.adena = (this.state.adena || 0) + totalPrice;
+        this.logSystem(`售出 ${usage.idleKeys.length} 枚【${def.name}】，獲得 ${totalPrice.toLocaleString()} 金幣。`, 'reward');
+        this.updateUI();
+        this.renderBadgesTab();
+    },
+
+   renderBadgesTab: function() {
         const playerSlotContainer = document.getElementById('player-badge-slots');
         const companionSlotContainer = document.getElementById('companion-badge-slots');
-        const upgradeSection = document.getElementById('badge-upgrade-section');
         const upgradeList = document.getElementById('badge-upgrade-list');
         const collectionList = document.getElementById('badge-collection-list');
         if (!playerSlotContainer || !companionSlotContainer) return;
 
+        this.syncUnlockedBadgesFromOwned();
+        this.applyBadgeAccordionState();
+
         // ----------------------------------------------------
-        // 1. 角色徽章槽位渲染（1~5 槽階梯展示）
+        // 1. 角色徽章（5 格橫排直立勳章卡 ＋ 下方總加成橫幅）
         // ----------------------------------------------------
         const unlockedSlots = this.state.unlockedBadgeSlots || 0;
+        const totalBonus = this.getEquippedBadgeBonuses ? this.getEquippedBadgeBonuses() : null;
+        const summaryText = this.formatBadgeTotalSummary(totalBonus);
+
+        const totalBanner = document.getElementById('player-badge-total-banner');
+        if (totalBanner) {
+            totalBanner.innerHTML = `<span class="text-yellow-300 font-bold">✦ 當前徽章總加成：</span><span class="text-white">${summaryText}</span>`;
+        }
+
+        const equippedPlayerBadgeNames = [];
         let pSlotHtml = '';
-        for (let i = 1; i <= Math.min(5, unlockedSlots + 1); i++) {
+        for (let i = 1; i <= 5; i++) {
             const slotKey = `badge${i}`;
             const isUnlocked = unlockedSlots >= i;
             if (isUnlocked) {
@@ -5978,78 +6595,82 @@ else if (type === 'skill-wizard') color = 'c-skill-wizard';
                 const def = item && ITEMS[item.itemId];
 
                 if (item && def) {
-                    const canUpgrade = !def.isRebornBadge && !!def.nextTierId && this.checkEquippedBadgeCanUpgrade(slotKey);
-                    
+                    const displayName = item.name || def.name;
+                    const nameColor = this.getBadgeTierColorClass(item.itemId);
+                    equippedPlayerBadgeNames.push(displayName);
+                    const effectLinesHtml = this.getBadgeEffectLines(def, item).map(l => `<div>${l}</div>`).join('');
                     pSlotHtml += `
-                    <div class="bg-gray-950 p-3 rounded border border-yellow-700/60 flex flex-col justify-between">
-                        <div class="flex items-center justify-between mb-2">
-                            <span class="text-yellow-400 font-bold text-sm">[徽章${i}] ${def.name}</span>
-                            <span class="text-xs text-green-400">裝備中</span>
-                        </div>
-                        <div class="text-xs text-gray-300 mb-3 bg-black/40 p-2 rounded">${this.getBadgeEffectDesc(def)}</div>
-                        <div class="flex gap-2 justify-end">
-                            ${canUpgrade ? `<button class="btn-ui border-green-600 text-green-300 !px-2.5 !py-0.5" onclick="game.upgradeEquippedBadge('${slotKey}')">升級</button>` : ''}
-                            <button class="btn-ui border-red-800 text-red-300 !px-2.5 !py-0.5" onclick="game.unequip('${slotKey}')">卸下</button>
-                        </div>
+                    <div class="bg-gray-950 p-2.5 rounded-2xl border border-yellow-600/70 flex flex-col justify-between items-center text-center min-h-[185px] gap-2">
+                        <div class="w-9 h-9 rounded-full bg-yellow-950/70 border border-yellow-500/70 flex items-center justify-center text-base shrink-0">🎖️</div>
+                        <div class="${nameColor} font-bold text-xs leading-snug break-words w-full">${displayName}</div>
+                        <div class="text-xs text-white bg-black/40 px-2 py-1.5 rounded w-full space-y-0.5 leading-snug">${effectLinesHtml}</div>
+                        <button class="btn-ui border-red-700 text-red-200 text-xs !px-3 !py-0.5 w-full" onclick="game.unequip('${slotKey}')">卸下</button>
                     </div>`;
                 } else {
                     pSlotHtml += `
-                    <div class="bg-gray-950 p-3 rounded border border-dashed border-gray-800 flex items-center justify-between">
-                        <span class="text-gray-500 text-sm font-medium">[徽章${i}] （未裝備）</span>
-                        <span class="text-xs text-gray-600">可從下方圖鑑選擇裝備</span>
+                    <div class="bg-gray-950/70 p-2.5 rounded-2xl border border-dashed border-gray-600 flex flex-col justify-center items-center text-center min-h-[185px] gap-2">
+                        <div class="w-9 h-9 rounded-full border border-dashed border-gray-500 flex items-center justify-center text-white text-sm">＋</div>
+                        <div class="text-white text-xs font-bold">徽章 ${i}</div>
+                        <div class="text-xs text-white leading-snug">尚未裝備</div>
                     </div>`;
                 }
             } else {
                 pSlotHtml += `
-                <div class="bg-black/50 p-3 rounded border border-gray-900 text-gray-600 flex items-center justify-between select-none">
-                    <span class="text-sm">🔒 ${i}轉後開放此欄位</span>
-                    <span class="text-xs font-mono text-gray-700">LOCKED</span>
+                <div class="bg-black/60 p-2.5 rounded-2xl border border-gray-800 flex flex-col justify-center items-center text-center min-h-[185px] gap-2 select-none">
+                    <div class="w-9 h-9 rounded-full bg-gray-900 border border-gray-700 flex items-center justify-center text-sm">🔒</div>
+                    <div class="text-xs text-white font-medium leading-snug">${i}轉後開放</div>
                 </div>`;
             }
         }
         playerSlotContainer.innerHTML = pSlotHtml;
 
+        const slotsAccSummary = document.getElementById('badge-acc-summary-slots');
+        if (slotsAccSummary) {
+            slotsAccSummary.innerText = equippedPlayerBadgeNames.length > 0
+                ? `（目前裝備 ${equippedPlayerBadgeNames.join('、')}）`
+                : '（目前未裝備徽章）';
+        }
+
         // ----------------------------------------------------
         // 2. 當前出戰隊友徽章槽位渲染
         // ----------------------------------------------------
         const activeComp = this.getActiveCompanion ? this.getActiveCompanion() : null;
-        const compSummary = document.getElementById('companion-badge-summary');
+        const compSummary = document.getElementById('badge-acc-summary-companion');
         let cSlotHtml = '';
 
         if (!activeComp) {
-            if (compSummary) compSummary.innerText = '目前無出戰隊友';
-            cSlotHtml = `<div class="col-span-2 text-center text-gray-600 py-4 text-sm italic">請先召喚出戰隊友</div>`;
+            if (compSummary) compSummary.innerText = '（目前沒有出戰中的隊友）';
+            cSlotHtml = `<div class="col-span-2 text-center text-white py-2 text-sm">目前沒有出戰中的隊友。</div>`;
         } else {
             const compReborn = activeComp.rebornCount || 0;
-            if (compSummary) compSummary.innerText = `出戰中：${activeComp.name}（${compReborn}轉）`;
-
             if (compReborn < 1) {
+                if (compSummary) compSummary.innerText = `（${activeComp.name} 尚未 1 轉）`;
                 cSlotHtml = `
-                <div class="col-span-2 bg-black/50 p-3 rounded border border-gray-900 text-gray-600 flex items-center justify-between">
-                    <span class="text-sm">🔒 隊友需完成 1 轉方可解鎖徽章欄位</span>
-                    <span class="text-xs text-gray-700">未轉生</span>
+                <div class="col-span-2 bg-black/50 p-3 rounded border border-gray-800 text-white flex items-center justify-between">
+                    <span class="text-sm">🔒 隊友【${activeComp.name}】需完成 1 轉方可解鎖徽章欄位</span>
                 </div>`;
             } else {
                 const compBadgeKey = activeComp.equippedBadgeKey;
                 const item = compBadgeKey && this.state.inventory[compBadgeKey];
                 const def = item && ITEMS[item.itemId];
-                if (def) {
+                if (item && def) {
+                    const displayName = item.name || def.name;
+                    const nameColor = this.getBadgeTierColorClass(item.itemId);
+                    if (compSummary) compSummary.innerText = `（目前裝備 ${displayName}）`;
                     cSlotHtml = `
-                    <div class="bg-gray-950 p-3 rounded border border-blue-700/60 flex flex-col justify-between">
-                        <div class="flex items-center justify-between mb-2">
-                            <span class="text-blue-300 font-bold text-sm">[隊友徽章] ${def.name}</span>
-                            <span class="text-xs text-blue-400">配戴中</span>
+                    <div class="col-span-2 bg-gray-950 p-3 rounded border border-blue-600/70 flex flex-col justify-between gap-2">
+                        <div class="flex items-center justify-between">
+                            <span class="font-bold text-sm"><span class="text-blue-300">[隊友・${activeComp.name}]</span> <span class="${nameColor}">${displayName}</span></span>
+                            <button class="btn-ui border-red-700 text-red-200 text-xs !px-3 !py-1" onclick="game.unequipCompanionBadge()">卸下</button>
                         </div>
-                        <div class="text-xs text-gray-300 mb-3 bg-black/40 p-2 rounded">${this.getBadgeEffectDesc(def)}</div>
-                        <div class="flex justify-end">
-                            <button class="btn-ui border-red-800 text-red-300 !px-2.5 !py-0.5" onclick="game.unequipCompanionBadge()">卸下</button>
-                        </div>
+                        <div class="text-sm text-white bg-black/40 p-2 rounded">${this.getBadgeEffectDesc(def, item)}</div>
                     </div>`;
                 } else {
+                    if (compSummary) compSummary.innerText = '（目前未裝備徽章）';
                     cSlotHtml = `
-                    <div class="bg-gray-950 p-3 rounded border border-dashed border-gray-800 flex items-center justify-between">
-                        <span class="text-gray-500 text-sm font-medium">[隊友徽章] （未裝備）</span>
-                        <span class="text-xs text-gray-600">可從下方圖鑑點擊【隊友裝備】</span>
+                    <div class="col-span-2 bg-gray-950 p-3 rounded border border-dashed border-gray-600 flex items-center justify-between">
+                        <span class="text-white text-sm font-medium">[隊友・${activeComp.name}] 尚未裝備徽章</span>
+                        <span class="text-xs text-white">可從下方圖鑑點擊【隊友裝備】</span>
                     </div>`;
                 }
             }
@@ -6057,81 +6678,170 @@ else if (type === 'skill-wizard') color = 'c-skill-wizard';
         companionSlotContainer.innerHTML = cSlotHtml;
 
         // ----------------------------------------------------
-        // 3. 動態三合一升級專區（僅符合條件時動態浮現）
+        // 3. 常態三合一升級專區（放大卡片 ＋ 卡片外正下方快速卸下鈕）
         // ----------------------------------------------------
         const upgradeableBadges = this.getUpgradeableBadgeList();
+        const upgradeAccSummary = document.getElementById('badge-acc-summary-upgrade');
+        if (upgradeAccSummary) {
+            upgradeAccSummary.innerHTML = upgradeableBadges.length > 0
+                ? `<span class="text-green-300 font-bold">（可升級 ${upgradeableBadges.length} 項）</span>`
+                : `<span class="text-white">（可升級 0 項）</span>`;
+        }
+
         if (upgradeableBadges.length > 0) {
-            upgradeSection.classList.remove('hidden');
             let upHtml = '';
             upgradeableBadges.forEach(info => {
                 const curDef = ITEMS[info.id];
                 const nextDef = ITEMS[curDef.nextTierId];
+                const curColor = this.getBadgeTierColorClass(info.id);
+                const nextColor = this.getBadgeTierColorClass(curDef.nextTierId);
+                const firstThree = info.usage.slotIcons.slice(0, 3);
+
+                const formulaBoxes = firstThree.map(slot => {
+                    const isEquipped = slot.status !== 'idle';
+                    return `
+                    <div class="flex flex-col items-center gap-1.5 flex-1 min-w-[130px] max-w-[210px]">
+                        <div class="w-full bg-black/60 border ${isEquipped ? 'border-yellow-500/80' : 'border-green-600/70'} rounded-lg px-3 py-3 text-center flex flex-col justify-center min-h-[76px]">
+                            <div class="text-sm ${curColor} font-bold leading-snug break-words">${curDef.name}</div>
+                            ${isEquipped ? `<div class="mt-1.5 text-xs font-bold text-yellow-300">(${slot.label})</div>` : ''}
+                        </div>
+                        ${isEquipped ? `<button type="button" class="btn-ui border-red-700 text-red-200 text-xs !px-3 !py-0.5" onclick="game.quickUnequipBadgeForCraft('${slot.ownerType}', '${slot.ownerRef}')">卸下</button>` : ''}
+                    </div>`;
+                }).join('<span class="text-white font-bold text-xl self-center mb-2">+</span>');
+
                 upHtml += `
-                <div class="bg-gray-950 p-3 rounded border border-green-800/60 flex items-center justify-between">
-                    <div>
-                        <div class="text-sm font-bold text-green-300">${curDef.name} ➔ ${nextDef.name}</div>
-                        <div class="text-xs text-gray-400">使用3 枚同名且同階之徽章晉升（背包現有：${info.idleCount} 枚）</div>
+                <div class="bg-gray-950 p-4 rounded border border-green-700/70 space-y-3.5">
+                    <div class="flex items-start gap-2.5 flex-wrap">
+                        ${formulaBoxes}
+                        <span class="text-white font-bold text-xl self-center mb-2">=</span>
+                        <div class="flex flex-col items-center flex-1 min-w-[140px] max-w-[220px]">
+                            <div class="w-full bg-green-950/50 border-2 border-green-500 rounded-lg px-3 py-3 text-center flex flex-col justify-center min-h-[76px]">
+                                <div class="text-sm ${nextColor} font-bold leading-snug break-words">${nextDef.name}</div>
+                            </div>
+                        </div>
+                        <button class="btn-ui border-green-500 bg-green-950/60 text-white text-sm font-bold !px-5 !py-2 self-center shrink-0" onclick="game.craftBadgeUpgrade('${info.id}')">合成</button>
                     </div>
-                    <button class="btn-ui border-green-600 bg-green-950/40 text-green-300 !px-3 !py-1" onclick="game.craftBadgeUpgrade('${info.id}')">升級</button>
+                    <div class="text-sm text-white bg-black/40 p-2.5 rounded space-y-1">
+                        <div><span class="text-white">升級前：</span>${this.getBadgeEffectDesc(curDef)}</div>
+                        <div><span class="text-green-300 font-bold">升級後：</span>${this.getBadgeEffectDesc(nextDef)}</div>
+                    </div>
                 </div>`;
             });
             upgradeList.innerHTML = upHtml;
         } else {
-            upgradeSection.classList.add('hidden');
+            upgradeList.innerHTML = `<div class="text-center text-white py-3 text-sm">目前沒有可升級的徽章</div>`;
         }
 
         // ----------------------------------------------------
-        // 4. 徽章圖鑑與收藏庫（👑 泰山置頂＋V8 穩定三階排序）
+        // 4. 智慧徽章圖鑑（LV.1~5 五色分級 ＋ 標籤置底 ＋ 滿額隱按鈕）
         // ----------------------------------------------------
-        let colHtml = '';
-        let allBadges = this.getAllBadgeCatalog();
+        const unlockedSet = new Set(Array.isArray(this.state.unlockedBadges) ? this.state.unlockedBadges : []);
+        const allBadges = this.getAllBadgeCatalog();
+        const visibleBadges = allBadges.filter(bId => {
+            const tier = this.getBadgeTier(bId);
+            const usage = this.getAllBadgeUsageDetails(bId);
+            const isEverOwned = unlockedSet.has(bId) || usage.totalCount > 0;
+            if (tier >= 2 && !isEverOwned) return false;
+            return true;
+        });
 
-        allBadges.sort((aId, bId) => {
+        const litCount = visibleBadges.filter(bId => unlockedSet.has(bId) || this.getAllBadgeUsageDetails(bId).totalCount > 0).length;
+        const catalogAccSummary = document.getElementById('badge-acc-summary-catalog');
+        if (catalogAccSummary) {
+            catalogAccSummary.innerText = `（已蒐集 ${litCount} / ${visibleBadges.length} 種）`;
+        }
+
+        visibleBadges.sort((aId, bId) => {
             const defA = ITEMS[aId], defB = ITEMS[bId];
             const isRebornA = !!defA?.isRebornBadge;
             const isRebornB = !!defB?.isRebornBadge;
+            if (isRebornA !== isRebornB) return isRebornA ? -1 : 1;
 
-            // 1. 第一階：轉生徽章絕對置頂
-            if (isRebornA !== isRebornB) {
-                return isRebornA ? -1 : 1;
+            const usageA = this.getAllBadgeUsageDetails(aId);
+            const usageB = this.getAllBadgeUsageDetails(bId);
+            const hasA = usageA.totalCount >= 1;
+            const hasB = usageB.totalCount >= 1;
+            if (hasA !== hasB) return hasA ? -1 : 1;
+
+            if (hasA && hasB) {
+                const tierDiff = this.getBadgeTier(bId) - this.getBadgeTier(aId);
+                if (tierDiff !== 0) return tierDiff;
+                const cntDiff = usageB.totalCount - usageA.totalCount;
+                if (cntDiff !== 0) return cntDiff;
             }
 
-            // 2. 第二階：數量由多到少排序
-            const countA = this.getBadgeTotalCount(aId);
-            const countB = this.getBadgeTotalCount(bId);
-            const diff = countB - countA;
-            if (diff !== 0) return diff;
+            const litA = unlockedSet.has(aId);
+            const litB = unlockedSet.has(bId);
+            if (litA !== litB) return litA ? -1 : 1;
 
-            // 3. 第三階：數量相同或皆為 x0 時，依 ID 字母順序穩定視覺，防畫面跳動
             return aId.localeCompare(bId);
         });
 
-        allBadges.forEach(bId => {
+        let colHtml = '';
+        visibleBadges.forEach(bId => {
             const def = ITEMS[bId];
             if (!def) return;
-            const count = this.getBadgeTotalCount(bId);
+            const usage = this.getAllBadgeUsageDetails(bId);
+            const count = usage.totalCount;
+            const idleCount = usage.idleCount;
+            const isLit = unlockedSet.has(bId) || count > 0;
             const isOwned = count > 0;
             const isReborn = !!def.isRebornBadge;
 
-            const cardOpacity = isOwned ? 'border-gray-800 bg-gray-950' : 'border-gray-900 bg-black/40 opacity-40 select-none';
-            const countDisplay = isOwned ? `<span class="text-yellow-400 font-bold">x${count}</span>` : `<span class="text-gray-600">x0</span>`;
+            let sampleItem = null;
+            if (isOwned) {
+                for (let k in this.state.inventory) {
+                    if (this.state.inventory[k]?.itemId === bId) {
+                        sampleItem = this.state.inventory[k];
+                        break;
+                    }
+                }
+            }
+            const displayName = (sampleItem && sampleItem.name) ? sampleItem.name : def.name;
+            const effectHtml = (isReborn && !isOwned)
+                ? '首次輪迴轉生時隨機覺醒強大屬性'
+                : this.getBadgeEffectDesc(def, sampleItem);
+
+            let equipTagsHtml = '';
+            if (usage.playerEquippedCount > 0) {
+                equipTagsHtml += `<span class="px-2 py-0.5 rounded bg-yellow-900/70 border border-yellow-500/70 text-yellow-200 text-xs font-bold">[裝備中]</span>`;
+            }
+            if (usage.companionUsers.length === 1) {
+                equipTagsHtml += `<span class="px-2 py-0.5 rounded bg-blue-900/70 border border-blue-500/70 text-blue-200 text-xs font-bold">[隊友・${usage.companionUsers[0]} 裝備中]</span>`;
+            } else if (usage.companionUsers.length >= 2) {
+                equipTagsHtml += `<span class="px-2 py-0.5 rounded bg-blue-900/70 border border-blue-500/70 text-blue-200 text-xs font-bold">[隊友・${usage.companionUsers[0]} 等 ${usage.companionUsers.length} 人裝備中]</span>`;
+            }
+
+            const cardClass = isLit
+                ? 'border-gray-700 bg-gray-950'
+                : 'border-gray-800 bg-black/50 opacity-65 select-none';
+            const titleColor = isLit ? this.getBadgeTierColorClass(bId) : 'text-gray-400';
+            const countText = isLit
+                ? `<span class="text-sm font-bold ${isOwned ? 'text-yellow-300' : 'text-white'}">持有：${count}</span>`
+                : `<span class="text-sm text-gray-300">未獲得</span>`;
+            const sourceLine = (def.source && String(def.source).trim() !== '')
+                ? `<div class="text-xs text-white mb-2">取得途徑：${def.source}</div>`
+                : '';
+
+            const showActionBar = isOwned && idleCount > 0;
 
             colHtml += `
-            <div class="p-3 rounded border ${cardOpacity} flex flex-col justify-between">
+            <div class="p-3.5 rounded border ${cardClass} flex flex-col justify-between gap-2">
                 <div>
-                    <div class="flex items-center justify-between mb-1.5">
-                        <span class="font-bold text-sm ${isOwned ? (isReborn ? 'text-yellow-400' : 'text-gray-200') : 'text-gray-500'}">${def.name}</span>
-                        ${countDisplay}
+                    <div class="flex items-center justify-between gap-2 mb-2">
+                        <span class="font-bold text-base ${titleColor}">${displayName}</span>
+                        ${countText}
                     </div>
-                    <div class="text-xs text-gray-300 mb-2 bg-black/30 p-2 rounded min-h-[44px]">${this.getBadgeEffectDesc(def)}</div>
-                    <div class="text-[11px] text-gray-500 mb-3">取得途徑：${def.source || '野外怪物 / 輪迴賜福'}</div>
+                    <div class="text-sm text-white mb-2 bg-black/40 p-2.5 rounded min-h-[44px]">${effectHtml}</div>
+                    ${sourceLine}
+                    ${equipTagsHtml ? `<div class="flex flex-wrap gap-1.5 mt-1">${equipTagsHtml}</div>` : ''}
                 </div>
 
-                ${isOwned ? `
-                <div class="flex gap-1.5 flex-wrap justify-end pt-2 border-t border-gray-800/80">
-                    <button class="btn-ui !px-2 !py-0.5 text-xs border-yellow-700 text-yellow-300" onclick="game.equipBadgeFromTab('${bId}')">裝備</button>
-                    ${!isReborn ? `<button class="btn-ui !px-2 !py-0.5 text-xs border-blue-700 text-blue-300" onclick="game.equipBadgeToCompanionFromTab('${bId}')">隊友裝備</button>` : ''}
-                    ${!isReborn ? `<button class="btn-ui !px-2 !py-0.5 text-xs border-red-800 text-red-300" onclick="game.sellBadgePrompt('${bId}')">售出</button>` : ''}
+                ${showActionBar ? `
+                <div class="flex gap-2 flex-wrap justify-end items-center pt-2 border-t border-gray-800">
+                    <button class="btn-ui !px-3 !py-1 text-xs border-yellow-600 text-yellow-200" onclick="game.equipBadgeFromTab('${bId}')">裝備</button>
+                    ${!isReborn ? `<button class="btn-ui !px-3 !py-1 text-xs border-blue-600 text-blue-200" onclick="game.equipBadgeToCompanionFromTab('${bId}')">隊友裝備</button>` : ''}
+                    ${!isReborn ? `<button class="btn-ui !px-3 !py-1 text-xs border-red-700 text-red-200" onclick="game.sellBadgePrompt('${bId}')">出售</button>` : ''}
                 </div>` : ''}
             </div>`;
         });
@@ -6242,11 +6952,11 @@ else if (type === 'skill-wizard') color = 'c-skill-wizard';
             this.updateUI();
             this.renderInventory();
             this.renderSkills();
+            if (typeof this.renderBadgesTab === 'function') this.renderBadgesTab();
         }
     },
-
     usePotion: function(itemKey) {
-        if (this.state.buffs.petrified > 0 || this.state.buffs.stun > 0) {
+        if (this.state.buffs.petrified > 0 || this.state.buffs.stun > 0 || this.state.buffs.frozen > 0) {
             this.logCombat(`異常狀態中無法喝水。`, 'danger');
             return;
         }
@@ -6907,6 +7617,7 @@ else if (type === 'skill-wizard') color = 'c-skill-wizard';
             }
         }, 500);
     },
+
     useElixir: function(itemKey) {
         const item = this.state.inventory[itemKey];
         const def = item && ITEMS[item.itemId];
@@ -6926,6 +7637,7 @@ else if (type === 'skill-wizard') color = 'c-skill-wizard';
         this.updateSettingsUI();
         this.renderInventory();
     },
+
     useElixirOnActiveCompanion: function(itemKey) {
         const item = this.state.inventory[itemKey];
         const def = item && ITEMS[item.itemId];
@@ -6947,6 +7659,8 @@ else if (type === 'skill-wizard') color = 'c-skill-wizard';
         const stat = def.stat;
         companion.stats = companion.stats && typeof companion.stats === 'object' ? companion.stats : { ...CLASSES[companion.classId].baseStats };
         companion.stats[stat] = Math.max(6, parseInt(companion.stats[stat]) || CLASSES[companion.classId].baseStats[stat] || 8) + 1;
+        if (!companion.elixirStats || typeof companion.elixirStats !== 'object') companion.elixirStats = { str: 0, dex: 0, con: 0, int: 0, wis: 0 };
+        companion.elixirStats[stat] = Math.max(0, parseInt(companion.elixirStats[stat]) || 0) + 1;
         const maxHp = this.getCompanionMaxHp(companion);
         const maxMp = this.getCompanionMaxMp(companion);
         companion.hp = Math.max(1, Math.min(maxHp, Math.floor(maxHp * hpRatio)));
@@ -6957,6 +7671,7 @@ else if (type === 'skill-wizard') color = 'c-skill-wizard';
         this.renderCompanions();
         this.renderCompanionStatus();
     },
+
     usePotionOnPet: function(itemKey) {
         const active = this.getActivePetData();
         const item = this.state.inventory[itemKey];
@@ -6970,8 +7685,9 @@ else if (type === 'skill-wizard') color = 'c-skill-wizard';
         this.updateUI();
         return true;
     },
+
     learnSpell: function(itemKey) {
-        if (this.state.buffs.petrified > 0 || this.state.buffs.stun > 0) {
+        if (this.state.buffs.petrified > 0 || this.state.buffs.stun > 0 || this.state.buffs.frozen > 0) {
             this.logCombat(`異常狀態中無法學習魔法。`, 'danger');
             return;
         }
@@ -7536,20 +8252,36 @@ else if (type === 'skill-wizard') color = 'c-skill-wizard';
         );
     },
 
-    sellItem: function(itemKey, price) {
+   sellItem: function(itemKey, price) {
         let item = this.state.inventory[itemKey];
         if(!item) return;
         let def = ITEMS[item.itemId];
-        this.recordBuybackSale(item, 1, price);
-        this.removeInventory(itemKey, 1);
-        this.state.adena += price;
-        this.logSystem(`賣出了 ${this.getDisplayName(item, def)}，獲得 ${price} 金幣。`, 'reward');
-        this.updateUI();
-        this.renderInventory();
-        this.renderGemExchange();
-        this.renderKalipFragmentExchange();
-        this.renderTowerCrafts();
-        this.renderBuyback();
+        const executeSell = () => {
+            const curItem = this.state.inventory[itemKey];
+            if (!curItem) return;
+            const curDef = ITEMS[curItem.itemId];
+            this.recordBuybackSale(curItem, 1, price);
+            this.removeInventory(itemKey, 1);
+            this.state.adena += price;
+            this.logSystem(`賣出了 ${this.getDisplayName(curItem, curDef)}，獲得 ${price} 金幣。`, 'reward');
+            this.updateUI();
+            this.renderInventory();
+            this.renderGemExchange();
+            this.renderKalipFragmentExchange();
+            this.renderTowerCrafts();
+            this.renderBuyback();
+        };
+        if (item.itemId === 'potion_rebirth') {
+            this.showCustomConfirmModal(
+                '高單價物品販售確認',
+                '轉生藥水為高單價物品，請確認是否販售?\n確認後若仍後悔，請盡快於 10 分鐘內至「商店交換和製作」分頁中買回。',
+                executeSell,
+                '確定販售',
+                '取消'
+            );
+            return;
+        }
+        executeSell();
     },
 
     discardItem: function(itemKey) {
@@ -7676,15 +8408,9 @@ else if (type === 'skill-wizard') color = 'c-skill-wizard';
         let def = ITEMS[itemId];
         if (!def || !def.price) return;
 
-        // 🛑【轉生藥水購買門檻與防手滑確認】
+        // 🛑【轉生藥水購買防手滑確認】
         if (itemId === 'potion_rebirth') {
-            // 1. 等級防呆（彈窗攔截）
-            if (this.state.level < 90) {
-                alert('你必須達到90級才能購買轉生藥水!');
-                return;
-            }
-
-            // 2. 防手滑確認視窗（動態計算優惠後的實際花費）
+            // 防手滑確認視窗（動態計算優惠後的實際花費）
             let realPrice = this.getShopPrice(def.price);
             if (!confirm(`確定要花費 ${realPrice.toLocaleString()} 金幣購買 1 瓶【轉生藥水】嗎？`)) {
                 return;
@@ -8368,6 +9094,7 @@ else if (type === 'skill-wizard') color = 'c-skill-wizard';
         if(isChecked) { if(!this.state.settings.autoBuffs.includes(spellId)) this.state.settings.autoBuffs.push(spellId); }
         else this.state.settings.autoBuffs = this.state.settings.autoBuffs.filter(id => id !== spellId);
     },
+
     getSpellCost: function(spell) {
         let baseCost = Number(spell.mp || 0);
         if (baseCost <= 0) return 0;
@@ -8378,6 +9105,7 @@ else if (type === 'skill-wizard') color = 'c-skill-wizard';
         if (this.state.classId === 'wizard' && spell.level >= 10) reduction += 6 + Math.floor(Math.max(0, this.getEffStat('int') - 18) / 2);
         return Math.max(1, baseCost - reduction);
     },
+
     castMpConvert: function(spellId) {
         let spell = SPELLS[spellId];
         if (!spell || spell.type !== 'mp_convert') return false;
@@ -8484,7 +9212,7 @@ else if (type === 'skill-wizard') color = 'c-skill-wizard';
         return 0;
     },
 
-    takeMagicDmg: function(base) {
+    takeMagicDmg: function(base, mrIgnoreRate = 0) {
         if (this.state.buffs.de_uncanny_dodge) {
             let dodgeChance = 0.25 + this.getDarkElfBackwaterRank() * 0.05;
             if (Math.random() < dodgeChance) {
@@ -8493,8 +9221,10 @@ else if (type === 'skill-wizard') color = 'c-skill-wizard';
                 return 0;
             }
         }
-        let targetMR = this.getMR();
-        let d = Math.max(1, Math.floor(base * (100 - targetMR) / 100));
+        const ignore = Math.max(0, Math.min(1, Number(mrIgnoreRate) || 0));
+        const effectiveMR = Math.max(0, this.getMR() * (1 - ignore));
+        const mrReduce = effectiveMR > 0 ? (effectiveMR / (effectiveMR + 150)) : 0;
+        let d = Math.max(1, Math.floor(base * (1 - mrReduce)));
         if (this.state.buffs.immune_to_harm) d = Math.max(1, Math.floor(d * 0.7));
         if (this.state.buffs.elf_resist_magic) d = Math.max(1, Math.floor(d * (this.state.targetMonster?.isBoss ? 0.88 : 0.94)));
         if (this.state.buffs.elf_iron_skin && this.state.targetMonster?.isBoss) d = Math.max(1, Math.floor(d * 0.93));
@@ -9179,7 +9909,7 @@ else if (type === 'skill-wizard') color = 'c-skill-wizard';
 
         if (count >= 12) {
             const statNames = { str: '力量', dex: '敏捷', con: '體質', int: '智力', wis: '精神' };
-            const candidates = ['str', 'dex', 'con', 'int', 'wis'].filter(s => this.getEffStat(s) > 1);
+            const candidates = ['str', 'dex', 'con', 'int', 'wis'].filter(s => this.getRawDisplayStat(s) > 1);
             const picked = candidates.length > 0
                 ? candidates[Math.floor(Math.random() * candidates.length)]
                 : 'str';
@@ -9197,7 +9927,7 @@ else if (type === 'skill-wizard') color = 'c-skill-wizard';
         // 2. 第 1~9 次：若餘額不足 10 萬或身無分文，觸發貧窮/零元嘲諷
         if (feeStatus === 'poor') {
             const poorQuotes = [
-                '（輕靈笑聲）：「噗......你身上居然連十萬都沒有?!堂堂轉生強者出門不帶錢包?金幣我就全收下了~回去打弱化妖魔賺錢吧，魯蛇♪」',
+                '（輕靈笑聲）：「噗......你身上居然連十萬都沒有?!堂堂轉生強者出門不帶錢包?金幣我就全收下了~回去打弱化怪賺錢吧，魯蛇♪」',
                 '（輕靈笑聲）：「唉,口袋跟腦袋一樣空,別鬧了吧? 但錢我還是要扣哦~」'
             ];
             this.showAirWallModal('tease', poorQuotes[Math.floor(Math.random() * poorQuotes.length)]);
@@ -9207,7 +9937,7 @@ else if (type === 'skill-wizard') color = 'c-skill-wizard';
         }
 
         if (feeStatus === 'broke') {
-            this.showAirWallModal('tease', '（輕靈笑聲）：「身無分文、兜比臉還乾淨,竟然還敢來撞空氣牆?!本次反彈力道加倍!給我回去砍弱化妖魔吧!」');
+            this.showAirWallModal('tease', '（輕靈笑聲）：「身無分文、兜比臉還乾淨,竟然還敢來撞空氣牆?!本次反彈力道加倍!給我回去砍弱化怪吧!」');
             this.logSystem(`離開隱藏之谷失敗，${costLog}。`, 'reward');
             this.updateUI();
             return;
@@ -9397,7 +10127,7 @@ else if (type === 'skill-wizard') color = 'c-skill-wizard';
         // 🎯 時間沒到，主角不出手
         if (this.state.combatPauseUntil && Date.now() < this.state.combatPauseUntil) return;
 
-        if(!this.state.targetMonster || this.state.hp <= 0 || (this.state.buffs.petrified > 0) || (this.state.buffs.stun > 0)) return;
+        if(!this.state.targetMonster || this.state.hp <= 0 || (this.state.buffs.petrified > 0) || (this.state.buffs.stun > 0) || (this.state.buffs.frozen > 0)) return;
         
         let dmg = 0, isHit = false, isGraze = false;
         let wKey = this.state.equipment.weapon;
@@ -9553,8 +10283,9 @@ else if (type === 'skill-wizard') color = 'c-skill-wizard';
             if(this.state.targetMonster.hp <= 0) this.monsterDied();
         }
     },
+
     playerMagicAttack: function() {
-        if(!this.state.targetMonster || this.state.hp <= 0 || (this.state.buffs.petrified > 0) || (this.state.buffs.stun > 0)) return;
+        if(!this.state.targetMonster || this.state.hp <= 0 || (this.state.buffs.petrified > 0) || (this.state.buffs.stun > 0) || (this.state.buffs.frozen > 0)) return;
         
         let sId = this.state.settings.autoAttack;
         if (sId === 'none' || !SPELLS[sId] || !this.getAvailableSpells().includes(sId)) return;
@@ -9794,7 +10525,7 @@ else if (type === 'skill-wizard') color = 'c-skill-wizard';
         if (tm.towerSpecial === 'zenith' && st % 10 === 0) {
             let dmg = this.takeMagicDmg(rollDice('6d10') + 28);
             this.state.buffs.poison_storm = Math.max(this.state.buffs.poison_storm || 0, 12);
-            if (Math.random() * 100 < Math.max(12, 72 - this.getMR())) this.state.buffs.petrified = Math.max(this.state.buffs.petrified || 0, 3);
+            if (this.getMR() < 200 && Math.random() * 100 < Math.max(12, Math.floor(72 * (1 - this.getMrReductionRate())))) this.state.buffs.petrified = Math.max(this.state.buffs.petrified || 0, 3);
             this.logCombat(`潔尼斯女王釋放蛇毒石化，造成 ${dmg} 點魔法傷害並留下毒霧。`, 'danger');
             needUpdate = true; this.checkPlayerDeath();
         }
@@ -9802,7 +10533,7 @@ else if (type === 'skill-wizard') color = 'c-skill-wizard';
             let dmg = this.takeMagicDmg(rollDice('7d10') + 32);
             let mpLoss = Math.min(this.state.mp, 18 + Math.floor(this.getEffStat('int') / 2));
             this.state.mp -= mpLoss;
-            if (Math.random() * 100 < Math.max(10, 65 - this.getMR())) this.state.buffs.stun = Math.max(this.state.buffs.stun || 0, 2);
+            if (this.getMR() < 200 && Math.random() * 100 < Math.max(10, Math.floor(65 * (1 - this.getMrReductionRate())))) this.state.buffs.stun = Math.max(this.state.buffs.stun || 0, 2);
             this.logCombat(`幻象眼魔的凝視燒穿精神，造成 ${dmg} 點魔法傷害並燃燒 ${mpLoss} MP。`, 'danger');
             needUpdate = true; this.checkPlayerDeath();
         }
@@ -9826,7 +10557,7 @@ else if (type === 'skill-wizard') color = 'c-skill-wizard';
         }
         if (tm.towerSpecial === 'mummy_lord' && st % 11 === 0) {
             let dmg = this.takeMagicDmg(rollDice('8d10') + 38);
-            if (Math.random() * 100 < Math.max(12, 70 - this.getMR())) this.state.buffs.stun = Math.max(this.state.buffs.stun || 0, 3);
+            if (this.getMR() < 200 && Math.random() * 100 < Math.max(12, Math.floor(70 * (1 - this.getMrReductionRate())))) this.state.buffs.stun = Math.max(this.state.buffs.stun || 0, 3);
             this.logCombat(`木乃伊王的裹屍詛咒纏住身體，造成 ${dmg} 點魔法傷害。`, 'danger');
             needUpdate = true; this.checkPlayerDeath();
         }
@@ -9917,7 +10648,7 @@ else if (type === 'skill-wizard') color = 'c-skill-wizard';
         if (specialMagic && Math.random() < (specialMagic.chance || 0.35)) {
             const targetPetId = this.state.activePet;
             const targetName = monsterTarget === 'pet' ? this.getPetDisplayName(targetPetId) : '你';
-            let magicDmg = monsterTarget === 'pet' ? this.takePetMagicDmg(targetPetId, rollDice(specialMagic.dice || '4d10+10')) : this.takeMagicDmg(rollDice(specialMagic.dice || '4d10+10'));
+            let magicDmg = monsterTarget === 'pet' ? this.takePetMagicDmg(targetPetId, rollDice(specialMagic.dice || '4d10+10')) : this.takeMagicDmg(rollDice(specialMagic.dice || '4d10+10'), specialMagic.mrIgnoreRate || 0);
             this.logCombat(`${this.state.targetMonster.name} ${specialMagic.text}，對${targetName}造成 ${magicDmg} 點魔法傷害！`, 'danger');
             this.updateUI();
             if(this.state.hp <= 0) this.checkPlayerDeath();
@@ -9932,7 +10663,7 @@ else if (type === 'skill-wizard') color = 'c-skill-wizard';
         if (this.state.targetMonster.companionProfile && Math.random() < (this.state.targetMonster.companionProfile.chance || 0.45)) {
             const targetPetId = this.state.activePet;
             const targetName = monsterTarget === 'pet' ? this.getPetDisplayName(targetPetId) : '你';
-            let petDmg = monsterTarget === 'pet' ? this.takePetMagicDmg(targetPetId, rollDice(this.state.targetMonster.companionProfile.dice || '3d10+10')) : this.takeMagicDmg(rollDice(this.state.targetMonster.companionProfile.dice || '3d10+10'));
+            let petDmg = monsterTarget === 'pet' ? this.takePetMagicDmg(targetPetId, rollDice(this.state.targetMonster.companionProfile.dice || '3d10+10')) : this.takeMagicDmg(rollDice(this.state.targetMonster.companionProfile.dice || '3d10+10'), this.state.targetMonster.companionProfile.mrIgnoreRate || 0);
             this.logCombat(`${this.state.targetMonster.companionProfile.text}，對${targetName}造成 ${petDmg} 點傷害。`, 'danger');
             this.updateUI();
             if(this.state.hp <= 0) this.checkPlayerDeath();
@@ -10103,7 +10834,10 @@ if(Math.random()*100 <= this.getER()) {
     
          // 👑【 小 G】注入：取得套裝純增量，嚴格杜絕全服翻倍 Bug
         let setBonus = this.getSetBonuses();
-        let expGain = Math.floor(Math.max(0, m.exp || 0) * this.getAchievementExpMultiplier() * (1 + (setBonus.expBonus || 0)));
+        let badgeBonus = this.getEquippedBadgeBonuses();
+        const activeCompExp = (this.state.level >= 30 && this.getActiveCompanion) ? this.getActiveCompanion() : null;
+        const compBadgeExpBonus = (activeCompExp && activeCompExp.equippedBadgeKey) ? (this.readBadgeStats(activeCompExp.equippedBadgeKey).expBonus || 0) : 0;
+        let expGain = Math.floor(Math.max(0, m.exp || 0) * this.getAchievementExpMultiplier() * (1 + (setBonus.expBonus || 0) + (badgeBonus.expBonus || 0) + compBadgeExpBonus));
     
         this.state.exp += expGain;
         this.gainPetExp(Math.max(1, Math.floor(expGain * (m.isBoss ? 0.18 : 0.35))));
@@ -10381,6 +11115,7 @@ if(Math.random()*100 <= this.getER()) {
 
         return Math.max(2.5, Math.min(90, avgHp / Math.max(1, dps) + 0.8));
     },
+
     applyBackgroundRegen: function(seconds) {
         let ticks = Math.floor(seconds / 16);
         if (ticks <= 0) return;
@@ -10399,32 +11134,8 @@ if(Math.random()*100 <= this.getER()) {
             h += this.getAchievementPassiveBonuses().hpRegen || 0;
             this.state.hp = Math.min(this.state.maxHp, this.state.hp + Math.max(0, h) * ticks);
         }
-        if(this.state.mp < this.state.maxMp) {
-            let wis = this.getEffStat('wis');
-            let r = wis<=14?1:wis<=16?2:wis===17?3:4;
-            if(this.state.buffs.potion_blue) r += (wis<=11?1:1+(wis-10));
-            if(this.state.buffs.potion_wisdom) r += 2;
-            if(this.state.classId === 'wizard' && this.state.buffs.soul_ascension) r += 4 + Math.floor(this.getEffStat('int') / 10);
-            for(let slot in this.state.equipment) {
-                let itemKey = this.state.equipment[slot];
-                if(itemKey && this.state.inventory[itemKey]) {
-                    let def = ITEMS[this.state.inventory[itemKey].itemId];
-                    if(def && def.mpRegen) r += def.mpRegen;
-                }
-            }
-            r += this.getSetBonuses().mpRegen || 0;
-            let robeKey = this.state.equipment.armor;
-            if(robeKey && this.state.inventory[robeKey]) {
-                let robeDef = ITEMS[this.state.inventory[robeKey].itemId];
-                if (robeDef && robeDef.name === '黑長者長袍') r += 12;
-            }
-            let shoesKey = this.state.equipment.boots;
-            if(shoesKey && this.state.inventory[shoesKey]) {
-                let shoesDef = ITEMS[this.state.inventory[shoesKey].itemId];
-                if (shoesDef && shoesDef.name === '黑長者涼鞋') r += 5;
-            }
-            r += this.getAchievementPassiveBonuses().mpRegen || 0;
-            this.state.mp = Math.min(this.state.maxMp, this.state.mp + Math.max(0, r) * ticks);
+        if (this.state.mp < this.state.maxMp) {
+            this.state.mp = Math.min(this.state.maxMp, this.state.mp + this.getMpRegen() * ticks);
         }
         const active = this.getActivePetData();
         if (active && this.isPetAlive(this.state.activePet)) {
@@ -10433,6 +11144,7 @@ if(Math.random()*100 <= this.getER()) {
         }
         this.regenRestingCompanions(seconds);
     },
+
     advanceBackgroundBuffs: function(seconds) {
         for(let key in this.state.buffs) {
             if(this.state.buffs[key] > 0) {
@@ -10727,34 +11439,8 @@ if(Math.random()*100 <= this.getER()) {
                 h += this.getAchievementPassiveBonuses().hpRegen || 0;
                 this.state.hp = Math.min(this.state.maxHp, this.state.hp + h);
             }
-            if(this.state.mp < this.state.maxMp) {
-                let wis = this.getEffStat('wis');
-                let r = wis<=14?1:wis<=16?2:wis===17?3:4;
-                if(this.state.buffs.potion_blue) r += (wis<=11?1:1+(wis-10));
-                if(this.state.buffs.potion_wisdom) r += 2;
-                if(this.state.classId === 'wizard' && this.state.buffs.soul_ascension) r += 4 + Math.floor(this.getEffStat('int') / 10);
-                for(let slot in this.state.equipment) {
-                    let itemKey = this.state.equipment[slot];
-                    if(itemKey && this.state.inventory[itemKey]) {
-                        let def = ITEMS[this.state.inventory[itemKey].itemId];
-                        if(def && def.mpRegen) r += def.mpRegen;
-                    }
-                }
-                r += this.getSetBonuses().mpRegen || 0;
-                
-                let robeKey = this.state.equipment.armor;
-                if(robeKey && this.state.inventory[robeKey]) {
-                    let robeDef = ITEMS[this.state.inventory[robeKey].itemId];
-                    if (robeDef && robeDef.name === '黑長者長袍') r += 12;
-                }
-                let shoesKey = this.state.equipment.boots;
-                if(shoesKey && this.state.inventory[shoesKey]) {
-                    let shoesDef = ITEMS[this.state.inventory[shoesKey].itemId];
-                    if (shoesDef && shoesDef.name === '黑長者涼鞋') r += 5;
-                }
-                r += this.getAchievementPassiveBonuses().mpRegen || 0;
-                
-                this.state.mp = Math.min(this.state.maxMp, this.state.mp + r);
+            if (this.state.mp < this.state.maxMp) {
+                this.state.mp = Math.min(this.state.maxMp, this.state.mp + this.getMpRegen());
             }
             const active = this.getActivePetData();
             if (active && this.isPetAlive(this.state.activePet)) {
@@ -10779,7 +11465,7 @@ if(Math.random()*100 <= this.getER()) {
             this.renderPetStatus();
             if (document.getElementById('tab-pet') && !document.getElementById('tab-pet').classList.contains('hidden')) this.renderPets();
             
-            if (this.state.buffs.petrified > 0 || this.state.buffs.heal_erosion > 0 || this.state.buffs.poison_storm > 0 || this.state.buffs.player_weapon_break > 0 || this.state.buffs.stun > 0) {
+            if (this.state.buffs.petrified > 0 || this.state.buffs.heal_erosion > 0 || this.state.buffs.poison_storm > 0 || this.state.buffs.player_weapon_break > 0 || this.state.buffs.stun > 0|| this.state.buffs.frozen > 0) {
                 if (this.state.settings.autoBuffs.includes('cancel') && this.state.mp >= 40) {
                     this.state.mp -= 40;
                     this.state.buffs.petrified = 0;
@@ -10787,6 +11473,7 @@ if(Math.random()*100 <= this.getER()) {
                     this.state.buffs.poison_storm = 0;
                     this.state.buffs.player_weapon_break = 0;
                     this.state.buffs.stun = 0;
+                    this.state.buffs.frozen = 0;
                     this.logCombat(`自動發動了 魔法相消術，消除了所有異常狀態！`, 'magic');
                     needUpdate = true;
                 }
@@ -10806,6 +11493,7 @@ if(Math.random()*100 <= this.getER()) {
                         if (key === 'player_weapon_break') bName = '武器受損';
                         if (key === 'poison_storm') bName = '毒氣風暴';
                         if (key === 'petrified') bName = '石化';
+                        if (key === 'frozen') bName = '凍結';
                         if (key === 'heal_erosion') bName = '治癒侵蝕';
                         if (key === 'stun') bName = '衝暈';
                         this.logSystem(`${bName} 狀態消失。`);
@@ -10814,7 +11502,7 @@ if(Math.random()*100 <= this.getER()) {
                 }
             }
 
-            if(this.state.targetMonster && !(this.state.buffs.petrified > 0)) {
+            if(this.state.targetMonster && !(this.state.buffs.petrified > 0) && !(this.state.buffs.frozen > 0)) {
                 if (this.state.targetMonster.debuffs) {
                     for(let k in this.state.targetMonster.debuffs) {
                         if(this.state.targetMonster.debuffs[k] > 0) {
@@ -10870,7 +11558,7 @@ if(Math.random()*100 <= this.getER()) {
                         for(let i=0; i<4; i++) this.logCombat(`黑長者施展龍捲風，造成 ${this.takeMagicDmg(rollDice('1d16')+3)} 點魔法傷害！`, 'danger');
                         needUpdate = true; this.checkPlayerDeath();
                     }
-                    if (st % 35 === 0 && tm.hp < tm.maxHp * 0.5 && Math.random() * 100 < (70 - this.getMR())) {
+                    if (st % 35 === 0 && tm.hp < tm.maxHp * 0.5 && this.getMR() < 200 && Math.random() * 100 < Math.max(5, Math.floor(70 * (1 - this.getMrReductionRate())))) {
                         this.state.buffs.heal_erosion = 15;
                         this.logCombat(`黑長者施展了治癒侵蝕術，你的恢復量減半！`, 'danger');
                         needUpdate = true;
@@ -10883,10 +11571,18 @@ if(Math.random()*100 <= this.getER()) {
                     needUpdate = true;
                 }
 
-                if (st % 10 === 0 && !(tm.debuffs?.sleep > 0) && tmId === 'arian') {
-                    if (Math.random() * 100 < (50 - this.getMR())) {
+               if (st % 10 === 0 && !(tm.debuffs?.sleep > 0) && tmId === 'arian') {
+                    if (this.getMR() < 75 && Math.random() * 100 < Math.max(5, Math.floor(50 * (1 - this.getMrReductionRate())))) {
                         this.state.buffs.petrified = 4;
                         this.logCombat(`亞力安施展了石化攻擊，你陷入了石化！`, 'danger');
+                        needUpdate = true;
+                    }
+                }
+
+                if (tmId === 'ice_queen' && st % 12 === 0 && !(tm.debuffs?.sleep > 0)) {
+                    if (this.getMR() < 200 && Math.random() * 100 < Math.max(5, Math.floor(65 * (1 - this.getMrReductionRate())))) {
+                        this.state.buffs.frozen = 4;
+                        this.logCombat(`${tm.name} 施展了極寒凍結，你暫時無法行動！`, 'danger');
                         needUpdate = true;
                     }
                 }
@@ -10948,14 +11644,6 @@ if(Math.random()*100 <= this.getER()) {
                     }
                 }
 
-                if (['ice_queen','arian'].includes(tmId) && st % 12 === 0) {
-                    if (Math.random() * 100 < (65 - this.getMR())) {
-                        this.state.buffs.petrified = 4;
-                        this.logCombat(`${tm.name} 施展了石化，你暫時無法行動！`, 'danger');
-                        needUpdate = true;
-                    }
-                }
-
                 if (tm.isBoss && ['antaras','death_knight','black_elder','valakas','fafurion','ice_queen','demon'].includes(tmId) && st % 18 === 0 && Math.random() < 0.35) {
                     ['immune_to_harm','shield','dex_buff','str_buff','enchant_weapon','berserkers','elf_fire_weapon','elf_elemental_fire','elf_dance_of_fire','elf_triple_arrow','elf_storm_shot','elf_iron_skin','knight_counter_barrier','knight_reduction_armor','knight_solid_carriage','de_shadow_armor','de_double_break','de_uncanny_dodge','de_burning_spirit','de_armor_break'].forEach(b => delete this.state.buffs[b]);
                     this.logCombat(`${tm.name} 施展魔法相消術，強制洗掉了你的主要增益狀態！`, 'danger');
@@ -10968,7 +11656,7 @@ if(Math.random()*100 <= this.getER()) {
                 needUpdate = true; this.checkPlayerDeath();
             }
             
-           if (!(this.state.buffs.petrified > 0) && !(this.state.buffs.stun > 0) && !(this.state.combatPauseUntil && Date.now() < this.state.combatPauseUntil)) {
+           if (!(this.state.buffs.petrified > 0) && !(this.state.buffs.stun > 0) && !(this.state.combatPauseUntil && Date.now() < this.state.combatPauseUntil)&& !(this.state.buffs.frozen > 0)) {
                 if (this.state.targetMonster && this.state.buffs.create_zombie > 0) {
                     this.state.zombieTick++;
                     if (this.state.zombieTick >= 2) {
@@ -11173,7 +11861,7 @@ if(Math.random()*100 <= this.getER()) {
         
         const playerLoopFn = () => {
             if(!this.state.isPlaying || this.state.hp <= 0) return;
-            if(this.state.targetMonster && !(this.state.buffs.petrified > 0) && !(this.state.buffs.stun > 0)) this.playerAttack();
+            if(this.state.targetMonster && !(this.state.buffs.petrified > 0) && !(this.state.buffs.stun > 0)&& !(this.state.buffs.frozen > 0)) this.playerAttack();
             
             let wKey = this.state.equipment.weapon;
             let speed = (wKey && this.state.inventory[wKey]) ? (ITEMS[this.state.inventory[wKey].itemId]?.speed || 1200) : 1200;
@@ -11191,7 +11879,7 @@ if(Math.random()*100 <= this.getER()) {
        const magicLoopFn = () => {
             if(!this.state.isPlaying || this.state.hp <= 0) return;
             const isPaused = this.state.combatPauseUntil && Date.now() < this.state.combatPauseUntil;
-            if(!isPaused && this.state.targetMonster && !(this.state.buffs.petrified > 0) && !(this.state.buffs.stun > 0)) this.playerMagicAttack();
+            if(!isPaused && this.state.targetMonster && !(this.state.buffs.petrified > 0) && !(this.state.buffs.stun > 0)&& !(this.state.buffs.frozen > 0)) this.playerMagicAttack();
             this.state.magicLoop = setTimeout(magicLoopFn, 3000);
         };
 
@@ -11212,7 +11900,7 @@ if(Math.random()*100 <= this.getER()) {
 
         const petLoopFn = () => {
             if(!this.state.isPlaying || this.state.hp <= 0) return;
-            if(this.state.targetMonster && !(this.state.buffs.petrified > 0) && !(this.state.buffs.stun > 0)) this.petAct();
+            if(this.state.targetMonster && !(this.state.buffs.petrified > 0) && !(this.state.buffs.stun > 0)&& !(this.state.buffs.frozen > 0)) this.petAct();
             const active = this.getActivePetData();
             const baseSpeed = active ? active.def.speed : 3000;
             const lvl = active ? Math.max(1, parseInt(active.data.level) || 1) : 1;
@@ -11340,6 +12028,24 @@ Object.assign(game, {
         const integratedMode = raw.companionModeV2 === true || raw.behavior === 'combined';
         let autoSkill = raw.autoSkill && spells.includes(raw.autoSkill) && SPELLS[raw.autoSkill]?.type === 'attack' ? raw.autoSkill : 'none';
         if (!integratedMode && legacyBehavior !== 'burst') autoSkill = 'none';
+        let elixirStats = null;
+        if (raw.elixirStats && typeof raw.elixirStats === 'object') {
+            elixirStats = {};
+            COMPANION_STATS.forEach(stat => {
+                elixirStats[stat] = Math.max(0, parseInt(raw.elixirStats[stat]) || 0);
+            });
+        } else {
+            elixirStats = { str: 0, dex: 0, con: 0, int: 0, wis: 0 };
+            if (raw.rarity === 'SSR' && Array.isArray(COMPANION_SSR_TEMPLATES)) {
+                const tpl = COMPANION_SSR_TEMPLATES.find(t => t.name === raw.name);
+                if (tpl && tpl.stats) {
+                    COMPANION_STATS.forEach(stat => {
+                        const diff = (stats[stat] || 0) - (tpl.stats[stat] || 0) - (parseInt(raw.rebornStats?.[stat]) || 0);
+                        if (diff > 0) elixirStats[stat] = diff;
+                    });
+                }
+            }
+        }
         const companion = {
             id: raw.id || fallbackId || `comp_${Date.now()}`,
             name: raw.name || '無名隊友',
@@ -11350,10 +12056,12 @@ Object.assign(game, {
             exp: Math.max(0, parseInt(raw.exp) || 0),
             rebornCount: Math.max(0, parseInt(raw.rebornCount) || 0),
             rebornStats: raw.rebornStats && typeof raw.rebornStats === 'object' ? { ...raw.rebornStats } : { str: 0, dex: 0, con: 0, int: 0, wis: 0 },
+            elixirStats,
             spells,
             skills: spells.slice(),
             learnedSpells: spells.slice(),
             equipment,
+            equippedBadgeKey: raw.equippedBadgeKey && this.state.inventory?.[raw.equippedBadgeKey] ? raw.equippedBadgeKey : null,
             locked: !!raw.locked,
             behavior: 'combined',
             companionModeV2: true,
@@ -11472,7 +12180,7 @@ getCompanionActiveDetailHtml: function(c) {
         const settings = this.getCompanionSettings(c);
         const learnedSpells = this.getCompanionLearnedSpells(c);
         const buffText = this.getCompanionBuffNames(c).join(' / ') || '無附加狀態';
-        const statText = COMPANION_STATS.map(stat => `${this.getStatLabel(stat)} ${this.getCompanionEffectiveStat ? this.getCompanionEffectiveStat(c, stat) : c.stats[stat]}`).join(' / ');
+        const statText = COMPANION_STATS.map(stat => `${this.getStatLabel(stat)} ${this.getCompanionRawStat ? this.getCompanionRawStat(c, stat) : c.stats[stat]}`).join(' / ');
 
         // 1. 攻擊技能下拉選單 (字體微調不切邊)
         const skillOptions = this.getCompanionSkillOptions(c).map(id => `<option value="${id}" ${c.autoSkill === id ? 'selected' : ''}>${SPELLS[id]?.name || id}</option>`).join('');
@@ -11786,6 +12494,7 @@ getCompanionActiveDetailHtml: function(c) {
         }
         this.renderCompanionStatus();
     },
+
    // 取得隊友裝備提供的單項屬性加成
     getCompanionEquipStatBonus: function(companion, stat) {
         if (!companion || !companion.equipment) return 0;
@@ -11799,6 +12508,9 @@ getCompanionActiveDetailHtml: function(c) {
             if (itemDef.bonus?.[stat]) bonus += itemDef.bonus[stat];
             if (itemDef.stats?.[stat]) bonus += itemDef.stats[stat];
         });
+        if (companion.equippedBadgeKey) {
+            bonus += this.readBadgeStats(companion.equippedBadgeKey)[stat] || 0;
+        }
         return bonus;
     },
 
@@ -11855,7 +12567,8 @@ getCompanionActiveDetailHtml: function(c) {
         return p;
     },
 
-    getCompanionEffectiveStat: function(companion, stat) {
+    // 隊友真實屬性總和（含全額萬能藥，供隊友面板顯示）
+    getCompanionRawStat: function(companion, stat) {
         if (!companion) return 0;
         const cls = CLASSES[companion.classId] || CLASSES.knight;
         const baseVal = companion.stats?.[stat] ?? (cls.baseStats?.[stat] || 0);
@@ -11863,6 +12576,16 @@ getCompanionActiveDetailHtml: function(c) {
         const ssrBonus = stat === 'str' ? passive.strBonus : (stat === 'int' ? passive.intBonus : 0);
         return baseVal + this.getCompanionEquipStatBonus(companion, stat) + ssrBonus;
     },
+    // 隊友雙軌有效屬性（供血魔、攻擊、法術等所有戰鬥結算使用）
+    getCompanionEffectiveStat: function(companion, stat) {
+        if (!companion) return 0;
+        const rawTotal = this.getCompanionRawStat(companion, stat);
+        const rawElixir = Math.max(0, parseInt(companion.elixirStats?.[stat]) || 0);
+        if (rawElixir <= 0) return rawTotal;
+        const effElixir = this.calcElixirEffectiveBonus(rawElixir);
+        return Math.max(1, rawTotal - rawElixir + effElixir);
+    },
+
     getCompanionRebornVitalBonus: function(companion) {
         const n = companion?.rebornCount || 0;
         if (n <= 0) return { hp: 0, mp: 0 };
@@ -11889,25 +12612,29 @@ getCompanionActiveDetailHtml: function(c) {
     getCompanionMaxHp: function(companion) {
         if (!companion) return 1;
         const cls = CLASSES[companion.classId] || CLASSES.knight;
-        const con = companion.stats?.con || cls.baseStats.con || 10;
+        const con = this.getCompanionEffectiveStat ? this.getCompanionEffectiveStat(companion, 'con') : (companion.stats?.con || cls.baseStats.con || 10);
         const conBonus = con <= 15 ? 0 : con - 15;
         let hp = cls.hpBase + this.getCompanionLevel(companion) * (cls.hpPerLevel + conBonus);
         Object.values(companion.equipment || {}).forEach(key => { if (key && this.state.inventory[key]) hp += ITEMS[this.state.inventory[key].itemId]?.hp || 0; });
+        if (companion.equippedBadgeKey) hp += this.readBadgeStats(companion.equippedBadgeKey).maxHp;
         if (companion.buffs?.soul_ascension) hp *= 1.2;
         const rebornBonus = this.getCompanionRebornVitalBonus(companion);
         return Math.max(1, Math.floor(hp * (companion.rarity === 'SSR' ? 1.12 : companion.rarity === 'SR' ? 1.06 : 1)) + rebornBonus.hp);
     },
+
     getCompanionMaxMp: function(companion) {
         if (!companion) return 0;
         const cls = CLASSES[companion.classId] || CLASSES.knight;
-        const wis = companion.stats?.wis || cls.baseStats.wis || 10;
+        const wis = this.getCompanionEffectiveStat ? this.getCompanionEffectiveStat(companion, 'wis') : (companion.stats?.wis || cls.baseStats.wis || 10);
         let wisBonus = wis <= 11 ? 0 : Math.floor((wis - 10) / 2);
         let mp = cls.mpBase + this.getCompanionLevel(companion) * Math.max(1, cls.mpPerLevel + wisBonus);
         Object.values(companion.equipment || {}).forEach(key => { if (key && this.state.inventory[key]) mp += ITEMS[this.state.inventory[key].itemId]?.mp || 0; });
+        if (companion.equippedBadgeKey) mp += this.readBadgeStats(companion.equippedBadgeKey).maxMp;
         if (companion.buffs?.soul_ascension) mp *= 1.2;
         const rebornBonus = this.getCompanionRebornVitalBonus(companion);
         return Math.max(0, Math.floor(mp * (companion.rarity === 'SSR' ? 1.12 : companion.rarity === 'SR' ? 1.06 : 1)) + rebornBonus.mp);
     },
+    
     getCompanionMagicDmg: function(companion) {
         const passive = this.getCompanionSsrPassive(companion);
         const int = this.getCompanionEffectiveStat(companion, 'int') || 8;
@@ -11927,6 +12654,7 @@ getCompanionActiveDetailHtml: function(c) {
         else if (int >= 14) rate = 0.06;
         return Math.min(0.85, rate + passive.magicPenBonus);
     },
+
     getCompanionGearStats: function(companion) {
         const passive = this.getCompanionSsrPassive(companion);
         let stats = { ac: passive.acBonus, hit: passive.hitBonus, dmg: 0, dr: passive.drBonus, er: passive.erBonus };
@@ -11941,8 +12669,14 @@ getCompanionActiveDetailHtml: function(c) {
             stats.dmg += (def.dmg || 0) + (def.type === 'weapon' ? Number(item.enchant || 0) : 0);
             if (item.isBlessed && def.type !== 'weapon') stats.dr += 1;
         });
+        if (companion?.equippedBadgeKey) {
+            const b = this.readBadgeStats(companion.equippedBadgeKey);
+            stats.ac -= b.ac || 0;
+            stats.dmg += b.dmg || 0;
+        }
         return stats;
     },
+
     getCompanionRegenStats: function(companion) {
         let regen = { hp: 0, mp: 0 };
         Object.values(companion?.equipment || {}).forEach(key => {
@@ -12991,11 +13725,12 @@ getCompanionActiveDetailHtml: function(c) {
         if (this.state.companions?.[c.id]) this.state.companions[c.id].nextSupplyAt = c.nextSupplyAt;
         this.logSystem(`${c.name} 補給了三種治癒藥水各 200 瓶。`, 'reward');
     },
+
     startCompanionLoop: function() {
         clearTimeout(this.state.companionLoop);
         const loop = () => {
             if (!this.state.isPlaying || this.state.hp <= 0) return;
-            if (this.state.targetMonster && !(this.state.buffs.petrified > 0) && !(this.state.buffs.stun > 0)) this.companionAct();
+            if (this.state.targetMonster && !(this.state.buffs.petrified > 0) && !(this.state.buffs.stun > 0)&& !(this.state.buffs.frozen > 0)) this.companionAct();
             const c = this.getActiveCompanion();
             let delay = 2400;
             if (c?.buffs?.haste || c?.buffs?.greater_haste) delay = Math.floor(delay * 0.82);
