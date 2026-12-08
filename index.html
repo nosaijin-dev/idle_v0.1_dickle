@@ -48,39 +48,99 @@
 </head>
 <body class="h-screen w-screen overflow-hidden flex flex-col p-2">
 
-    <!-- 創角畫面 -->
-    <div id="char-creation-modal" class="fixed inset-0 z-50 flex items-center justify-center modal-overlay block">
-        <div class="panel-border p-8 max-w-lg w-full rounded-md">
+   <!-- 創角畫面 -->
+    <div id="char-creation-modal" class="fixed inset-0 z-50 flex items-center justify-center modal-overlay block p-4 overflow-y-auto">
+        <div id="char-creation-panel" class="panel-border p-6 md:p-8 max-w-lg w-full rounded-md transition-all duration-200 my-auto">
             <h1 class="text-4xl c-warn mb-6 text-center font-bold">天堂放置版</h1>
-            <div id="start-menu" class="flex flex-col gap-4 mb-6">
+            <div id="start-menu" class="flex flex-col gap-4 mb-2">
                 <button class="btn-ui py-3 text-xl w-full c-success" onclick="game.showCreation()">新冒險 (分配能力點數)</button>
                 <button id="btn-load-game" class="btn-ui py-3 text-xl w-full c-info" onclick="game.loadGame()">讀取存檔</button>
             </div>
             <div id="creation-menu" class="hidden">
-                <div class="c-sys mb-4 text-center text-lg">請選擇職業並分配初始能力點數。</div>
-                <div id="class-select" class="grid grid-cols-2 gap-2 mb-5">
-                    <button class="btn-ui class-btn c-success" onclick="game.selectClass('knight')">騎士</button>
-                    <button class="btn-ui class-btn" onclick="game.selectClass('elf')">妖精</button>
-                    <button class="btn-ui class-btn" onclick="game.selectClass('wizard')">法師</button>
-                    <button class="btn-ui class-btn" onclick="game.selectClass('dark_elf')">黑暗妖精</button>
-                </div>
-                <div id="class-desc" class="c-sys mb-5 text-sm leading-relaxed border border-gray-800 rounded p-3 bg-black/30"></div>
-                <div class="grid grid-cols-2 gap-y-4 mb-8 px-6 text-lg">
-                    <div class="flex items-center">力量 (STR): <span id="create-str" class="c-info w-8 inline-block text-right ml-2">8</span></div>
-                    <div class="flex justify-end gap-2"><button class="btn-ui px-4" onclick="game.adjustStat('str', -1)">-</button><button class="btn-ui px-4" onclick="game.adjustStat('str', 1)">+</button></div>
-                    <div class="flex items-center">敏捷 (DEX): <span id="create-dex" class="c-info w-8 inline-block text-right ml-2">8</span></div>
-                    <div class="flex justify-end gap-2"><button class="btn-ui px-4" onclick="game.adjustStat('dex', -1)">-</button><button class="btn-ui px-4" onclick="game.adjustStat('dex', 1)">+</button></div>
-                    <div class="flex items-center">體質 (CON): <span id="create-con" class="c-info w-8 inline-block text-right ml-2">8</span></div>
-                    <div class="flex justify-end gap-2"><button class="btn-ui px-4" onclick="game.adjustStat('con', -1)">-</button><button class="btn-ui px-4" onclick="game.adjustStat('con', 1)">+</button></div>
-                    <div class="flex items-center">智力 (INT): <span id="create-int" class="c-info w-8 inline-block text-right ml-2">8</span></div>
-                    <div class="flex justify-end gap-2"><button class="btn-ui px-4" onclick="game.adjustStat('int', -1)">-</button><button class="btn-ui px-4" onclick="game.adjustStat('int', 1)">+</button></div>
-                    <div class="flex items-center">精神 (WIS): <span id="create-wis" class="c-info w-8 inline-block text-right ml-2">8</span></div>
-                    <div class="flex justify-end gap-2"><button class="btn-ui px-4" onclick="game.adjustStat('wis', -1)">-</button><button class="btn-ui px-4" onclick="game.adjustStat('wis', 1)">+</button></div>
-                </div>
-                <div class="text-center mb-6 text-xl">剩餘點數: <span id="create-points" class="c-warn font-bold">25</span></div>
-                <div class="flex gap-4">
-                    <button class="btn-ui py-3 flex-1 text-lg" onclick="game.showStartMenu()">返回</button>
-                    <button id="btn-start" class="btn-ui py-3 flex-1 text-lg c-success" disabled onclick="game.startGame()">進入世界</button>
+                <div class="flex flex-col md:flex-row gap-6 items-stretch">
+                    <!-- 左側：職業立繪預留區 -->
+                    <div class="w-full md:w-64 shrink-0 bg-black/40 border border-gray-700 rounded-lg p-3 flex flex-col items-center justify-between">
+                        <div class="w-full flex-1 min-h-[260px] md:min-h-[360px] flex items-center justify-center overflow-hidden rounded bg-gray-950/70 border border-gray-800 relative">
+                            <img id="create-portrait-img" src="" alt="職業立繪" class="max-h-full max-w-full object-contain hidden" />
+                            <div id="create-portrait-placeholder" class="text-center p-4 space-y-2">
+                                <div id="create-portrait-icon" class="text-5xl">⚔️</div>
+                                <div id="create-portrait-title" class="text-lg font-bold text-yellow-300">騎士</div>
+                                <div class="text-xs text-gray-300 leading-relaxed">職業立繪預留區<br><span id="create-portrait-filename" class="text-amber-200 font-mono">portrait_knight.png</span></div>
+                            </div>
+                        </div>
+                        <div id="create-portrait-caption" class="mt-2.5 text-sm font-bold text-yellow-300 text-center">騎士</div>
+                    </div>
+
+                    <!-- 右側：職業選擇、能力配點與獎勵統計 -->
+                    <div class="flex-1 min-w-0 flex flex-col justify-between">
+                        <div>
+                            <div class="c-sys mb-3 text-center text-base">請選擇職業並分配初始能力點數。</div>
+                            <div id="class-select" class="grid grid-cols-2 gap-2 mb-4">
+                                <button class="btn-ui class-btn c-success" onclick="game.selectClass('knight')">騎士</button>
+                                <button class="btn-ui class-btn" onclick="game.selectClass('elf')">妖精</button>
+                                <button class="btn-ui class-btn" onclick="game.selectClass('wizard')">法師</button>
+                                <button class="btn-ui class-btn" onclick="game.selectClass('dark_elf')">黑暗妖精</button>
+                            </div>
+                            <div id="class-desc" class="c-sys mb-4 text-sm leading-relaxed border border-gray-800 rounded p-3 bg-black/30"></div>
+
+                            <!-- 五大能力配點 ＋ 獎勵說明 -->
+                            <div class="space-y-2.5 mb-5">
+                                <div class="flex flex-wrap md:flex-nowrap items-center justify-between gap-2 bg-black/25 px-3 py-1.5 rounded border border-gray-800/80">
+                                    <div class="flex items-center gap-2 shrink-0 text-base">
+                                        <span class="w-24">力量 (STR):</span>
+                                        <span id="create-str" class="c-info w-7 inline-block text-right font-bold">8</span>
+                                        <div class="flex gap-1.5 ml-1"><button class="btn-ui px-3" onclick="game.adjustStat('str', -1)">-</button><button class="btn-ui px-3" onclick="game.adjustStat('str', 1)">+</button></div>
+                                    </div>
+                                    <span id="create-hint-str" class="text-xs text-gray-200 whitespace-nowrap"></span>
+                                </div>
+                                <div class="flex flex-wrap md:flex-nowrap items-center justify-between gap-2 bg-black/25 px-3 py-1.5 rounded border border-gray-800/80">
+                                    <div class="flex items-center gap-2 shrink-0 text-base">
+                                        <span class="w-24">敏捷 (DEX):</span>
+                                        <span id="create-dex" class="c-info w-7 inline-block text-right font-bold">8</span>
+                                        <div class="flex gap-1.5 ml-1"><button class="btn-ui px-3" onclick="game.adjustStat('dex', -1)">-</button><button class="btn-ui px-3" onclick="game.adjustStat('dex', 1)">+</button></div>
+                                    </div>
+                                    <span id="create-hint-dex" class="text-xs text-gray-200 whitespace-nowrap"></span>
+                                </div>
+                                <div class="flex flex-wrap md:flex-nowrap items-center justify-between gap-2 bg-black/25 px-3 py-1.5 rounded border border-gray-800/80">
+                                    <div class="flex items-center gap-2 shrink-0 text-base">
+                                        <span class="w-24">體質 (CON):</span>
+                                        <span id="create-con" class="c-info w-7 inline-block text-right font-bold">8</span>
+                                        <div class="flex gap-1.5 ml-1"><button class="btn-ui px-3" onclick="game.adjustStat('con', -1)">-</button><button class="btn-ui px-3" onclick="game.adjustStat('con', 1)">+</button></div>
+                                    </div>
+                                    <span id="create-hint-con" class="text-xs text-gray-200 whitespace-nowrap"></span>
+                                </div>
+                                <div class="flex flex-wrap md:flex-nowrap items-center justify-between gap-2 bg-black/25 px-3 py-1.5 rounded border border-gray-800/80">
+                                    <div class="flex items-center gap-2 shrink-0 text-base">
+                                        <span class="w-24">智力 (INT):</span>
+                                        <span id="create-int" class="c-info w-7 inline-block text-right font-bold">8</span>
+                                        <div class="flex gap-1.5 ml-1"><button class="btn-ui px-3" onclick="game.adjustStat('int', -1)">-</button><button class="btn-ui px-3" onclick="game.adjustStat('int', 1)">+</button></div>
+                                    </div>
+                                    <span id="create-hint-int" class="text-xs text-gray-200 whitespace-nowrap"></span>
+                                </div>
+                                <div class="flex flex-wrap md:flex-nowrap items-center justify-between gap-2 bg-black/25 px-3 py-1.5 rounded border border-gray-800/80">
+                                    <div class="flex items-center gap-2 shrink-0 text-base">
+                                        <span class="w-24">精神 (WIS):</span>
+                                        <span id="create-wis" class="c-info w-7 inline-block text-right font-bold">8</span>
+                                        <div class="flex gap-1.5 ml-1"><button class="btn-ui px-3" onclick="game.adjustStat('wis', -1)">-</button><button class="btn-ui px-3" onclick="game.adjustStat('wis', 1)">+</button></div>
+                                    </div>
+                                    <span id="create-hint-wis" class="text-xs text-gray-200 whitespace-nowrap"></span>
+                                </div>
+                            </div>
+
+                            <div class="text-center mb-3 text-lg">剩餘點數: <span id="create-points" class="c-warn font-bold">25</span></div>
+
+                            <!-- 初始能力值獎勵統計區 -->
+                            <div class="mb-5 bg-black/40 border border-yellow-700/50 rounded p-3">
+                                <div class="text-xs font-bold text-yellow-300 mb-1.5">✦ 初始能力值獎勵統計：</div>
+                                <div id="create-bonus-summary" class="text-sm text-white leading-relaxed"></div>
+                            </div>
+                        </div>
+
+                        <div class="flex gap-4">
+                            <button class="btn-ui py-2.5 flex-1 text-lg" onclick="game.showStartMenu()">返回</button>
+                            <button id="btn-start" class="btn-ui py-2.5 flex-1 text-lg c-success" disabled onclick="game.startGame()">進入世界</button>
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>
@@ -837,6 +897,7 @@ const SHOP_NPCS = {
     pandora: {
         id: 'pandora',
         name: '潘朵拉',
+        avatar: 'Pandora.png',
         role: '消耗品與卷軸商人',
         quotes: [
             '你好啊，冒險者。在外闖蕩冒險，身上多帶點藥水準沒錯！',
@@ -2813,16 +2874,29 @@ const game = {
     checkSaveFile: function() {
         document.getElementById('btn-load-game').style.display = localStorage.getItem('lineageIdleSave') ? 'block' : 'none';
     },
+
     showCreation: function() {
         document.getElementById('start-menu').classList.add('hidden');
         document.getElementById('creation-menu').classList.remove('hidden');
-        this.selectClass(this.state.classId || 'knight');
+        const panel = document.getElementById('char-creation-panel');
+        if (panel) {
+            panel.classList.remove('max-w-lg');
+            panel.classList.add('max-w-5xl');
+        }
+        this.hasPickedCreateClass = false;
         this.updateCreateUI();
     },
+
     showStartMenu: function() {
         document.getElementById('creation-menu').classList.add('hidden');
         document.getElementById('start-menu').classList.remove('hidden');
+        const panel = document.getElementById('char-creation-panel');
+        if (panel) {
+            panel.classList.remove('max-w-5xl');
+            panel.classList.add('max-w-lg');
+        }
     },
+
   getSaveData: function() {
         this.ensureAdventureState();
         this.ensureCompanionState();
@@ -3405,7 +3479,7 @@ else if (type === 'skill-wizard') color = 'c-skill-wizard';
             ['mp', v => `MP +${v}`],
             ['ac', v => `AC -${v}`],
             ['dr', v => `傷害減免 +${v}`],
-            ['mr', v => `魔防 +${v}%`],
+            ['mr', v => `魔防 +${v}`],
             ['hit', v => `命中 +${v}`],
             ['dmg', v => `傷害 +${v}`],
             ['mDmg', v => `魔攻 +${v}`],
@@ -4116,7 +4190,7 @@ else if (type === 'skill-wizard') color = 'c-skill-wizard';
             { key: 'con', label: '體質', prefix: '+' },
             { key: 'int', label: '智力', prefix: '+' },
             { key: 'wis', label: '精神', prefix: '+' },
-            { key: 'mr', label: '魔防', prefix: '+', suffix: '%' },
+            { key: 'mr', label: '魔防', prefix: '+' },
             { key: 'hp', label: 'HP', prefix: '+' },
             { key: 'mp', label: 'MP', prefix: '+' },
             { key: 'dr', label: '傷害減免', prefix: '+' },
@@ -4773,6 +4847,7 @@ else if (type === 'skill-wizard') color = 'c-skill-wizard';
     },
     selectClass: function(classId) {
         if (!CLASSES[classId]) return;
+        this.hasPickedCreateClass = true;
         this.state.classId = classId;
         this.state.baseStats = { ...CLASSES[classId].baseStats };
         this.state.createPoints = CLASSES[classId].createPoints;
@@ -4883,25 +4958,125 @@ else if (type === 'skill-wizard') color = 'c-skill-wizard';
         if (spell.classes && spell.classes.includes('knight')) return 5;
         return cls.magicMaxLevel || cls.spellMaxLevel || 1;
     },
-    adjustStat: function(stat, amount) {
+     adjustStat: function(stat, amount) {
+        if (!this.hasPickedCreateClass) return;
         let minStats = this.getClassDef().baseStats;
         if(amount > 0 && this.state.createPoints > 0 && this.state.baseStats[stat] < 20) { this.state.baseStats[stat]++; this.state.createPoints--; } 
         else if(amount < 0 && this.state.baseStats[stat] > minStats[stat]) { this.state.baseStats[stat]--; this.state.createPoints++; }
         this.updateCreateUI();
     },
-    updateCreateUI: function() {
+     updateCreateUI: function() {
+        const picked = !!this.hasPickedCreateClass;
+        const imgEl = document.getElementById('create-portrait-img');
+        const phEl = document.getElementById('create-portrait-placeholder');
+        const iconEl = document.getElementById('create-portrait-icon');
+        const titleEl = document.getElementById('create-portrait-title');
+        const fileEl = document.getElementById('create-portrait-filename');
+        const capEl = document.getElementById('create-portrait-caption');
+        const desc = document.getElementById('class-desc');
+        const summaryEl = document.getElementById('create-bonus-summary');
+
+        document.querySelectorAll('.class-btn').forEach(btn => btn.classList.remove('c-success'));
+
+        if (!picked) {
+            ['str','dex','con','int','wis'].forEach(s => document.getElementById(`create-${s}`).innerText = '-');
+            document.getElementById('create-points').innerText = '-';
+            document.getElementById('btn-start').disabled = true;
+            if (desc) desc.innerHTML = '<span class="text-gray-300">請先從上方選擇四大職業之一，即可查看職業特色、立繪與配點獎勵。</span>';
+
+            if (imgEl) { imgEl.classList.add('hidden'); imgEl.removeAttribute('src'); }
+            if (phEl) phEl.classList.remove('hidden');
+            if (iconEl) iconEl.innerText = '❓';
+            if (titleEl) titleEl.innerText = '尚未選擇職業';
+            if (fileEl) fileEl.innerText = '請先於右側選擇職業';
+            if (capEl) capEl.innerText = '？？？';
+
+            ['str','dex','con','int','wis'].forEach(s => {
+                const hintEl = document.getElementById(`create-hint-${s}`);
+                if (hintEl) hintEl.innerText = '';
+            });
+            if (summaryEl) {
+                summaryEl.innerHTML = '<span class="text-gray-300 text-xs">請先選擇職業後開始配置能力點數。</span>';
+            }
+            return;
+        }
+
         ['str','dex','con','int','wis'].forEach(s => document.getElementById(`create-${s}`).innerText = this.state.baseStats[s]);
         document.getElementById('create-points').innerText = this.state.createPoints;
         document.getElementById('btn-start').disabled = this.state.createPoints > 0;
         let cls = this.getClassDef();
-        let desc = document.getElementById('class-desc');
         if (desc) desc.innerHTML = `<span class="c-warn">${cls.name}</span>：${cls.desc}`;
-        document.querySelectorAll('.class-btn').forEach(btn => btn.classList.remove('c-success'));
         let order = ['knight', 'elf', 'wizard', 'dark_elf'];
         let idx = order.indexOf(this.state.classId);
         let btn = document.querySelectorAll('.class-btn')[idx];
         if (btn) btn.classList.add('c-success');
+
+        // 1. 更新左側職業立繪（支援 portrait_{classId}.png，無圖時優雅顯示預留框）
+        const portraitIcons = { knight: '🛡️', elf: '🏹', wizard: '🪄', dark_elf: '🗡️' };
+        const fileName = `portrait_${this.state.classId}.png`;
+        if (iconEl) iconEl.innerText = portraitIcons[this.state.classId] || '⚔️';
+        if (titleEl) titleEl.innerText = cls.name;
+        if (fileEl) fileEl.innerText = fileName;
+        if (capEl) capEl.innerText = cls.name;
+        if (imgEl && phEl) {
+            imgEl.onload = () => {
+                imgEl.classList.remove('hidden');
+                phEl.classList.add('hidden');
+            };
+            imgEl.onerror = () => {
+                imgEl.classList.add('hidden');
+                phEl.classList.remove('hidden');
+            };
+            imgEl.src = fileName;
+        }
+
+        // 2. 更新各能力值後方的即時獎勵說明
+        const hintStr = document.getElementById('create-hint-str');
+        const hintDex = document.getElementById('create-hint-dex');
+        const hintCon = document.getElementById('create-hint-con');
+        const hintInt = document.getElementById('create-hint-int');
+        const hintWis = document.getElementById('create-hint-wis');
+        if (hintStr) hintStr.innerText = '(每 3 點近戰傷害 +1、每 4 點近戰命中 +1)';
+        if (hintDex) hintDex.innerText = '(每 3 點命中 +1、每 4 點弓傷 +1、每 5 點迴避 +1)';
+        if (hintCon) hintCon.innerText = `(每點起始 HP +${cls.startConHp || 10})`;
+        if (hintInt) hintInt.innerText = '(每 3 點魔法傷害 +1)';
+        if (hintWis) hintWis.innerText = `(每點起始 MP +${cls.startWisMp || 6}、每 3 點回魔 +1)`;
+
+        // 3. 更新下方「初始能力值獎勵統計區」
+        if (summaryEl) {
+            const extraStr = Math.max(0, (parseInt(this.state.baseStats?.str) || 0) - (cls.baseStats?.str || 0));
+            const extraDex = Math.max(0, (parseInt(this.state.baseStats?.dex) || 0) - (cls.baseStats?.dex || 0));
+            const extraCon = Math.max(0, (parseInt(this.state.baseStats?.con) || 0) - (cls.baseStats?.con || 0));
+            const extraInt = Math.max(0, (parseInt(this.state.baseStats?.int) || 0) - (cls.baseStats?.int || 0));
+            const extraWis = Math.max(0, (parseInt(this.state.baseStats?.wis) || 0) - (cls.baseStats?.wis || 0));
+
+            const tags = [];
+            const hpAdd = extraCon * (cls.startConHp || 10);
+            const mpAdd = extraWis * (cls.startWisMp || 6);
+            const mpRegenAdd = Math.floor(extraWis / 3);
+            const meleeDmgAdd = Math.floor(extraStr / 3);
+            const strHitAdd = Math.floor(extraStr / 4);
+            const dexHitAdd = Math.floor(extraDex / 3);
+            const bowDmgAdd = Math.floor(extraDex / 4);
+            const erAdd = Math.floor(extraDex / 5);
+            const mDmgAdd = Math.floor(extraInt / 3);
+
+            if (hpAdd > 0) tags.push(`起始 HP +${hpAdd}`);
+            if (mpAdd > 0) tags.push(`起始 MP +${mpAdd}`);
+            if (mpRegenAdd > 0) tags.push(`回魔 +${mpRegenAdd}`);
+            if (meleeDmgAdd > 0) tags.push(`近戰傷害 +${meleeDmgAdd}`);
+            if (strHitAdd > 0) tags.push(`近戰命中 +${strHitAdd}`);
+            if (dexHitAdd > 0) tags.push(`物理命中 +${dexHitAdd}`);
+            if (bowDmgAdd > 0) tags.push(`弓箭傷害 +${bowDmgAdd}`);
+            if (erAdd > 0) tags.push(`迴避(ER) +${erAdd}`);
+            if (mDmgAdd > 0) tags.push(`魔法傷害 +${mDmgAdd}`);
+
+            summaryEl.innerHTML = tags.length > 0
+                ? tags.map(t => `<span class="inline-block bg-yellow-950/60 border border-yellow-600/60 text-yellow-200 px-2 py-0.5 rounded text-xs mr-1.5 mb-1">${t}</span>`).join('')
+                : '<span class="text-gray-300 text-xs">尚未分配額外點數（點擊上方 ＋ 號配置後可即時查看永久初始獎勵）</span>';
+        }
     },
+
     normalizeBaseStats: function() {
         let defaults = this.getClassDef().baseStats || {};
         ['str','dex','con','int','wis'].forEach(stat => {
