@@ -739,12 +739,25 @@
                                 <span class="c-magic">時才允許施放自動攻擊魔法</span>
                             </div>
                         </div>
+                        <div id="world-mode-section" class="hidden mb-8">
+                            <div class="c-title mb-3 border-b border-gray-800 pb-2 text-xl">世界難度切換</div>
+                            <div class="bg-gray-900 p-4 rounded border border-gray-800 space-y-3">
+                                <div class="flex items-center justify-between flex-wrap gap-3">
+                                    <div>
+                                        <div class="text-sm text-white">目前世界難度：<span id="cfg-world-mode-label" class="font-bold text-green-400">普通模式</span></div>
+                                        <div id="cfg-world-mode-desc" class="text-xs text-gray-300 mt-1">所有BOSS維持原有難度。</div>
+                                    </div>
+                                    <button id="btn-toggle-world-mode" type="button" class="btn-ui !px-4 !py-2 text-sm font-bold border-red-600 text-red-300" onclick="game.toggleWorldMode()">切換為輪迴模式</button>
+                                </div>
+                            </div>
+                        </div>
+
                         <div class="c-title mb-3 border-b border-gray-800 pb-2 text-xl">系統存檔</div>
                         <div class="mb-3 c-sys bg-gray-900 p-3 rounded border border-gray-800 text-sm">
                             目前不會在強化、升級、換頁或離開頁面時自動覆寫存檔；需要保留進度時請手動按下儲存進度。
                         </div>
                         <div class="flex gap-4 c-sys bg-gray-900 p-4 rounded border border-gray-800">
-                             <button class="btn-ui flex-1 py-2 c-success border-green-800 hover:bg-green-900 !text-lg" onclick="game.saveGame()">儲存進度</button>
+                             <button class="btn-ui flex-1 py-2 c-success border-green-800 hover:bg-green-900 !text-lg" onclick="game.saveGame()">儲存進度 <span id="btn-save-world-mode-tag" class="hidden text-sm font-bold"></span></button>
                              <button class="btn-ui flex-1 py-2 c-err border-red-800 hover:bg-red-900 !text-lg" onclick="game.deleteSave()">刪除存檔</button>
                         </div>
                         <div class="c-title mt-6 mb-3 border-b border-gray-800 pb-2 text-xl">存檔匯出 / 匯入</div>
@@ -768,9 +781,12 @@
 
         <!-- 右側：戰鬥區 -->
         <div class="w-1/4 flex flex-col gap-3 h-full min-h-0 overflow-hidden">
-            <div class="panel-border p-4 flex-shrink-0 flex justify-between items-center rounded-md">
-                <span class="c-title text-xl">目前位置:</span>
-                <select id="map-select" class="bg-black c-sys border border-gray-600 py-1 px-2 rounded outline-none cursor-pointer" onchange="game.changeMap(this.value)"></select>
+            <div class="panel-border p-4 flex-shrink-0 flex justify-between items-center gap-2 rounded-md">
+                <div class="flex items-center gap-2 min-w-0">
+                    <span class="c-title text-xl shrink-0">目前位置:</span>
+                    <span id="world-mode-badge" class="hidden px-2 py-0.5 rounded bg-red-950/90 border border-red-500 text-red-200 text-xs font-bold shrink-0">🔥 輪迴模式</span>
+                </div>
+                <select id="map-select" class="bg-black c-sys border border-gray-600 py-1 px-2 rounded outline-none cursor-pointer min-w-0" onchange="game.changeMap(this.value)"></select>
             </div>
             <div class="panel-border p-5 flex-shrink-0 text-center min-h-[110px] flex flex-col justify-center rounded-md bg-gray-900">
                 <div id="target-name" class="c-err font-bold text-2xl mb-4">尋找目標中...</div>
@@ -963,6 +979,7 @@ const SHOP_NPCS = {
     linda: {
         id: 'linda',
         name: '象牙塔的琳達',
+        avatar: 'Linda.png',
         role: '魔法書與水晶商人',
         quotes: [
             '知識……就是力量。你準備好接受它了嗎，冒險者？',
@@ -2026,7 +2043,10 @@ function addDropGlobally(monsterId, itemId, rate) {
 
 ['book_apprentice_wizard', 'helm_shadow_mask', 'helm_elm'].forEach(itemId => {
     addDropGlobally('elite_black_knight_captain', itemId, 7);
+    addDropGlobally('werewolf', 'shield_small', 3);
+    addDropGlobally('lycan', 'shield_small', 2.5);
 });
+
 ['lastavard','demon_temple','forgotten_island','shadow_temple'].forEach(mapId => {
     if (!MAPS[mapId]) return;
     MAPS[mapId].monsters.forEach(m => {
@@ -2923,7 +2943,8 @@ const game = {
             unlockedBadgeSlots: parseInt(this.state.unlockedBadgeSlots) || 0,
             escapeAttemptCount: parseInt(this.state.escapeAttemptCount) || 0,
             wallPenaltyStats: this.state.wallPenaltyStats || { str: 0, dex: 0, con: 0, int: 0, wis: 0 },
-            unlockedBadges: Array.isArray(this.state.unlockedBadges) ? this.state.unlockedBadges : []
+            unlockedBadges: Array.isArray(this.state.unlockedBadges) ? this.state.unlockedBadges : [],
+            worldMode: this.state.worldMode === 'reincarnation' ? 'reincarnation' : 'normal'
         };
     },
     saveGame: function() {
@@ -3111,6 +3132,8 @@ const game = {
                 if ((this.state.rebornCount || 0) > (this.state.unlockedBadgeSlots || 0)) {
                     this.state.unlockedBadgeSlots = Math.min(5, this.state.rebornCount);
                 }
+                this.state.worldMode = (this.state.rebornCount >= 1 && savedData.worldMode === 'reincarnation') ? 'reincarnation' : 'normal';
+                if (typeof this.updateWorldModeUI === 'function') this.updateWorldModeUI();
                 this.state.escapeAttemptCount = Math.max(0, parseInt(savedData.escapeAttemptCount) || 0);
                 this.state.wallPenaltyStats = (savedData.wallPenaltyStats && typeof savedData.wallPenaltyStats === 'object')
                     ? { ...savedData.wallPenaltyStats }
@@ -3413,6 +3436,7 @@ else if (type === 'skill-wizard') color = 'c-skill-wizard';
             return nameA.localeCompare(nameB, 'zh-TW', { numeric: true });
         });
     },
+
     getMapDropItemIds: function(mapId) {
         let map = MAPS[mapId];
         if (!map || !Array.isArray(map.monsters)) return [];
@@ -3424,6 +3448,7 @@ else if (type === 'skill-wizard') color = 'c-skill-wizard';
         });
         return Array.from(ids);
     },
+
     getMapDropStats: function(mapId) {
         let ids = this.getMapDropItemIds(mapId);
         let obtained = ids.filter(id => this.hasObtainedItem(id)).length;
@@ -4217,6 +4242,129 @@ else if (type === 'skill-wizard') color = 'c-skill-wizard';
         return results;
     },
 
+// 自動掃描全遊戲：製作工坊（含NPC名）、兌換池、商店販售、寵物隨機掉落
+    getSpecialItemSources: function(itemId) {
+        const list = [];
+        if (!itemId) return list;
+
+        // 1. 寵物隨機掉落（rollPetEquipmentDrop）
+        const petDrops = {
+            pet_fang_golden: 'Lv.30～35 怪物機率掉落',
+            pet_armor_cross: 'Lv.30～35 怪物機率掉落',
+            pet_fang_doom: 'Lv.36～42 怪物機率掉落',
+            pet_armor_mithril: 'Lv.36～42 怪物機率掉落',
+            pet_fang_divine: 'Lv.43～50 怪物機率掉落',
+            pet_armor_chain: 'Lv.43～50 怪物機率掉落'
+        };
+        if (petDrops[itemId]) {
+            list.push({ tag: '隨機掉落', text: petDrops[itemId] });
+        }
+        // 1-B. 全地圖等級區間隨機掉落（monsterDied）與系統覺醒獲得
+        const globalRandomDrops = {
+            scroll_armor: 'Lv.11 以上怪物機率掉落',
+            scroll_armor_blessed: 'Lv.11 以上怪物低機率掉落',
+            scroll_weapon: 'Lv.21 以上怪物機率掉落',
+            scroll_weapon_blessed: 'Lv.21 以上怪物低機率掉落',
+            pet_evolution_fruit: 'Lv.20～30 怪物機率掉落',
+            scroll_accessory: 'Lv.31 以上怪物機率掉落'
+        };
+        if (globalRandomDrops[itemId]) {
+            list.push({ tag: '隨機掉落', text: globalRandomDrops[itemId] });
+        }
+        if (itemId === 'reborn_badge') {
+            list.push({ tag: '輪迴轉生', text: '首次轉生時獲得（能力隨轉生次數提升）' });
+        }
+
+        // 2. 艾絲西尼：寵物上級裝備製作
+        if (typeof PET_WEAPON_CRAFTS !== 'undefined' && Array.isArray(PET_WEAPON_CRAFTS)) {
+            PET_WEAPON_CRAFTS.forEach(r => {
+                if (r.result === itemId) {
+                    const mats = Object.entries(r.materials || {}).map(([mId, cnt]) => `${ITEMS[mId]?.name || mId} x${cnt}`).join('、');
+                    const cost = r.adena ? `、金幣 ${r.adena.toLocaleString()}` : '';
+                    list.push({ tag: '製作（艾絲西尼）', text: mats + cost });
+                }
+            });
+        }
+
+        // 3. 庫普：傲慢之塔戰利品製作
+        if (typeof TOWER_OF_INSOLENCE_CRAFTS !== 'undefined' && Array.isArray(TOWER_OF_INSOLENCE_CRAFTS)) {
+            TOWER_OF_INSOLENCE_CRAFTS.forEach(r => {
+                if (r.result === itemId) {
+                    const mats = Object.entries(r.materials || {}).map(([mId, cnt]) => `${ITEMS[mId]?.name || mId} x${cnt}`).join('、');
+                    const cost = r.adena ? `、金幣 ${r.adena.toLocaleString()}` : '';
+                    list.push({ tag: '製作（庫普-傲慢之塔戰利品）', text: mats + cost });
+                }
+            });
+        }
+
+        // 4. 庫普：解封古代裝備
+        const ancientMap = {
+            ancient_sword: 'sealed_forgotten_sword',
+            ancient_great_sword: 'sealed_forgotten_great_sword',
+            ancient_crossbow: 'sealed_forgotten_crossbow',
+            ancient_dual_blade: 'sealed_forgotten_dual_blade',
+            ancient_staff: 'sealed_forgotten_staff',
+            ancient_leather_armor: 'sealed_forgotten_leather_armor',
+            ancient_robe_armor: 'sealed_forgotten_robe_armor',
+            ancient_metal_armor: 'sealed_forgotten_metal_armor'
+        };
+        if (ancientMap[itemId]) {
+            const sealedName = ITEMS[ancientMap[itemId]]?.name || ancientMap[itemId];
+            list.push({ tag: '製作（庫普-解封古代裝備）', text: `${sealedName} x1、古代的卷軸 x1` });
+        }
+
+        // 5. 庫普：龍鱗盔甲製作
+        if (itemId === 'water_dragon_scale_armor') {
+            list.push({ tag: '製作（庫普-製作龍鱗盔甲）', text: '水龍鱗 x30、金幣 500,000' });
+        }
+        if (itemId === 'fire_dragon_scale_armor') {
+            list.push({ tag: '製作（庫普-製作龍鱗盔甲）', text: '火龍鱗 x30、金幣 500,000' });
+        }
+
+        // 6. 卡立普：寶石兌換與碎片補給
+        if (typeof GEM_EXCHANGES !== 'undefined') {
+            Object.values(GEM_EXCHANGES).forEach(ex => {
+                const totalW = (ex.rewards || []).reduce((s, rw) => s + (rw.weight || 0), 0);
+                const hit = (ex.rewards || []).find(rw => rw.id === itemId);
+                if (hit && totalW > 0) {
+                    const pct = ((hit.weight / totalW) * 100).toFixed(2);
+                    list.push({ tag: '兌換（卡立普-寶石兌換）', text: `${ex.name}（機率 ${pct}%）` });
+                }
+            });
+        }
+        if (typeof KALIP_FRAGMENT_EXCHANGES !== 'undefined' && typeof this.getKalipFragmentRewardPool === 'function') {
+            Object.values(KALIP_FRAGMENT_EXCHANGES).forEach(rec => {
+                const pool = this.getKalipFragmentRewardPool(rec) || [];
+                if (pool.includes(itemId)) {
+                    list.push({ tag: '補給（卡立普-碎片兌換）', text: `${rec.name}` });
+                }
+            });
+        }
+
+        // 7. 商店販售（動態掃描商店面板購買按鈕，自動對應 NPC 名稱）
+        const panelNpcNames = {
+            'shop-panel-pandora': '潘朵拉',
+            'shop-panel-derrek': '獵人戴芮克',
+            'shop-panel-pet-equip': '艾絲西尼',
+            'shop-panel-linda': '象牙塔的琳達'
+        };
+        const matchedNpcs = new Set();
+        document.querySelectorAll('#tab-shop button[onclick*="buyItem"]').forEach(btn => {
+            const m = (btn.getAttribute('onclick') || '').match(/buyItem\(['"]([^'"]+)['"]\)/);
+            if (m && m[1] === itemId) {
+                const panel = btn.closest('.shop-panel');
+                const npcName = (panel && panelNpcNames[panel.id]) ? panelNpcNames[panel.id] : '亞丁商會';
+                matchedNpcs.add(npcName);
+            }
+        });
+        matchedNpcs.forEach(npcName => {
+            const price = ITEMS[itemId]?.price;
+            list.push({ tag: `🏪 商店（${npcName}）`, text: price ? `售價 ${price.toLocaleString()} 金幣` : '商店販售' });
+        });
+
+        return list;
+    },
+
     renderDataSearchItemResult: function(result) {
         let def = result.def;
         let item = { itemId: result.itemId, enchant: 0, count: 1, isBlessed: false };
@@ -4227,7 +4375,6 @@ else if (type === 'skill-wizard') color = 'c-skill-wizard';
         let spell = def.spellId ? SPELLS[def.spellId] : null;
         let meta = [type, classLabel, spell?.name ? `技能：${spell.name}` : ''].filter(Boolean).map(v => this.escapeHtml(v)).join(' / ');
 
-        // 1. 基礎攻防手數
         let statParts = [];
         if (def.type === 'weapon') {
             let maxAtk = def.dice ? def.dice.split('+')[0].split('d').pop() : '';
@@ -4237,14 +4384,11 @@ else if (type === 'skill-wizard') color = 'c-skill-wizard';
         if (def.ac !== undefined && def.ac !== 0) statParts.push(`防禦力: ${def.ac}`);
         if (def.safe !== undefined) statParts.push(`安定值: ${def.safe}`);
 
-        // 🎯 2. 直接透過通用字典表解析額外屬性！
         let bonusParts = this.formatItemBonuses(def);
-
         let allStats = [...statParts, ...bonusParts];
         let statHtml = allStats.length ? `<div class="text-xs text-gray-300">${allStats.map(s => this.escapeHtml(s)).join(' | ')}</div>` : '';
         let descHtml = def.desc ? `<div class="text-xs c-warn leading-relaxed">${this.escapeHtml(def.desc)}</div>` : '';
 
-        // 📦 裝備資訊獨立內嵌小框
         let infoBoxHtml = `
             <div class="bg-black/50 border border-gray-800/80 rounded p-2.5 my-2 space-y-1">
                 ${meta ? `<div class="text-xs c-sys">${meta}</div>` : ''}
@@ -4253,14 +4397,15 @@ else if (type === 'skill-wizard') color = 'c-skill-wizard';
             </div>
         `;
 
-        // 3. 掉落來源清單（🌟 方案 A 尊榮升級：支援專屬特殊獲取途徑！）
         let sources = result.sources || [];
+        let specialSources = this.getSpecialItemSources(result.itemId);
+        let totalSources = sources.length + specialSources.length;
         let sourceHtml = '';
-        let tagRight = sources.length ? `${sources.length}來源` : '非掉落';
+        let tagRight = totalSources ? `${totalSources}來源` : '非掉落';
 
         if (def.obtainDesc) {
             tagRight = '特殊神物';
-            sourceHtml = `
+            sourceHtml += `
                 <div class="mt-2.5 p-2.5 bg-yellow-950/30 border border-yellow-700/60 rounded text-xs text-yellow-300 leading-relaxed shadow-[0_0_10px_rgba(234,179,8,0.1)]">
                     <div class="font-bold text-yellow-400 mb-1 flex items-center gap-1.5">
                         <span>⚡【特殊獲取途徑】</span>
@@ -4268,8 +4413,17 @@ else if (type === 'skill-wizard') color = 'c-skill-wizard';
                     <div>${this.escapeHtml(def.obtainDesc)}</div>
                 </div>
             `;
-        } else if (sources.length) {
-            sourceHtml = sources.slice(0, 10).map(source => {
+        }
+        if (specialSources.length) {
+            sourceHtml += specialSources.map(s => `
+                <div class="flex justify-between gap-2 text-xs border-b border-gray-800 py-1">
+                    <span class="text-green-300 font-bold shrink-0">${this.escapeHtml(s.tag)}</span>
+                    <span class="text-gray-200 text-right">${this.escapeHtml(s.text)}</span>
+                </div>
+            `).join('');
+        }
+        if (sources.length) {
+            sourceHtml += sources.slice(0, 10).map(source => {
                 let rateText = this.formatDropRate(source.rate);
                 let countText = source.count > 1 ? ` x${source.count}` : '';
                 return `
@@ -4280,8 +4434,9 @@ else if (type === 'skill-wizard') color = 'c-skill-wizard';
                 `;
             }).join('');
             if (sources.length > 10) sourceHtml += `<div class="text-xs c-sys mt-1">另 ${sources.length - 10} 筆來源</div>`;
-        } else {
-            sourceHtml = '<div class="text-xs c-sys mt-2">未列於怪物掉落</div>';
+        }
+        if (!def.obtainDesc && !sources.length && !specialSources.length) {
+            sourceHtml = '<div class="text-xs c-sys mt-2">未列於怪物掉落或商店製作</div>';
         }
 
         return `
@@ -4295,6 +4450,7 @@ else if (type === 'skill-wizard') color = 'c-skill-wizard';
             </div>
         `;
     },
+
     renderDataSearchMonsterResult: function(result) {
         let monster = result.monster;
         let drops = (monster.drops || []).filter(drop => drop && ITEMS[drop.id] && !this.isRemovedSystemItem(drop.id) && !(monster.isBoss && this.isBossTrashDrop(drop.id)));
@@ -4315,6 +4471,7 @@ else if (type === 'skill-wizard') color = 'c-skill-wizard';
             </div>
         `;
     },
+
     renderDataSearchMapResult: function(result) {
         let itemIds = this.getMapDropItemIds(result.mapId).filter(itemId => ITEMS[itemId] && !this.isRemovedSystemItem(itemId));
         let drops = itemIds.slice(0, 18).map(itemId => {
@@ -4327,11 +4484,60 @@ else if (type === 'skill-wizard') color = 'c-skill-wizard';
             <div class="border border-gray-800 bg-gray-900 rounded p-3">
                 <div class="flex justify-between gap-2">
                     <span class="c-title font-bold">${this.escapeHtml(result.map.name)}</span>
-                    <button class="btn-ui !px-2 !py-1 text-xs" onclick="game.renderAdventureRecords('${result.mapId}')">查看</button>
+                    <button class="btn-ui !px-2.5 !py-1 text-xs border-blue-600 text-blue-200" onclick="game.showMapDropDetailModal('${result.mapId}')">查看</button>
                 </div>
                 <div class="mt-2 leading-relaxed">${drops}</div>
             </div>
         `;
+    },
+
+    showMapDropDetailModal: function(mapId) {
+        const map = MAPS[mapId];
+        if (!map) return;
+        const existing = document.getElementById('map-drop-detail-modal');
+        if (existing) existing.remove();
+
+        const monsterList = Array.isArray(map.monsters) ? map.monsters.filter(Boolean) : [];
+        const monsterHtml = monsterList.length > 0
+            ? monsterList.map(m => `<span class="inline-block px-2 py-0.5 rounded text-xs mr-1.5 mb-1 ${m.isBoss ? 'bg-red-950/70 border border-red-600/70 text-red-200 font-bold' : 'bg-gray-800 border border-gray-700 text-gray-200'}">${m.isBoss ? '👑 ' : ''}${this.escapeHtml(m.name)} Lv.${m.level}</span>`).join('')
+            : '<span class="text-xs text-gray-400">無一般怪物資料</span>';
+
+        const itemIds = this.getMapDropItemIds(mapId).filter(id => ITEMS[id] && !this.isRemovedSystemItem(id));
+        const dropsHtml = itemIds.length > 0
+            ? itemIds.map(id => {
+                const def = ITEMS[id];
+                const got = this.hasObtainedItem(id);
+                const color = this.getItemColorClass({ itemId: id, enchant: 0, count: 1, isBlessed: false }, def);
+                return `<div class="flex items-center justify-between text-xs py-1 border-b border-gray-800/80"><span class="${color}">${got ? '✓' : '□'} ${this.escapeHtml(def.name)}</span><span class="text-gray-300">${this.escapeHtml(this.getItemTypeLabel(def))}</span></div>`;
+            }).join('')
+            : '<div class="text-xs text-gray-400 py-2">無特殊怪物掉落</div>';
+
+        const modal = document.createElement('div');
+        modal.id = 'map-drop-detail-modal';
+        modal.className = 'fixed inset-0 z-50 flex items-center justify-center bg-black/75 px-4';
+        modal.onclick = (e) => { if (e.target === modal) modal.remove(); };
+        modal.innerHTML = `
+            <div class="bg-gray-900 border-2 border-blue-500/70 rounded-xl max-w-lg w-full max-h-[82vh] flex flex-col p-5 shadow-2xl">
+                <div class="flex items-center justify-between border-b border-gray-700 pb-2.5 mb-3">
+                    <span class="text-lg font-bold text-blue-300">🗺️ ${this.escapeHtml(map.name)}</span>
+                    <button type="button" class="text-gray-300 hover:text-white text-lg font-bold px-2" onclick="document.getElementById('map-drop-detail-modal')?.remove()">✕</button>
+                </div>
+                <div class="overflow-y-auto custom-scroll pr-1 space-y-4">
+                    <div>
+                        <div class="text-xs font-bold text-yellow-300 mb-1.5">出現怪物：</div>
+                        <div>${monsterHtml}</div>
+                    </div>
+                    <div>
+                        <div class="text-xs font-bold text-green-300 mb-1.5">完整掉落物一覽（共 ${itemIds.length} 種）：</div>
+                        <div>${dropsHtml}</div>
+                    </div>
+                </div>
+                <div class="flex justify-end pt-3 mt-2 border-t border-gray-800">
+                    <button type="button" class="btn-ui border-blue-500 text-blue-200 !px-4 !py-1 text-sm" onclick="document.getElementById('map-drop-detail-modal')?.remove()">關閉</button>
+                </div>
+            </div>
+        `;
+        document.body.appendChild(modal);
     },
 
     renderAchievementList: function() {
@@ -5788,6 +5994,7 @@ else if (type === 'skill-wizard') color = 'c-skill-wizard';
                 badgeTabBtn.classList.add('hidden');
             }
         }
+        if (typeof this.updateWorldModeUI === 'function') this.updateWorldModeUI();
 
         let buffHtml = '';
         let sets = this.getSetBonuses();
@@ -7570,8 +7777,8 @@ else if (type === 'skill-wizard') color = 'c-skill-wizard';
 
         const isVeteran = (comp?.rebornCount || 0) >= 2;
         const skipBtnHtml = isVeteran ? `
-            <div id="comp-rebirth-skip-hint" class="absolute bottom-8 right-8 text-xs text-gray-500 hover:text-gray-300 cursor-pointer opacity-0 transition-opacity duration-800 pointer-events-none select-none">
-                [點擊任意處跳過]
+            <div id="comp-rebirth-skip-hint" class="absolute bottom-16 left-1/2 -translate-x-1/2 text-sm md:text-base font-bold tracking-wider text-blue-200 hover:text-white cursor-pointer opacity-0 transition-opacity duration-800 pointer-events-none select-none" style="text-shadow: 0 0 12px rgba(147,197,253,0.75);">
+                [ 點擊任意處繼續 ]
             </div>` : '';
 
         curtain.innerHTML = `
@@ -7637,13 +7844,14 @@ else if (type === 'skill-wizard') color = 'c-skill-wizard';
         });
     },
 
-    showCompanionRebornModal: function(companionId) {
+    showCompanionRebornModal: function(companionId, customPoints = 8) {
         const comp = this.state.companions?.[companionId];
         if (!comp) return;
 
         this.tempCompRebornId = companionId;
         this.tempCompRebornAlloc = { str: 0, dex: 0, con: 0, int: 0, wis: 0 };
-        this.tempCompRebornRemaining = 5;
+        this.tempCompRebornTotal = customPoints;
+        this.tempCompRebornRemaining = customPoints;
 
         const quotes = [
             '夥伴……就請你指引我成長的道路吧。',
@@ -7690,7 +7898,7 @@ else if (type === 'skill-wizard') color = 'c-skill-wizard';
                 <span class="text-white font-medium not-italic">「${this.tempCompRebornQuote || ''}」</span>
             </div>
 
-            <p class="text-gray-400 text-xs mb-4">請為進行第 ${comp.rebornCount} 次轉生的 ${comp.name} 分配 5 點永久能力獎勵：</p>
+            <p class="text-gray-400 text-xs mb-4">請為進行第 ${comp.rebornCount} 次轉生的 ${comp.name} 分配 8 點永久能力獎勵：</p>
             <div class="space-y-2.5 text-left mb-5">`;
 
         stats.forEach(stat => {
@@ -8095,7 +8303,7 @@ else if (type === 'skill-wizard') color = 'c-skill-wizard';
             <div class="bg-gray-950 p-4 rounded-2xl border border-gray-800 hover:border-purple-800/60 transition-all flex items-center justify-between shadow-lg">
                 <div class="flex items-center gap-3.5 min-w-0 pr-2">
                     <!-- 🖼️ 大小姐指示：標準頭像預留框 -->
-                    <div class="w-[150px] h-[150px] rounded-xl bg-gray-900 border border-gray-700/80 flex items-center justify-center text-4xl shrink-0 shadow-inner select-none overflow-hidden">
+                    <div class="w-[152px] h-[152px] rounded-xl bg-gray-900 border border-gray-700/80 flex items-center justify-center text-4xl shrink-0 shadow-inner select-none overflow-hidden">
                         ${npc.avatar ? `<img src="${npc.avatar}" alt="${npc.name}" class="w-full h-full object-cover">` : icon}
                     </div>
                     <!-- 🏷️ 大小姐指示：名稱與職責字級完全等大（text-base）、無大小落差 -->
@@ -9040,6 +9248,7 @@ else if (type === 'skill-wizard') color = 'c-skill-wizard';
             `);
         });
     },
+
     craftAncientItem: function(sealedId, resultId) {
         if (this.getItemCount('ancient_scroll') < 1 || this.getItemCount(sealedId) < 1) {
             this.logSystem(`需要古代的卷軸與 ${ITEMS[sealedId].name}。`, 'danger');
@@ -9055,6 +9264,7 @@ else if (type === 'skill-wizard') color = 'c-skill-wizard';
         this.renderInventory();
         this.updateUI();
     },
+
     craftDragonScaleArmor: function(scaleId, armorId, requiredScaleCount = 30, requiredAdena = 500000) {
         const scaleDef = ITEMS[scaleId];
         const armorDef = ITEMS[armorId];
@@ -9076,6 +9286,7 @@ else if (type === 'skill-wizard') color = 'c-skill-wizard';
         this.renderInventory();
         this.updateUI();
     },
+
    getPetEquippedCountForKey: function(itemKey) {
         if (!itemKey || !this.state.pets) return 0;
         let equipped = 0;
@@ -9160,6 +9371,7 @@ else if (type === 'skill-wizard') color = 'c-skill-wizard';
             `);
         });
     },
+
     craftPetWeapon: function(recipeId) {
         const recipe = (PET_WEAPON_CRAFTS || []).find(r => r.id === recipeId);
         if (!recipe) {
@@ -9202,6 +9414,138 @@ else if (type === 'skill-wizard') color = 'c-skill-wizard';
         if (typeof this.renderPets === 'function') this.renderPets();
         this.updateUI();
     },
+
+// 真・BOSS 強化名單預留字典（下一階段實裝第一批真・BOSS 時直接填入此處，彈窗名單將自動連動）
+    getReincarnationBossList: function() {
+        return typeof REINCARNATION_BOSS_CONFIGS !== 'undefined' && Array.isArray(REINCARNATION_BOSS_CONFIGS)
+            ? REINCARNATION_BOSS_CONFIGS
+            : [];
+    },
+
+    isReincarnationMode: function() {
+        return (this.state.rebornCount || 0) >= 1 && this.state.worldMode === 'reincarnation';
+    },
+
+    updateWorldModeUI: function() {
+        const isReborn = (this.state.rebornCount || 0) >= 1;
+        const isReinc = this.isReincarnationMode();
+
+        const section = document.getElementById('world-mode-section');
+        if (section) section.classList.toggle('hidden', !isReborn);
+
+        const label = document.getElementById('cfg-world-mode-label');
+        const desc = document.getElementById('cfg-world-mode-desc');
+        const toggleBtn = document.getElementById('btn-toggle-world-mode');
+        if (label) {
+            label.innerText = isReinc ? '輪迴模式' : '普通模式';
+            label.className = isReinc ? 'font-bold text-red-400' : 'font-bold text-green-400';
+        }
+        if (desc) {
+            desc.innerText = isReinc
+                ? '特定BOSS開放特殊掉落，但實力已獲得強化，請小心應對！'
+                : '所有BOSS維持原有難度。';
+        }
+        if (toggleBtn) {
+            toggleBtn.innerText = isReinc ? '切換為普通模式' : '切換為輪迴模式';
+            toggleBtn.className = isReinc
+                ? 'btn-ui !px-4 !py-2 text-sm font-bold border-green-600 text-green-300'
+                : 'btn-ui !px-4 !py-2 text-sm font-bold border-red-600 text-red-300';
+        }
+
+        const saveTag = document.getElementById('btn-save-world-mode-tag');
+        if (saveTag) {
+            if (!isReborn) {
+                saveTag.classList.add('hidden');
+                saveTag.innerText = '';
+            } else {
+                saveTag.classList.remove('hidden');
+                saveTag.innerText = isReinc ? '(輪迴模式)' : '(普通模式)';
+                saveTag.className = isReinc ? 'text-sm font-bold text-red-400' : 'text-sm font-bold text-green-400';
+            }
+        }
+
+        const topBadge = document.getElementById('world-mode-badge');
+        if (topBadge) {
+            topBadge.classList.toggle('hidden', !isReinc);
+        }
+    },
+
+    toggleWorldMode: function() {
+        if ((this.state.rebornCount || 0) < 1) return;
+        const nextMode = this.isReincarnationMode() ? 'normal' : 'reincarnation';
+        this.state.worldMode = nextMode;
+        this.updateWorldModeUI();
+        this.playWorldModeCinematic(nextMode);
+    },
+
+    playWorldModeCinematic: function(mode) {
+        const existing = document.getElementById('world-mode-cinematic-overlay');
+        if (existing) existing.remove();
+
+        // 切換期間暫停戰鬥，待確認彈窗關閉後重置怪物
+        this.state.combatPauseUntil = Date.now() + 9999999;
+
+        const isReinc = mode === 'reincarnation';
+        const bossList = this.getReincarnationBossList();
+        const bossNamesHtml = bossList.length > 0
+            ? bossList.map(b => `<span class="inline-block px-2 py-0.5 rounded bg-red-950/70 border border-red-700/70 text-red-200 text-xs font-bold mr-1.5 mb-1">${this.escapeHtml(b.name)}</span>`).join('')
+            : '<span class="text-xs text-gray-300">（第一批輪迴強化頭目即將實裝登場……）</span>';
+
+        const modalBodyHtml = isReinc
+            ? `
+                <div class="text-sm text-white leading-relaxed space-y-3">
+                    <p class="font-bold text-red-300 text-base">你進入了輪迴模式！</p>
+                    <p>擊敗以下 BOSS 將有機會獲得特別掉落，但他們的實力也更為強悍。請小心應對！</p>
+                    <div class="bg-black/50 border border-red-900/60 rounded p-3">
+                        <div class="text-xs font-bold text-red-300 mb-1.5">🔥 受輪迴之力強化的BOSS名單：</div>
+                        <div>${bossNamesHtml}</div>
+                    </div>
+                </div>`
+            : `
+                <div class="text-sm text-white leading-relaxed space-y-2">
+                    <p class="font-bold text-green-300 text-base">你回到了普通模式！</p>
+                    <p>因輪迴之力強化的BOSS已恢復正常難度。</p>
+                </div>`;
+
+        const overlay = document.createElement('div');
+        overlay.id = 'world-mode-cinematic-overlay';
+        overlay.className = 'fixed inset-0 z-[9995] flex items-center justify-center bg-black/95 opacity-0 transition-opacity duration-500 p-4';
+        overlay.innerHTML = `
+            <div class="bg-gray-900 border-2 ${isReinc ? 'border-red-600/80' : 'border-green-600/80'} rounded-xl max-w-md w-full p-5 shadow-2xl space-y-4">
+                <div class="flex items-center justify-between border-b border-gray-700 pb-2.5">
+                    <span class="text-lg font-bold ${isReinc ? 'text-red-300' : 'text-green-300'}">${isReinc ? '🔥 輪迴模式已開啟' : '🌿 已切換回普通模式'}</span>
+                </div>
+                ${modalBodyHtml}
+                <div class="flex justify-end pt-1">
+                    <button type="button" id="world-mode-confirm-btn" class="btn-ui ${isReinc ? 'border-red-500 bg-red-950/60 text-red-200' : 'border-green-500 bg-green-950/60 text-green-200'} !px-5 !py-1.5 text-sm font-bold">確定</button>
+                </div>
+            </div>
+        `;
+        document.body.appendChild(overlay);
+
+        requestAnimationFrame(() => {
+            overlay.classList.remove('opacity-0');
+            overlay.classList.add('opacity-100');
+        });
+
+        document.getElementById('world-mode-confirm-btn').onclick = () => {
+            overlay.classList.remove('opacity-100');
+            overlay.classList.add('opacity-0');
+            setTimeout(() => {
+                overlay.remove();
+                this.state.combatPauseUntil = 0;
+                this.state.targetMonster = null;
+                if (this.state.isPlaying && typeof this.spawnMonster === 'function') {
+                    this.spawnMonster();
+                }
+                this.logSystem(
+                    isReinc ? '🔥 世界難度已切換為【輪迴模式】，部分BOSS獲得強化！' : '🌿 世界難度已切換回【普通模式】，部分BOSS難度恢復正常。',
+                    isReinc ? 'danger' : 'reward'
+                );
+            }, 350);
+        };
+    },
+
     updateSettingsUI: function() {
         let atkSel = document.getElementById('cfg-auto-attack');
         let healSel = document.getElementById('cfg-heal-spell');
@@ -9247,7 +9591,9 @@ else if (type === 'skill-wizard') color = 'c-skill-wizard';
         if (petHpTh) petHpTh.value = this.state.settings.autoPetHpThreshold || 30;
         let petHpType = document.getElementById('cfg-pet-hp-type');
         if (petHpType) petHpType.value = this.state.settings.autoPetHpType || 'potion_red';
+        if (typeof this.updateWorldModeUI === 'function') this.updateWorldModeUI();
     },
+
     updateSettings: function() {
         this.state.settings.autoHpThreshold = parseInt(document.getElementById('cfg-hp-threshold').value) || 5;
         this.state.settings.autoHpType = document.getElementById('cfg-hp-type').value;
@@ -10258,7 +10604,43 @@ else if (type === 'skill-wizard') color = 'c-skill-wizard';
             this.logCombat(standoffText, 'warn');
         }
         
-        this.state.targetMonster = { ...selected, maxHp: selected.hp, debuffs: {} };
+        let monsterClone = {
+            ...selected,
+            adena: Array.isArray(selected.adena) ? [...selected.adena] : [0, 0],
+            drops: Array.isArray(selected.drops) ? selected.drops.map(d => ({ ...d })) : [],
+            debuffs: {}
+        };
+
+        // 普通模式：隨轉生次數給予溫和成長（排除隱藏之谷新手安全區）
+        const rebornCnt = this.state.rebornCount || 0;
+        if (rebornCnt >= 1 && this.state.currentMap !== 'hidden_valley') {
+            const hpMult = 1 + rebornCnt * 0.20;
+            const atkMult = 1 + rebornCnt * 0.20;
+            const rewardMult = 1 + rebornCnt * 0.10;
+            monsterClone.ac = (monsterClone.ac || 0) - rebornCnt * 3;
+            monsterClone.mr = Math.min(70, (monsterClone.mr || 0) + rebornCnt * 3);
+            monsterClone.hp = Math.max(1, Math.floor((monsterClone.hp || 1) * hpMult));
+            monsterClone.exp = Math.max(1, Math.floor((monsterClone.exp || 1) * rewardMult));
+            monsterClone.adena = [
+                Math.floor((monsterClone.adena[0] || 0) * rewardMult),
+                Math.floor((monsterClone.adena[1] || 0) * rewardMult)
+            ];
+            if (monsterClone.dice) {
+                const parts = String(monsterClone.dice).split('+');
+                const baseDice = parts[0];
+                const flatBonus = parts[1] ? parseInt(parts[1]) || 0 : 0;
+                const extraDmg = Math.max(1, Math.floor((flatBonus + monsterClone.level * 0.5) * (atkMult - 1)));
+                monsterClone.dice = `${baseDice}+${flatBonus + extraDmg}`;
+            }
+        }
+
+        // 2. 輪迴模式：真・BOSS 專屬強化接口（待下一階段填入第一批真・BOSS 配置）
+        if (this.isReincarnationMode() && monsterClone.isBoss && typeof this.applyReincarnationBossOverride === 'function') {
+            monsterClone = this.applyReincarnationBossOverride(monsterClone);
+        }
+
+        monsterClone.maxHp = monsterClone.hp;
+        this.state.targetMonster = monsterClone;
         this.state.zombieTick = 0;
         this.state.monsterSpecialTick = 0;
         
@@ -10294,6 +10676,7 @@ else if (type === 'skill-wizard') color = 'c-skill-wizard';
             this.logCombat("西瑪：樓梯呢？樓梯在哪？", "danger");
         }
     },
+
     updateMonsterHpBar: function() {
         if(!this.state.targetMonster) return;
         document.getElementById('target-hp-bar').style.width = `${Math.max(0, (this.state.targetMonster.hp/this.state.targetMonster.maxHp)*100)}%`;
@@ -10989,6 +11372,7 @@ if(Math.random()*100 <= this.getER()) {
         }
         return drops[drops.length - 1] || null;
     },
+
     rollPetEquipmentDrop: function(m, multi = 1, silent = false) {
         if (!m || m.level < 30 || m.level > 50) return false;
         const pools = [];
@@ -11001,6 +11385,7 @@ if(Math.random()*100 <= this.getER()) {
         });
         return dropped;
     },
+
     monsterDied: function() {
         let m = this.state.targetMonster;
         let towerUnlockBefore = this.getUnlockedTowerFloor();
