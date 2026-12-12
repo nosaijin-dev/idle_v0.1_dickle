@@ -1427,7 +1427,7 @@ const DICKLE_MAGIC_AND_COMPANION_DATA_090 = (() => {
         summon_ogre: '召喚系魔法定位，提供學習進度與部分事件支援。',
         tame_monster: '迷魅系魔法定位，提供學習進度與部分事件支援。',
         lightning_storm: '高階雷電攻擊魔法。',
-        resurrection: '返生系魔法定位，未來隊伍玩法可延伸。',
+        resurrection: '死亡時花費少量MP，以極低血量倖存；大幅減少隊友傷重撤退後，重新上場的冷卻時間。',
         full_heal: '大量回復自身 HP，治癒量受魔法傷害加成影響。',
         high_heal: '高級治癒術，妖精與高智流派的重要續戰手段。',
         mid_heal: '中量回復自身 HP，治癒量受魔法傷害加成影響。',
@@ -1442,7 +1442,8 @@ const DICKLE_MAGIC_AND_COMPANION_DATA_090 = (() => {
         quake: '高階土系攻擊魔法。',
         cancel: '解除自身石化、昏迷、毒霧、武器破壞等部分異常狀態。',
         haste: '提升攻擊速度。',
-        fire_storm: '高階火系攻擊魔法，適合清高血量目標。'
+        fire_storm: '高階火系攻擊魔法，適合清高血量目標。',
+        greater_resurrection: '死亡時花費部分MP，以低血量倖存；進一步減少隊友傷重撤退後，重新上場的冷卻時間。'
     };
     Object.keys(desc).forEach(id => { if (SPELLS[id] && !SPELLS[id].desc) SPELLS[id].desc = desc[id]; });
     GEM_EXCHANGES.kalip_high.rewards.push(
@@ -1877,7 +1878,7 @@ Object.assign(ITEMS, {
     book_knight_counter_barrier: { name: '技術書(反擊屏障)', type: 'book', spellId: 'knight_counter_barrier' },
     book_knight_shield_bash: { name: '技術書(盾擊)', type: 'book', spellId: 'knight_shield_bash' },
     book_knight_sword_shield_mastery: { name: '技術書(劍盾精通)', type: 'book', spellId: 'knight_sword_shield_mastery' },
-    book_greater_resurrection: { name: '魔法書 (終極返生術)', type: 'book', spellId: 'greater_resurrection', classes: ['wizard'], price: 250000, sellPrice: 50000, desc: '更加強大的返生咒術，使隊友重傷撤退時經驗僅損失2%，且重新召喚隊友上場的冷卻縮短至 8 秒。' },
+    book_greater_resurrection: { name: '魔法書 (終極返生術)', type: 'book', spellId: 'greater_resurrection', classes: ['wizard'], price: 250000, sellPrice: 50000 },
 });
 
 Object.assign(SPELLS, {
@@ -12228,6 +12229,13 @@ if(Math.random()*100 <= this.getER()) {
     checkPlayerDeath: function() {
         if(this.state.hp <= 0) {
             let availSpells = this.getAvailableSpells();
+            if (availSpells.includes('greater_resurrection') && this.state.mp >= 75) {
+                this.state.mp -= 75;
+                this.state.hp = Math.min(this.state.maxHp, 100);
+                this.logCombat(`【終極返生術】發動！消耗 75 MP，以 ${this.state.hp} 點體力倖存。`, 'magic');
+                this.updateUI();
+                return;
+            }
             if (availSpells.includes('resurrection') && this.state.mp >= 50) {
                 this.state.mp -= 50;
                 this.state.hp = 1;
