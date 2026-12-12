@@ -1129,7 +1129,7 @@ const ITEMS = {
     armor_metal: { name: '金屬盔甲', type: 'armor', safe: 4, ac: -7, dropRate: 1 },
     armor_crystal: { name: '水晶盔甲', type: 'armor', safe: 4, ac: -8, dropRate: 3 },
     helm_antic_magic: { name: '抗魔法頭盔', type: 'helmet', safe: 4, ac: -2, mr: 4, mrPerEnchant: 2, dropRate: 0.1 },
-    robe_black_elder: { name: '黑長者長袍', type: 'armor', safe: 4, ac: -7, mDmg: 1, mp:50, mpRegen: 12, dropRate: 0.05, classes: ['wizard'], legendary: true, desc: '整體漆黑的長袍，帶有墮落黑巫師的強大魔力。' },
+    robe_black_elder: { name: '黑長者長袍', type: 'armor', safe: 4, ac: -7, mDmg: 1, mp:50, mpRegen: 12, dropRate: 0.05, classes: ['wizard'], legendary: true, desc: '漆黑的長袍，帶有墮落黑巫師的強大魔力。' },
     sandals_black_elder: { name: '黑長者涼鞋', type: 'boots', safe: 4, ac: -3, mpRegen: 5, dropRate: 0.05, legendary: true, classes: ['wizard'], desc: '被墮落黑巫師強大魔力浸染的法師便鞋，能提升魔力恢復。' },
     helm_dex_magic: { name: '敏捷魔法頭盔', type: 'helmet', safe: 4, ac: -1, dropRate: 0.5, classes: ['knight'], desc: '賦予加速術等法術。' },
     shield_skeleton: { name: '骷髏盾牌', type: 'shield', safe: 0, ac: -3, dropRate: 1 },
@@ -1287,8 +1287,8 @@ const SPELLS = {
     lightning_storm: { id: 'lightning_storm', name: '雷霆風暴', level: 9, type: 'attack', mp: 48, dice: '1d18' },
     resurrection: { id: 'resurrection', name: '返生術', level: 8, type: 'passive' },
     greater_resurrection: { id: 'greater_resurrection', name: '終極返生術', level: 10, type: 'passive' },
-    full_heal: { id: 'full_heal', name: '體力回復術', level: 7, type: 'heal', mp: 35, healBase: 70 },
-    high_heal: { id: 'high_heal', name: '高級治癒術', level: 5, type: 'heal', mp: 20, healBase: 50 },
+    full_heal: { id: 'full_heal', name: '全部治癒術', level: 7, type: 'heal', mp: 35, healBase: 105 },
+    high_heal: { id: 'high_heal', name: '高級治癒術', level: 5, type: 'heal', mp: 20, healBase: 65 },
     mid_heal: { id: 'mid_heal', name: '中級治癒術', level: 3, type: 'heal', mp: 11, healBase: 30 },
     call_lightning: { id: 'call_lightning', name: '極道落雷', level: 5, type: 'attack', mp: 25, dice: '5d16', baseDmg: 0 },
     str_buff: { id: 'str_buff', name: '體魄強健術', level: 6, type: 'buff', mp: 0, duration: 1200 }, 
@@ -1310,7 +1310,7 @@ const REMOVED_SYSTEM_ITEM_IDS = ['scroll_teleport', 'scroll_blessed_teleport', '
 const CLASSES = {
     knight: {
         name: '騎士',
-        desc: '高體力與穩定近戰，具備防禦訓練與武器熟練，適合掛高傷害怪物與長時間推王。',
+        desc: '擁有較高體力及防禦能力，輸出穩定。',
         baseStats: { str: 16, dex: 12, con: 14, int: 8, wis: 9 },
         createPoints: 16,
         hpBase: 18, hpPerLevel: 11, mpBase: 4, mpPerLevel: 1,
@@ -1323,7 +1323,7 @@ const CLASSES = {
     },
     elf: {
         name: '妖精',
-        desc: '擅長弓箭與敏捷命中，掛一般怪效率高，能使用部分輔助魔法。',
+        desc: '擅長使用弓箭，能使用部分魔法及獨特精靈魔法。',
         baseStats: { str: 11, dex: 12, con: 12, int: 12, wis: 12 },
         createPoints: 16,
         hpBase: 14, hpPerLevel: 7, mpBase: 8, mpPerLevel: 3,
@@ -1332,7 +1332,7 @@ const CLASSES = {
     },
     wizard: {
         name: '法師',
-        desc: '魔法輸出與輔助最完整，體力低但魔力成長最高。',
+        desc: '能使用全階級魔法，體力較低但魔力高。',
         baseStats: { str: 8, dex: 7, con: 12, int: 12, wis: 12 },
         createPoints: 24,
         hpBase: 10, hpPerLevel: 5, mpBase: 16, mpPerLevel: 7,
@@ -1341,10 +1341,10 @@ const CLASSES = {
     },
     dark_elf: {
         name: '黑暗妖精',
-        desc: '高爆發近戰，適合爪與雙刀，單體輸出高但生存較吃裝備。',
+        desc: '可使用雙刀及鋼爪，單體爆發輸出高，但生存較吃裝備。',
         baseStats: { str: 12, dex: 15, con: 8, int: 11, wis: 10 },
         createPoints: 19,
-        hpBase: 13, hpPerLevel: 7, mpBase: 8, mpPerLevel: 3,
+        hpBase: 13, hpPerLevel: 4, mpBase: 8, mpPerLevel: 3,
         spellMaxLevel: 4,
         allowedWeaponClasses: ['melee', 'claw', 'dual_blade']
     }
@@ -1404,46 +1404,46 @@ const DICKLE_MAGIC_AND_COMPANION_DATA_090 = (() => {
         elf_life_fountain: { id: 'elf_life_fountain', name: '生命之泉', level: 4, type: 'buff', mp: 35, duration: 1200, classes: ['elf'], element: 'water', desc: '妖精四階水系魔法。強力增加 HP 回復量，角色等級越高效果越好。' },
         elf_aqua_protect: { id: 'elf_aqua_protect', name: '水之防護', level: 4, type: 'buff', mp: 35, duration: 900, classes: ['elf'], element: 'water', desc: '妖精四階水系魔法。大幅提高迴避率，適合高壓掛機與推進。' },
         elf_bless_of_life: { id: 'elf_bless_of_life', name: '生命的祝福', level: 4, type: 'heal', mp: 45, healBase: 80, classes: ['elf'], element: 'water', partyHeal: true, desc: '妖精四階水系魔法。一次回復玩家、寵物與隊友生命值。' },
-        ultimate_light_spear: { id: 'ultimate_light_spear', name: '究極光裂術', level: 10, type: 'attack', mp: 95, dice: '14d20', baseDmg: 260, classes: ['wizard'], mrIgnoreRate: 0.75, intScale: 11, desc: '法師十階魔法。巨大的光矛貫穿目標，降低敵人有效 MR 75%，並大幅受智力加值。' },
+        ultimate_light_spear: { id: 'ultimate_light_spear', name: '究極光裂術', level: 10, type: 'attack', mp: 95, dice: '14d20', baseDmg: 260, classes: ['wizard'], mrIgnoreRate: 0.75, intScale: 11, desc: '法師十階魔法。呼喚巨大光矛貫穿目標，降低敵人有效 MR 75%，並大幅受智力加值。' },
         soul_ascension: { id: 'soul_ascension', name: '靈魂昇華', level: 10, type: 'buff', mp: 80, duration: 1800, classes: ['wizard'], desc: '法師十階魔法。1800 秒內 HP/MP 最大值提高 20%，並強化法師回魔循環。' }
     });
     const desc = {
-        light_arrow: '低耗魔攻擊魔法，適合法師初期自動戰鬥。',
-        heal: '回復自身 HP，治癒量受魔法傷害加成影響。',
-        shield: '提升防禦力，降低被命中的壓力。',
+        light_arrow: '基本的攻擊魔法，呼喚光之箭矢攻擊目標。',
+        heal: '少量回復 HP，治癒量受魔法傷害加成影響。',
+        shield: '以魔力形成防護，小幅提升防禦力。',
         vampire: '造成暗屬性魔法傷害，並吸收部分傷害回復 HP。',
-        dex_buff: '提升敏捷，增加命中、遠攻與迴避相關表現。',
+        dex_buff: '提升敏捷，可強化命中、遠攻與迴避能力。',
         slow: '降低怪物攻擊節奏，Boss 會受到弱化效果。',
-        earth: '土系攻擊魔法，適合打高防怪。',
-        darkness: '降低怪物命中，使掛機更穩。',
-        create_zombie: '保留系統用途的亡者系魔法，目前偏收藏與學習進度。',
+        earth: '中階地屬性攻擊魔法。',
+        darkness: '以黑影干擾怪物視線，降低其命中。',
+        create_zombie: '喚醒一隻人形殭屍協助作戰。',
         sleep_mist: '使怪物短暫沉睡，減少受到攻擊的頻率。',
         disease: '降低怪物防禦與戰鬥能力。',
         immune_to_harm: '短時間降低受到的傷害，是法師保命核心。',
-        berserkers: '提升輸出但犧牲部分防禦，適合想加快擊殺時使用。',
-        weapon_break: '降低怪物物理攻擊威脅。',
-        fire_arrow: '高階單體火焰攻擊魔法。',
-        fireball: '中階火焰攻擊魔法。',
-        summon_ogre: '召喚系魔法定位，提供學習進度與部分事件支援。',
-        tame_monster: '迷魅系魔法定位，提供學習進度與部分事件支援。',
-        lightning_storm: '高階雷電攻擊魔法。',
-        resurrection: '死亡時花費少量MP，以極低血量倖存；大幅減少隊友傷重撤退後，重新上場的冷卻時間。',
-        full_heal: '大量回復自身 HP，治癒量受魔法傷害加成影響。',
-        high_heal: '高級治癒術，妖精與高智流派的重要續戰手段。',
-        mid_heal: '中量回復自身 HP，治癒量受魔法傷害加成影響。',
-        call_lightning: '強力單體雷電攻擊魔法。',
-        str_buff: '提升力量，增加近戰輸出與負重感。',
-        detection: '偵測隱匿目標，主要用於挖出史巴托等隱藏怪。',
-        enchant_weapon: '提升武器魔法威力，使普攻更穩。',
-        tornado: '高階風系攻擊魔法。',
-        blizzard: '高階冰系攻擊魔法，對低血 Boss 有爆發機會。',
+        berserkers: '提升攻擊輸出，但須犧牲部分防禦力。',
+        weapon_break: '降低怪物的物理攻擊傷害。',
+        fire_arrow: '高階單體火屬性攻擊魔法。',
+        fireball: '中階火屬性攻擊魔法。',
+        summon_ogre: '召喚一名怪物隨從協助作戰。',
+        tame_monster: '有機會迷惑怪物，使其誤傷自己。',
+        lightning_storm: '高階雷屬性攻擊魔法。',
+        resurrection: '死亡時花費少量MP以極低血量倖存；大幅減少隊友傷重撤退後，重新上場的冷卻時間。',
+        full_heal: '大量回復 HP，治癒量受魔法傷害加成影響。',
+        high_heal: '中量回復 HP，治癒量受魔法傷害加成影響，妖精與高智流派的重要續戰手段。',
+        mid_heal: '小量回復 HP，治癒量受魔法傷害加成影響。',
+        call_lightning: '強力單體雷屬性攻擊魔法。',
+        str_buff: '提升力量，可增加近戰輸出。',
+        detection: '偵測隱匿目標，主要用於識破史巴托的潛伏。',
+        enchant_weapon: '提升武器魔法威力，增加額外傷害。',
+        tornado: '高階風屬性攻擊魔法。',
+        blizzard: '高階冰屬性攻擊魔法，對低血 Boss 有爆發機會。',
         greater_haste: '大幅提升攻擊速度。',
-        earth_prison: '土系控制攻擊魔法。',
-        quake: '高階土系攻擊魔法。',
+        earth_prison: '初階地屬性攻擊魔法。',
+        quake: '高階地屬系攻擊魔法。',
         cancel: '解除自身石化、昏迷、毒霧、武器破壞等部分異常狀態。',
         haste: '提升攻擊速度。',
-        fire_storm: '高階火系攻擊魔法，適合清高血量目標。',
-        greater_resurrection: '死亡時花費部分MP，以低血量倖存；進一步減少隊友傷重撤退後，重新上場的冷卻時間。'
+        fire_storm: '高階火屬性攻擊魔法，適合清高血量目標。',
+        greater_resurrection: '死亡時花費部分MP以低血量倖存；進一步減少隊友傷重撤退後，重新上場的冷卻時間。'
     };
     Object.keys(desc).forEach(id => { if (SPELLS[id] && !SPELLS[id].desc) SPELLS[id].desc = desc[id]; });
     GEM_EXCHANGES.kalip_high.rewards.push(
@@ -1584,11 +1584,11 @@ const REINCARNATION_BOSS_CONFIGS = [
         hitBonus: 50,
         expMult: 2,
         adenaMult: 2,
-        regenPer3Sec: 250,
-        standoffDuration: 3000,
-        standoffMsg: '【對峙】地獄死亡騎士的眼窩裡燃起魔焰，你明顯感到他的實力更為強大……戰鬥將在 3 秒後爆發！',
+        regenPer3Sec: 400,
+        standoffDuration: 4000,
+        standoffMsg: '【對峙】地獄死亡騎士輕蔑地望向你，眼窩裡燃起魔焰。戰鬥將在 3 秒後爆發！',
         extraDrops: [
-            { id: 'badge_dk_3', rate: 12 },
+            { id: 'badge_dk_3', rate: 100 },
             { id: 'book_greater_resurrection', rate: 1.5 }
         ]
     }
@@ -1656,7 +1656,7 @@ const MAPS = {
         { id: 'troll', name: '食人妖精', level: 22, hp: 250, ac: -6, exp: 485, atkSpeed: 2000, dice: '3d8+5', hitBonus: 3, weight: 78, adena: [46,359], drops: [{id:'battle_axe', rate: 2}, {id:'berserk_axe', rate: 1}, {id:'giant_axe', rate: 2}, {id:'armor_rattan', rate: 3}, {id:'book_fireball', rate: 0.5}, {id:'book_weapon_break', rate: 0.4}, {id:'book_fire_arrow', rate: 0.2}] },
         { id: 'troll_king', name: '食人妖精王', level: 30, hp: 400, ac: -13, exp: 901, atkSpeed: 2000, dice: '4d8+6', hitBonus: 5, weight: 70, adena: [153,254], drops: [{id:'book_str_buff', rate: 0.08}, {id:'crystal_dark_shadow_armor', rate: 0.05}, {id:'club', rate: 5}, {id:'battle_axe', rate: 2}, {id:'berserk_axe', rate: 1}, {id:'giant_axe', rate: 2}, {id:'helm_str_magic', rate: 0.2}, {id:'armor_rattan', rate: 3}, {id:'book_fireball', rate: 0.5}, {id:'book_weapon_break', rate: 0.4}, {id:'book_disease', rate: 0.1}, {id:'dagger_ori', rate: 0.1}] },
         { id: 'hellhound', name: '地獄犬', level: 24, hp: 120, ac: -20, exp: 577, atkSpeed: 2000, dice: '3d10+3', hitBonus: 3, weight: 76, adena: [102,173], drops: [{id:'crystal_elf_fire_weapon', rate: 0.05}, {id:'magic_staff', rate: 2}, {id:'book_fireball', rate: 0.5}, {id:'book_weapon_break', rate: 0.4}, {id:'book_immune', rate: 0.03}] },
-       { id: 'elite_black_knight_captain', name: '精銳黑騎士隊長', level: 38, hp: 3200, ac: -36, mr: 45, exp: 2450, atkSpeed: 1500, dice: '4d10+8', hitBonus: 12, isBoss: true, weight: 3, adena: [800,1200], spawnMsg: '騎士洞穴深處傳來沉重的鐵靴聲……精銳黑騎士隊長從黑暗中大步走出！', standoffMsg: '【對峙】精銳黑騎士隊長緩緩拔劍，頭盔裡冰冷的目光鎖定了你。你屏氣凝神，握緊了武器……', standoffDuration: 3500, magicProfile: { get curHp() { const m = typeof game !== 'undefined' && game.state && game.state.targetMonster; return (m && m.id === 'elite_black_knight_captain') ? m.hp : 3200; }, get text() { const hp = this.curHp; if (hp <= 480) return '戰意高漲「不會讓你阻礙肯恩大人！同歸於盡吧！」，狂舞揮劍發動【極限・滅殺斬】'; if (hp <= 1280) { const p2 = ['憤怒咆哮「受死吧，不知天高地厚的傢伙！」，猛力揮劍發動【滅殺斬】', '高聲怒吼「肯恩陛下之刃，無堅不摧！」，猛力揮劍發動【滅殺斬】']; return p2[Math.floor(Math.random() * p2.length)]; } const p1 = ['大喊「投降吧，冒險者！」，舉劍發動【裂地斬】', '冷笑「見證黑騎士隊長的實力！」，舉劍發動【裂地斬】']; return p1[Math.floor(Math.random() * p1.length)]; }, get dice() { const hp = this.curHp; return hp <= 480 ? '5d12+32' : (hp <= 1280 ? '4d12+24' : '3d12+16'); }, get chance() { const hp = this.curHp; return hp <= 480 ? 0.5 : (hp <= 1280 ? 0.4 : 0.3); } }, drops: [{id:'scroll_armor', rate: 20}, {id:'scroll_weapon', rate: 8}, {id:'sword_black_captain', rate: 1}, {id:'sword_red_knight', rate: 10}, {id:'shield_red_knight', rate: 10}, {id:'bandana_red_knight', rate: 10}, {id:'dagger_ori', rate: 1.8}, {id:'helm_str_magic', rate: 3}, {id:'book_str_buff', rate: 1.5}, {id:'sword_two_handed', rate: 10}, {id:'giant_axe', rate: 8}]}
+       { id: 'elite_black_knight_captain', name: '精銳黑騎士隊長', level: 38, hp: 3200, ac: -36, mr: 45, exp: 2450, atkSpeed: 1500, dice: '4d10+8', hitBonus: 12, isBoss: true, weight: 3, adena: [500,800], spawnMsg: '騎士洞穴深處傳來沉重的鐵靴聲……精銳黑騎士隊長從黑暗中大步走出！', standoffMsg: '【對峙】精銳黑騎士隊長緩緩拔劍，頭盔裡冰冷的目光鎖定了你。你屏氣凝神，握緊了武器……', standoffDuration: 3500, magicProfile: { get curHp() { const m = typeof game !== 'undefined' && game.state && game.state.targetMonster; return (m && m.id === 'elite_black_knight_captain') ? m.hp : 3200; }, get text() { const hp = this.curHp; if (hp <= 480) return '戰意高漲「不會讓你阻礙肯恩大人！同歸於盡吧！」，狂舞揮劍發動【極限・滅殺斬】'; if (hp <= 1280) { const p2 = ['憤怒咆哮「受死吧，不知天高地厚的傢伙！」，猛力揮劍發動【滅殺斬】', '高聲怒吼「肯恩陛下之刃，無堅不摧！」，猛力揮劍發動【滅殺斬】']; return p2[Math.floor(Math.random() * p2.length)]; } const p1 = ['大喊「投降吧，冒險者！」，舉劍發動【裂地斬】', '冷笑「見證黑騎士隊長的實力！」，舉劍發動【裂地斬】']; return p1[Math.floor(Math.random() * p1.length)]; }, get dice() { const hp = this.curHp; return hp <= 480 ? '5d12+32' : (hp <= 1280 ? '4d12+24' : '3d12+16'); }, get chance() { const hp = this.curHp; return hp <= 480 ? 0.5 : (hp <= 1280 ? 0.4 : 0.3); } }, drops: [{id:'scroll_armor', rate: 20}, {id:'scroll_weapon', rate: 8}, {id:'sword_black_captain', rate: 1}, {id:'sword_red_knight', rate: 10}, {id:'shield_red_knight', rate: 10}, {id:'bandana_red_knight', rate: 10}, {id:'dagger_ori', rate: 1.8}, {id:'helm_str_magic', rate: 3}, {id:'book_str_buff', rate: 1.5}, {id:'sword_two_handed', rate: 10}, {id:'giant_axe', rate: 8}]}
     ]},
     gludio_dungeon: { name: '古魯丁地監周邊', monsters: [
         { id: 'skeleton', name: '骷髏', level: 10, hp: 80, ac: 3, exp: 101, atkSpeed: 2000, dice: '1d8+4', isUndead: true, weight: 10, adena: [25,54], drops: [{id:'scimitar', rate: 1}, {id:'steel_helmet', rate: 1}, {id:'antic_cloak', rate: 1}, {id:'shield_large', rate: 3}, {id:'dagger_mithril', rate: 0.5}] },
@@ -1882,11 +1882,11 @@ Object.assign(ITEMS, {
 });
 
 Object.assign(SPELLS, {
-    elf_resist_magic: { id: 'elf_resist_magic', name: '魔法防禦', level: 1, type: 'buff', mp: 5, duration: 1200, classes: ['elf'], desc: '提高 MR +10，受到魔法傷害時再小幅減傷；Boss 魔法也有效。' },
+    elf_resist_magic: { id: 'elf_resist_magic', name: '魔法防禦', level: 1, type: 'buff', mp: 5, duration: 1200, classes: ['elf'], desc: '魔防 +10，受到魔法傷害時再小幅減傷；對Boss魔法也有效。' },
     elf_body_to_mind: { id: 'elf_body_to_mind', name: '心靈轉換', level: 2, type: 'mp_convert', mp: 0, hpCost: 8, mpGain: 2, classes: ['elf'], desc: '消耗 8 HP 轉換 2 MP，可在設定中作為自動回魔技能。' },
     elf_soul_to_mind: { id: 'elf_soul_to_mind', name: '魂體轉換', level: 3, type: 'mp_convert', mp: 0, hpCost: 50, mpGain: 15, classes: ['elf'], desc: '消耗 50 HP 轉換 15 MP，回魔效率較高但需注意血量安全。' },
     elf_triple_arrow: { id: 'elf_triple_arrow', name: '三重矢', level: 3, type: 'buff', mp: 10, duration: 600, classes: ['elf'], desc: '弓系強化。裝備弓時大幅提高命中，普攻增傷並追加三段魔力箭傷害。' },
-    elf_clear_mind: { id: 'elf_clear_mind', name: '淨化精神', level: 3, type: 'buff', mp: 10, duration: 1200, classes: ['elf'], desc: '提高精神 +3，增加最大 MP、回魔與抗魔表現。' },
+    elf_clear_mind: { id: 'elf_clear_mind', name: '淨化精神', level: 3, type: 'buff', mp: 10, duration: 1200, classes: ['elf'], desc: '精神 +3，強化最大 MP、回魔與抗魔。' },
     elf_fire_weapon: { id: 'elf_fire_weapon', name: '火焰武器', level: 3, type: 'buff', mp: 12, duration: 1200, classes: ['elf'], desc: '提高武器傷害 +2；裝備近戰武器時依 INT/魔攻追加火焰傷害。' },
     elf_wind_shot: { id: 'elf_wind_shot', name: '風之神射', level: 3, type: 'buff', mp: 12, duration: 1200, classes: ['elf'], desc: '弓系強化。裝備弓時命中 +5、傷害 +3，提升遠距掛機效率。' },
     elf_earth_skin: { id: 'elf_earth_skin', name: '大地防護', level: 3, type: 'buff', mp: 12, duration: 1200, classes: ['elf'], desc: '提高防禦力 AC -6，適合承受物理攻擊與穩定掛機。' },
@@ -1895,19 +1895,19 @@ Object.assign(SPELLS, {
     elf_elemental_fire: { id: 'elf_elemental_fire', name: '烈焰之魂', level: 4, type: 'buff', mp: 22, duration: 1200, classes: ['elf'], desc: '妖精四階魔法，40級可用。近戰命中時有機率追加火焰魔法傷害。' },
     elf_dance_of_fire: { id: 'elf_dance_of_fire', name: '舞躍之火', level: 4, type: 'buff', mp: 18, duration: 900, classes: ['elf'], desc: '妖精四階魔法，40級可用。只在裝備近戰武器時提高攻擊速度。' },
     de_enchant_venom: { id: 'de_enchant_venom', name: '附加劇毒', level: 1, type: 'buff', mp: 8, duration: 1200, classes: ['dark_elf'], desc: '黑妖近戰命中時有機率追加毒傷與爆裂傷害，血量越低觸發收益越高。' },
-    de_shadow_armor: { id: 'de_shadow_armor', name: '暗影防護', level: 1, type: 'buff', mp: 10, duration: 1200, classes: ['dark_elf'], desc: '提高防禦 AC -2、DR +1，並小幅降低受到的魔法傷害。' },
+    de_shadow_armor: { id: 'de_shadow_armor', name: '暗影防護', level: 1, type: 'buff', mp: 10, duration: 1200, classes: ['dark_elf'], desc: '防禦力-2、傷害減免+1，並小幅降低受到的魔法傷害。' },
     de_burning_spirit: { id: 'de_burning_spirit', name: '燃燒鬥志', level: 2, type: 'buff', mp: 20, duration: 600, classes: ['dark_elf'], desc: '傷害 +3；近戰爆擊或高擲骰時吸血並追加反噬傷害，低血時更強。' },
-    de_shadow_fang: { id: 'de_shadow_fang', name: '暗影之牙', level: 2, type: 'buff', mp: 20, duration: 1200, classes: ['dark_elf'], desc: '提高武器傷害 +5，是黑妖穩定普攻輸出的核心增益。' },
+    de_shadow_fang: { id: 'de_shadow_fang', name: '暗影之牙', level: 2, type: 'buff', mp: 20, duration: 1200, classes: ['dark_elf'], desc: '使武器傷害 +5，是黑妖穩定普攻輸出的核心增益。' },
     de_uncanny_dodge: { id: 'de_uncanny_dodge', name: '暗影閃避', level: 3, type: 'buff', mp: 25, duration: 600, classes: ['dark_elf'], desc: '提高迴避 ER +10，並有機率完全閃避魔法傷害；低血時機率上升。' },
     de_double_break: { id: 'de_double_break', name: '雙重破壞', level: 3, type: 'buff', mp: 30, duration: 600, classes: ['dark_elf'], desc: '雙刀限定爆發核心。命中時有機率傷害翻倍，對 Boss 近戰還追加命中與破防收益。' },
-    de_armor_break: { id: 'de_armor_break', name: '破壞盔甲', level: 4, type: 'buff', mp: 45, duration: 600, classes: ['dark_elf'], desc: '40級可用。爪/雙刀對 Boss 近戰時可觸發破甲、追加傷害；閃避時也會反擊。' },
-    de_dress_mighty: { id: 'de_dress_mighty', name: '力量提升', level: 3, type: 'buff', mp: 25, duration: 1200, classes: ['dark_elf'], desc: '提高力量 +2 並增加傷害 +2，強化黑妖近戰輸出。' },
-    knight_shock_stun: { id: 'knight_shock_stun', name: '衝擊之暈', level: 3, type: 'attack', mp: 15, duration: 3, classes: ['knight'], desc: '雙手近戰武器限定攻擊技。一般怪會被震暈；Boss 改為短暫打斷並破甲。' },
+    de_armor_break: { id: 'de_armor_break', name: '破壞盔甲', level: 4, type: 'buff', mp: 45, duration: 600, classes: ['dark_elf'], desc: '40級可用。鋼爪/雙刀對 Boss 近戰時可觸發破甲、追加傷害；閃避時也會反擊。' },
+    de_dress_mighty: { id: 'de_dress_mighty', name: '力量提升', level: 3, type: 'buff', mp: 25, duration: 1200, classes: ['dark_elf'], desc: '力量 +2 ，且額外傷害 +2，強化近戰輸出。' },
+    knight_shock_stun: { id: 'knight_shock_stun', name: '衝擊之暈', level: 3, type: 'attack', mp: 15, duration: 3, classes: ['knight'], desc: '雙手近戰武器限定攻擊技能。一般小怪會被擊暈；Boss 改為短暫打斷並破甲。' },
     knight_reduction_armor: { id: 'knight_reduction_armor', name: '增幅防禦', level: 3, type: 'buff', mp: 10, duration: 1200, classes: ['knight'], desc: '裝備盾牌時追加 AC 與減傷。' },
-    knight_solid_carriage: { id: 'knight_solid_carriage', name: '堅固防護', level: 3, type: 'buff', mp: 15, duration: 600, classes: ['knight'], desc: '單手武器加盾牌時追加 DR 與 MR。' },
+    knight_solid_carriage: { id: 'knight_solid_carriage', name: '堅固防護', level: 3, type: 'buff', mp: 15, duration: 600, classes: ['knight'], desc: '單手武器加盾牌時追加傷害減免與魔防。' },
     knight_counter_barrier: { id: 'knight_counter_barrier', name: '反擊屏障', level: 3, type: 'buff', mp: 20, duration: 600, classes: ['knight'], desc: '雙手近戰武器限定，受擊時有機率反擊。' },
     knight_shield_bash: { id: 'knight_shield_bash', name: '盾擊', level: 3, type: 'attack', mp: 8, duration: 6, classes: ['knight'], desc: '單手武器加盾牌限定，造成小傷害並降低怪物命中與攻擊節奏；Boss效果減弱。' },
-    knight_sword_shield_mastery: { id: 'knight_sword_shield_mastery', name: '劍盾精通', level: 3, type: 'passive', classes: ['knight'], desc: '單手武器加盾牌時提升命中、DR、MR與盾牌AC。' }
+    knight_sword_shield_mastery: { id: 'knight_sword_shield_mastery', name: '劍盾精通', level: 3, type: 'passive', classes: ['knight'], desc: '持單手武器及盾牌時，提升命中、傷害減免、防禦力與魔防。' }
 });
 
 Object.assign(MAPS, {
@@ -2654,7 +2654,7 @@ const DICKLE_TOWER_OF_INSOLENCE_090 = (() => {
         boots_cougar: { name: '庫格長靴', type: 'boots', safe: 4, ac: -4, dex: 1, hit: 2, dropRate: 0.03, legendary: true, desc: '輕巧的戰靴，穿上後腳步猶如獵豹般無聲迅捷。' },
         crown_mummy_lord: { name: '木乃伊王冠', type: 'helmet', safe: 4, ac: -5, mr: 8, dr: 1, dropRate: 0.028, legendary: true, desc: '歷經千年仍燦爛完好的黃金王冠，為抵禦刺客而做得十分堅固。' },
         amulet_iris: { name: '艾莉絲項鍊', type: 'amulet', safe: 0, ac: -1, int: 2, mp: 80, mpRegen: 4, mr: 10, dropRate: 0.025, legendary: true, desc: '艾莉絲珍愛的項鍊，當中藏放有父親的照片。' },
-        sword_knight_vald: { name: '騎士范德之劍', type: 'weapon', hands: 2, speed: 1050, safe: 6, dice: '1d24', hit: 5, dmg: 6, dropRate: 0.022, legendary: true, classes: ['knight'], desc: '沉重的佩劍，彷彿寄託著范德對君王的絕對忠誠，以及對愛女的無盡思念。' },
+        sword_knight_vald: { name: '騎士范德之劍', type: 'weapon', hands: 2, speed: 1050, safe: 6, dice: '1d24', hit: 5, dmg: 6, dropRate: 0.022, legendary: true, classes: ['knight'], desc: '騎士范德沉重的佩劍，彷彿寄託著對君王的絕對忠誠，及對愛女的無盡思念。' },
         staff_lich: { name: '巫妖魔杖', type: 'weapon', hands: 1, speed: 1000, safe: 6, dice: '1d6', hit: 1, mDmg: 5, mp: 60, mpRegen: 6, dropRate: 0.018, legendary: true, classes: ['wizard'], desc: '以骸骨與魔晶打造的邪惡魔杖，似乎呢喃著不祥的低語……。' },
         robe_lich: { name: '巫妖長袍', type: 'armor', safe: 4, ac: -10, int: 2, mp: 120, mpRegen: 14, mDmg: 3, mr: 12, dropRate: 0.018, legendary: true, classes: ['wizard'], desc: '散發妖異氣息的暗紫法袍，能賜與穿戴者禁忌的強大力量。' },
         scythe_reaper: { name: '死神鐮刀', type: 'weapon', hands: 2, speed: 1100, safe: 6, dice: '1d28', hit: 6, dmg: 8, dropRate: 0.012, legendary: true, classes: ['knight','dark_elf'], desc: '死神持有的終焉殺器，斬落之際，彷彿能聽到無數靈魂的哀號。' }
@@ -4123,7 +4123,7 @@ else if (type === 'skill-wizard') color = 'c-skill-wizard';
                     { id: 'boots_shadow', slots: ['boots'] }
                 ]
             },
-       // 👑【第 9 套・神諭】D 神的永恆共鳴（名稱完全咬合金色 Buff，啟動即亮金框！）
+       // 👑【神諭】D 神的永恆共鳴（名稱完全咬合金色 Buff，啟動即亮金框！）
             {
                 name: 'D 神的永恆共鳴',
                 bonus: (this.state.level >= 35) 
