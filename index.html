@@ -175,7 +175,13 @@
                     <span>角色狀態</span>
                     <button id="btn-toggle-player-status" class="panel-toggle" onclick="game.togglePlayerStatus()">展開玩家</button>
                 </div>
-                <div class="text-xl mb-2">等級 <span id="ui-level" class="c-warn font-bold">1</span> <span id="ui-class" class="c-info text-base ml-2">騎士</span></div>
+                <div class="text-xl mb-2 flex flex-wrap items-center gap-x-2 gap-y-1 relative">
+                    <div>等級 <span id="ui-level" class="c-warn font-bold">1</span> <span id="ui-class" class="c-info text-base ml-1">騎士</span></div>
+                    <div id="ui-title-dropdown-wrap" class="relative hidden inline-block ml-2">
+                        <button type="button" id="btn-title-dropdown" onclick="game.toggleTitleDropdown(event)" onmouseenter="game.showCurrentTitleTooltip(this)" onmouseleave="game.hideTitleTooltip()" class="px-2.5 py-0.5 rounded text-sm font-bold border transition-colors cursor-pointer flex items-center gap-1"></button>
+                        <div id="title-dropdown-menu" class="hidden absolute left-0 top-full mt-1 w-64 bg-gray-950 border border-yellow-600/80 rounded-lg shadow-2xl z-50 p-1.5 space-y-1"></div>
+                    </div>
+                </div>
                 <div class="space-y-2 mb-4">
                     <div class="flex items-center">體力:<div class="bar-container flex-1"><div class="bar-fill hp" id="ui-hp-bar" style="width: 100%;"></div><span class="bar-text" id="ui-hp-text">12/12</span></div></div>
                     <div class="flex items-center">魔力:<div class="bar-container flex-1"><div class="bar-fill mp" id="ui-mp-bar" style="width: 100%;"></div><span class="bar-text" id="ui-mp-text">10/10</span></div></div>
@@ -788,11 +794,18 @@
                 </div>
                 <select id="map-select" class="bg-black c-sys border border-gray-600 py-1 px-2 rounded outline-none cursor-pointer min-w-0" onchange="game.changeMap(this.value)"></select>
             </div>
-            <div class="panel-border p-5 flex-shrink-0 text-center min-h-[110px] flex flex-col justify-center rounded-md bg-gray-900">
-                <div id="target-name" class="c-err font-bold text-2xl mb-4">尋找目標中...</div>
-                <div class="flex items-center justify-center">
-                    <span class="mr-3 c-sys">體力:</span>
-                    <div class="bar-container w-full max-w-[200px] hidden" id="target-hp-container"><div class="bar-fill hp" id="target-hp-bar" style="width: 100%;"></div></div>
+            <div id="target-card-box" class="panel-border p-4 flex-shrink-0 min-h-[110px] flex flex-col justify-center rounded-md bg-gray-900">
+                <div id="target-main-display" class="text-center flex flex-col items-center">
+                    <div id="target-name" class="c-err font-bold text-2xl mb-4">尋找目標中...</div>
+                    <div id="target-hp-row" class="flex items-center justify-center w-full gap-2">
+                        <span id="target-hp-label" class="mr-1 c-sys shrink-0">體力:</span>
+                        <div class="bar-container w-full max-w-[200px] hidden" id="target-hp-container"><div class="bar-fill hp" id="target-hp-bar" style="width: 100%;"></div></div>
+                        <span id="target-hp-pct" class="hidden text-xs font-bold text-white shrink-0 w-10 text-right">100%</span>
+                    </div>
+                </div>
+                <div id="battle-enemies-wrap" class="hidden mt-3 pt-2 border-t border-gray-800 space-y-1.5">
+                    <div class="text-xs text-gray-300 text-center font-bold tracking-widest">－ 場上敵人 －</div>
+                    <div id="battle-enemies-list" class="space-y-1"></div>
                 </div>
             </div>
             <div class="panel-border p-4 flex-shrink-0 flex flex-col rounded-md">
@@ -1273,6 +1286,7 @@ const SPELLS = {
     tame_monster: { id: 'tame_monster', name: '迷魅術', level: 5, type: 'buff', mp: 30, duration: 3600 },
     lightning_storm: { id: 'lightning_storm', name: '雷霆風暴', level: 9, type: 'attack', mp: 48, dice: '1d18' },
     resurrection: { id: 'resurrection', name: '返生術', level: 8, type: 'passive' },
+    greater_resurrection: { id: 'greater_resurrection', name: '終極返生術', level: 10, type: 'passive' },
     full_heal: { id: 'full_heal', name: '體力回復術', level: 7, type: 'heal', mp: 35, healBase: 70 },
     high_heal: { id: 'high_heal', name: '高級治癒術', level: 5, type: 'heal', mp: 20, healBase: 50 },
     mid_heal: { id: 'mid_heal', name: '中級治癒術', level: 3, type: 'heal', mp: 11, healBase: 30 },
@@ -1507,13 +1521,76 @@ const ACHIEVEMENTS = [
     { id: 'codex_10', name: '圖鑑翻開了', desc: '取得 10 種不同物品。', reward: { passive: { expRate: 0.01 }, adena: 10000 }, check: g => g.getObtainedItemVarietyCount() >= 10, progress: g => [g.getObtainedItemVarietyCount(), 10] },
     { id: 'codex_50', name: '背包有故事', desc: '取得 50 種不同物品。', reward: { passive: { hp: 15, mp: 15 }, items: [{ id: 'gem_quality_diamond', count: 2 }] }, check: g => g.getObtainedItemVarietyCount() >= 50, progress: g => [g.getObtainedItemVarietyCount(), 50] },
     { id: 'codex_100', name: '收藏家的眼神', desc: '取得 100 種不同物品。', reward: { passive: { dropRate: 0.03 }, items: [{ id: 'gem_high_diamond', count: 1 }] }, check: g => g.getObtainedItemVarietyCount() >= 100, progress: g => [g.getObtainedItemVarietyCount(), 100] },
+    { id: 'weapon_master', name: '武器大師', desc: '累計獲得 30 種不同的武器。', reward: { title: '武器大師' }, check: g => g.getObtainedWeaponVarietyCount() >= 30, progress: g => [g.getObtainedWeaponVarietyCount(), 30] },
     { id: 'map_complete_1', name: '一張地圖的答案', desc: '完成任一地圖進度。', reward: { passive: { expRate: 0.01 }, items: [{ id: 'scroll_armor', count: 2 }] }, check: g => g.getCompletedMapCount() >= 1, progress: g => [g.getCompletedMapCount(), 1] },
     { id: 'map_complete_3', name: '路線開始清楚', desc: '完成 3 張地圖進度。', reward: { passive: { hp: 20, ac: 1, expRate: 0.02 }, items: [{ id: 'kalip_weapon_fragment', count: 8 }] }, check: g => g.getCompletedMapCount() >= 3, progress: g => [g.getCompletedMapCount(), 3] },
+    { id: 'explorer', name: '探險家', desc: '完成 20 張地圖進度。', reward: { title: '探險家' }, check: g => g.getCompletedMapCount() >= 20, progress: g => [g.getCompletedMapCount(), 20] },
     { id: 'hidden_valley_graduate', name: '隱谷畢業生', desc: '離開隱藏之谷的保護期。', reward: { passive: { hp: 10 }, adena: 6000 }, check: g => g.state.level > 13 || g.getMapKillCount('hidden_valley') >= 80, progress: g => [g.state.level > 13 || g.getMapKillCount('hidden_valley') >= 80 ? 1 : 0, 1] },
     { id: 'death_knight_down', name: '黑色傳說倒下', desc: '擊敗死亡騎士。', reward: { passive: { dmg: 1, hit: 1 }, items: [{ id: 'scroll_weapon', count: 2 }] }, check: g => g.getMonsterKillCount('death_knight') >= 1, progress: g => [g.getMonsterKillCount('death_knight'), 1] },
     { id: 'dragon_challenger', name: '龍息之下仍前進', desc: '擊敗任一龍族頂級 Boss。', reward: { passive: { ac: 1, dr: 2, mr: 5 }, items: [{ id: 'scroll_armor_blessed', count: 1 }] }, check: g => ['antaras','fafurion','valakas','lindvior'].some(id => g.getMonsterKillCount(id) >= 1), progress: g => [['antaras','fafurion','valakas','lindvior'].filter(id => g.getMonsterKillCount(id) >= 1).length, 1] },
     { id: 'forgotten_island_steps', name: '被遺忘之地有腳印', desc: '在遺忘之島累積擊敗 50 隻怪物。', reward: { passive: { hp: 20, mp: 10 }, items: [{ id: 'ancient_scroll', count: 1 }] }, check: g => g.getMapKillCount('forgotten_island') >= 50, progress: g => [g.getMapKillCount('forgotten_island'), 50] },
-    { id: 'wall_headbutt_master', hidden: true, name: '空氣牆上的頭槌大師', desc: '轉生後於 13 級前撞擊隱藏之谷空氣牆累計 10 次。', reward: { passive: { ac: 3, dr: 1 } }, check: g => (g.state.escapeAttemptCount || 0) >= 10, progress: g => [Math.min(10, g.state.escapeAttemptCount || 0), 10] }
+    { id: 'wall_headbutt_master', hidden: true, name: '空氣牆上的頭槌大師', desc: '轉生後於 13 級前撞擊隱藏之谷空氣牆累計 10 次。', reward: { passive: { ac: 3 }, title: '我是鐵頭功' }, check: g => (g.state.escapeAttemptCount || 0) >= 10, progress: g => [Math.min(10, g.state.escapeAttemptCount || 0), 10] },
+    
+];
+
+const TITLES = {
+    code_breaker: {
+        id: 'code_breaker',
+        name: '破碼者',
+        effectDesc: '掉寶率 × 1.08倍',
+        sourceDesc: '重遇神秘Ｄ神時，交還完整Ｄ神套裝',
+        colorClass: 'text-amber-300 border-amber-500/80 bg-amber-950/60',
+        bonus: { dropRateMult: 1.08 },
+        isUnlocked: g => !!g.state.hasCodeBreakerTitle
+    },
+    wall_headbutt_master: {
+        id: 'wall_headbutt_master',
+        name: '我是鐵頭功',
+        effectDesc: '傷害減免+2',
+        sourceDesc: '解鎖隱藏成就【空氣牆上的頭槌大師】',
+        colorClass: 'text-emerald-300 border-emerald-500/80 bg-emerald-950/60',
+        bonus: { dr: 2 },
+        isUnlocked: g => !!g.state.adventure?.achievements?.['wall_headbutt_master']
+    },
+    weapon_master: {
+        id: 'weapon_master',
+        name: '武器大師',
+        effectDesc: '額外傷害 +5',
+        sourceDesc: '解鎖成就【武器大師】',
+        colorClass: 'text-sky-300 border-sky-500/80 bg-sky-950/60',
+        bonus: { dmg: 5 },
+        isUnlocked: g => !!g.state.adventure?.achievements?.['weapon_master']
+    },
+    explorer: {
+        id: 'explorer',
+        name: '探險家',
+        effectDesc: 'HP +10 / MP +10 / 回血 +1 / 回魔 +1',
+        sourceDesc: '解鎖成就【探險家】',
+        colorClass: 'text-purple-300 border-purple-500/80 bg-purple-950/60',
+        bonus: { hp: 10, mp: 10, hpRegen: 1, mpRegen: 1 },
+        isUnlocked: g => !!g.state.adventure?.achievements?.['explorer']
+    }
+};
+
+const REINCARNATION_BOSS_CONFIGS = [
+    {
+        id: 'death_knight',
+        name: '地獄死亡騎士',
+        hpMult: 15,
+        acBonus: -30,
+        mr: 80,
+        extraFlatDmg: 150,
+        hitBonus: 50,
+        expMult: 2,
+        adenaMult: 2,
+        regenPer3Sec: 250,
+        standoffDuration: 3000,
+        standoffMsg: '【對峙】地獄死亡騎士的眼窩裡燃起魔焰，你明顯感到他的實力更為強大……戰鬥將在 3 秒後爆發！',
+        extraDrops: [
+            { id: 'badge_dk_3', rate: 12 },
+            { id: 'book_greater_resurrection', rate: 1.5 }
+        ]
+    }
 ];
 
 const PETS = {
@@ -1745,6 +1822,9 @@ Object.assign(ITEMS, {
     d_god_armor: { name: '神秘D神的百鍊盔甲', type: 'armor', safe: 0, canEnchant: false, price: 100000, sellPrice: 100000, ac: -25, hp: 150, int: 3, obtainDesc: '等級達到 13 級抵達銀騎士村時，由【神秘 D 神】親自賜予（全遊戲唯一，非怪物掉落）。', getDynamicStats: function(level) { const r = typeof getDGodRatio === 'function' ? getDGodRatio(level) : (level >= 35 ? 0.08 : 1.0); const intBonus = level < 20 ? 3 : (level < 27 ? 2 : (level < 35 ? 1 : 0)); return { ac: Math.min(-2, Math.round(-25 * r)), hp: Math.max(10, Math.round(150 * r)), int: intBonus }; }, desc: `神秘D神打造的鎧甲，賦予鋼鐵庇護與智慧之光，但隨著持有者實力增強，神力也會逐漸消散 (隨等級提升而變弱)。【神之造物：不可強化】\n✧「賣力扶持著你向前的，必定值得你善加對待。」` },
     d_god_gloves: { name: '神秘D神的無量手套', type: 'gloves', safe: 0, canEnchant: false, price: 100000, sellPrice: 70000, ac: -10, dex: 3, obtainDesc: '等級達到 13 級抵達銀騎士村時，由【神秘 D 神】親自賜予（全遊戲唯一，非怪物掉落）。', getDynamicStats: function(level) { const r = typeof getDGodRatio === 'function' ? getDGodRatio(level) : (level >= 35 ? 0.1 : 1.0); const dexBonus = level < 20 ? 3 : (level < 27 ? 2 : (level < 35 ? 1 : 0)); return { ac: Math.min(-1, Math.round(-10 * r)), dex: dexBonus }; }, desc: `神秘D神賜予的手套，提供防禦與敏捷加成，但隨著持有者實力增強，神力也會逐漸消散 (隨等級提升而變弱)。【神之造物：不可強化】\n✧「掉頭不顧只是一時，悔不再來卻是永遠。」` },
     reborn_badge: { name: '【一階・輪迴者徽章】', type: 'badge', desc: '初入輪迴的證明，閃耀著平穩而堅定的光芒。', price: 0, sellPrice: 0, isRebornBadge: true, canSell: false },
+    badge_dk_3: { name: '死騎徽章 LV.3', type: 'badge', tier: 3, nextTierId: 'badge_dk_4', atkSpeedBonus: 0.05, str: 1, dmg: 2, sellPrice: 1500, source: '輪迴模式：地獄死亡騎士' },
+    badge_dk_4: { name: '死騎徽章 LV.4', type: 'badge', tier: 4, nextTierId: 'badge_dk_5', atkSpeedBonus: 0.08, str: 2, dmg: 4, sellPrice: 4500, source: '使用死騎徽章 LV.3合成' },
+    badge_dk_5: { name: '死騎徽章 LV.5', type: 'badge', tier: 5, atkSpeedBonus: 0.12, str: 3, dmg: 7, sellPrice: 13500, source: '使用死騎徽章 LV.４合成' },
     bandana_red_knight: { name: '紅騎士頭巾', type: 'helmet', safe: 6, ac: -1, mr: 3, hp: 20, dropRate: 0.2, classes: ['knight'], desc: '深紅色的騎士頭巾，象徵著紅騎士團的勇氣與團結精神。' },
     book_apprentice_wizard: { name: '見習魔導之書', type: 'shield', safe: 4, ac: 0, mp: 30, mpRegen: 2, dropRate: 0.7, classes: ['wizard'], desc: '中階法師冒險者使用的防禦魔法書，但未能擋下精銳黑騎士隊長的劍...' },
     helm_shadow_mask: { name: '影子面具', type: 'helmet', safe: 6, ac: -2, hp: 30, dr: 1, er: 3, dropRate: 0.7, classes: ['dark_elf'], desc: '中階黑暗妖精冒險者使用的面罩，隱隱散發著深邃的暗影氣息。' },
@@ -1796,7 +1876,8 @@ Object.assign(ITEMS, {
     book_knight_solid_carriage: { name: '技術書(堅固防護)', type: 'book', spellId: 'knight_solid_carriage' },
     book_knight_counter_barrier: { name: '技術書(反擊屏障)', type: 'book', spellId: 'knight_counter_barrier' },
     book_knight_shield_bash: { name: '技術書(盾擊)', type: 'book', spellId: 'knight_shield_bash' },
-    book_knight_sword_shield_mastery: { name: '技術書(劍盾精通)', type: 'book', spellId: 'knight_sword_shield_mastery' }
+    book_knight_sword_shield_mastery: { name: '技術書(劍盾精通)', type: 'book', spellId: 'knight_sword_shield_mastery' },
+    book_greater_resurrection: { name: '魔法書 (終極返生術)', type: 'book', spellId: 'greater_resurrection', classes: ['wizard'], price: 250000, sellPrice: 50000, desc: '更加強大的返生咒術，使隊友重傷撤退時經驗僅損失2%，且重新召喚隊友上場的冷卻縮短至 8 秒。' },
 });
 
 Object.assign(SPELLS, {
@@ -2944,7 +3025,11 @@ const game = {
             escapeAttemptCount: parseInt(this.state.escapeAttemptCount) || 0,
             wallPenaltyStats: this.state.wallPenaltyStats || { str: 0, dex: 0, con: 0, int: 0, wis: 0 },
             unlockedBadges: Array.isArray(this.state.unlockedBadges) ? this.state.unlockedBadges : [],
-            worldMode: this.state.worldMode === 'reincarnation' ? 'reincarnation' : 'normal'
+            worldMode: this.state.worldMode === 'reincarnation' ? 'reincarnation' : 'normal',
+            dropRateMultiplier: Number(this.state.dropRateMultiplier) || 1.0,
+            hasCodeBreakerTitle: !!this.state.hasCodeBreakerTitle,
+            equippedTitleId: this.state.equippedTitleId || null,
+            companionGlobalCooldownUntil: Math.max(0, parseInt(this.state.companionGlobalCooldownUntil) || 0),
         };
     },
     saveGame: function() {
@@ -3109,6 +3194,7 @@ const game = {
                 }
                 this.state.activeCompanion = savedData.activeCompanion && this.state.companions[savedData.activeCompanion] ? savedData.activeCompanion : null;
                 this.ensureCompanionState();
+                this.state.companionGlobalCooldownUntil = Math.max(0, parseInt(savedData.companionGlobalCooldownUntil) || 0);
                 this.state.buybackItems = Array.isArray(savedData.buybackItems) ? savedData.buybackItems : [];
                 this.state.buybackSeq = Math.max(0, parseInt(savedData.buybackSeq) || 0);
                 this.ensureBuybackState();
@@ -3134,6 +3220,9 @@ const game = {
                 }
                 this.state.worldMode = (this.state.rebornCount >= 1 && savedData.worldMode === 'reincarnation') ? 'reincarnation' : 'normal';
                 if (typeof this.updateWorldModeUI === 'function') this.updateWorldModeUI();
+                this.state.hasCodeBreakerTitle = !!savedData.hasCodeBreakerTitle;
+                this.state.dropRateMultiplier = Math.max(1.0, Number(savedData.dropRateMultiplier) || 1.0);
+                this.state.equippedTitleId = (savedData.equippedTitleId && typeof TITLES !== 'undefined' && TITLES[savedData.equippedTitleId]) ? savedData.equippedTitleId : null;
                 this.state.escapeAttemptCount = Math.max(0, parseInt(savedData.escapeAttemptCount) || 0);
                 this.state.wallPenaltyStats = (savedData.wallPenaltyStats && typeof savedData.wallPenaltyStats === 'object')
                     ? { ...savedData.wallPenaltyStats }
@@ -3153,6 +3242,7 @@ const game = {
 
                 this.state.buffs = {}; 
                 this.state.targetMonster = null;
+                if (typeof this.clearBattleMinions === 'function') this.clearBattleMinions();
                 this.state.zombieTick = 0;
                 this.state.monsterSpecialTick = 0;
                 this.state.autoMpSkillCd = 0;
@@ -3357,18 +3447,27 @@ else if (type === 'skill-wizard') color = 'c-skill-wizard';
             }
         }
     },
+
     hasObtainedItem: function(itemId) {
         this.ensureAdventureState();
         return !!this.state.adventure.obtainedItems[itemId];
     },
+
     getObtainedItemVarietyCount: function() {
         this.ensureAdventureState();
         return Object.keys(this.state.adventure.obtainedItems).filter(id => ITEMS[id] && !this.isRemovedSystemItem(id)).length;
     },
+
+    getObtainedWeaponVarietyCount: function() {
+        this.ensureAdventureState();
+        return Object.keys(this.state.adventure.obtainedItems).filter(id => ITEMS[id] && ITEMS[id].type === 'weapon' && !this.isRemovedSystemItem(id)).length;
+    },
+
     getObtainedLegendaryCount: function() {
         this.ensureAdventureState();
         return Object.keys(this.state.adventure.obtainedItems).filter(id => ITEMS[id] && ITEMS[id].legendary).length;
     },
+
     recordMonsterKill: function(mapId, monster, count = 1, silent = false) {
         if (!mapId || !monster) return;
         this.ensureAdventureState();
@@ -3528,10 +3627,13 @@ else if (type === 'skill-wizard') color = 'c-skill-wizard';
     getAchievementExpMultiplier: function() {
         return 1 + Math.max(0, this.getAchievementPassiveBonuses().expRate || 0);
     },
+
     applyAchievementDropBonus: function(rate) {
         let bonus = Math.max(0, this.getAchievementPassiveBonuses().dropRate || 0);
-        return Math.min(100, Math.max(0, Number(rate) || 0) * (1 + bonus));
+        let titleMult = Math.max(1, Number(this.getEquippedTitleBonuses?.().dropRateMult) || 1);
+        return Math.min(100, Math.max(0, Number(rate) || 0) * (1 + bonus) * titleMult);
     },
+
     getShopDiscountRate: function() {
         return Math.min(0.25, Math.max(0, this.getAchievementPassiveBonuses().shopDiscount || 0));
     },
@@ -3550,15 +3652,18 @@ else if (type === 'skill-wizard') color = 'c-skill-wizard';
         });
         this.renderShopBulkBuy();
     },
+
     getAchievementRewardText: function(reward) {
         if (!reward) return '情緒價值 +1';
         let parts = [];
         let passiveText = this.getAchievementPassiveText(reward.passive);
         if (passiveText) parts.push(`永久 ${passiveText}`);
+        if (reward.title) parts.push(`稱號：【${reward.title}】`);
         if (reward.adena) parts.push(`${reward.adena.toLocaleString()} 金幣`);
         if (reward.items) reward.items.forEach(row => parts.push(`${ITEMS[row.id]?.name || row.id} x${row.count || 1}`));
         return parts.length ? parts.join('、') : '情緒價值 +1';
     },
+
     grantAchievementReward: function(reward) {
         if (!reward) return;
         if (reward.adena) this.state.adena += reward.adena;
@@ -5028,6 +5133,7 @@ else if (type === 'skill-wizard') color = 'c-skill-wizard';
                 }
                 this.logCombat(`${petName} 撕裂 ${target.name} 的防禦，使其破甲 ${target.debuffs.armor_break} 秒。`, 'success');
             }
+            dmg = Math.max(1, Math.floor(dmg * this.getEnemyMinionDamageMultiplier()));
             this.logCombat(`${petName} 攻擊 ${target.name}，造成 ${dmg} 點傷害。`, 'success');
         }
 
@@ -5140,38 +5246,21 @@ else if (type === 'skill-wizard') color = 'c-skill-wizard';
         if (!this.isElfMeleeWeaponStyle()) return 0;
         return Math.min(0.5, 0.22 + this.getMagicPenetrationRate() * 0.75 + Math.max(0, this.state.level - 40) * 0.002);
     },
+
     canUseSpellForClass: function(spellId) {
         let spell = SPELLS[spellId];
         return !!spell && (!spell.classes || spell.classes.includes(this.state.classId));
     },
-    getSpellRequiredLevel: function(spellId) {
-        let spell = SPELLS[spellId];
-        if (!spell) return 999;
-        let cls = this.getClassDef();
-        if (this.state.classId === 'wizard' && spellId === 'light_arrow') return 1;
-        if (spell.classes && spell.classes.includes('elf')) return spell.level * (cls.classMagicLevelStep || 10);
-        if (spell.classes && spell.classes.includes('dark_elf')) return spell.level * (cls.classMagicLevelStep || 15);
-        if (spell.classes && spell.classes.includes('knight')) return spell.level * (cls.classMagicLevelStep || 10);
-        if (this.state.classId === 'knight') return spell.level * (cls.magicLevelStep || 40);
-        return spell.level * (cls.magicLevelStep || 4);
-    },
-    getSpellMaxLevelForClass: function(spellId) {
-        let spell = SPELLS[spellId];
-        let cls = this.getClassDef();
-        if (!spell) return 0;
-        if (spell.classes && spell.classes.includes('elf')) return 6;
-        if (spell.classes && spell.classes.includes('dark_elf')) return 4;
-        if (spell.classes && spell.classes.includes('knight')) return 5;
-        return cls.magicMaxLevel || cls.spellMaxLevel || 1;
-    },
-     adjustStat: function(stat, amount) {
+    
+    adjustStat: function(stat, amount) {
         if (!this.hasPickedCreateClass) return;
         let minStats = this.getClassDef().baseStats;
         if(amount > 0 && this.state.createPoints > 0 && this.state.baseStats[stat] < 20) { this.state.baseStats[stat]++; this.state.createPoints--; } 
         else if(amount < 0 && this.state.baseStats[stat] > minStats[stat]) { this.state.baseStats[stat]--; this.state.createPoints++; }
         this.updateCreateUI();
     },
-     updateCreateUI: function() {
+
+    updateCreateUI: function() {
         const picked = !!this.hasPickedCreateClass;
         const imgEl = document.getElementById('create-portrait-img');
         const phEl = document.getElementById('create-portrait-placeholder');
@@ -5556,6 +5645,8 @@ else if (type === 'skill-wizard') color = 'c-skill-wizard';
         calcMaxHp += badgeBonus.maxHp || 0;
         let achievementBonus = this.getAchievementPassiveBonuses();
         calcMaxHp += achievementBonus.hp || 0;
+        let titleBonus = this.getEquippedTitleBonuses ? this.getEquippedTitleBonuses() : {};
+     　　calcMaxHp += titleBonus.hp || 0;
         if (this.state.buffs.soul_ascension) calcMaxHp = Math.floor(calcMaxHp * 1.2);
         this.state.maxHp = calcMaxHp;
         
@@ -5583,6 +5674,7 @@ else if (type === 'skill-wizard') color = 'c-skill-wizard';
         calcMaxMp += badgeBonus.maxMp || 0;
         calcMaxMp += sets.mp || 0;
         calcMaxMp += achievementBonus.mp || 0;
+        calcMaxMp += titleBonus.mp || 0;
         if (this.state.buffs.soul_ascension) calcMaxMp = Math.floor(calcMaxMp * 1.2);
         this.state.maxMp = calcMaxMp;
         if(this.state.hp > this.state.maxHp) this.state.hp = this.state.maxHp;
@@ -5670,6 +5762,7 @@ else if (type === 'skill-wizard') color = 'c-skill-wizard';
             }
         }
         dr += this.getAchievementPassiveBonuses().dr || 0;
+        dr += this.getEquippedTitleBonuses?.().dr || 0;
         return dr;
     },
 
@@ -5835,6 +5928,7 @@ else if (type === 'skill-wizard') color = 'c-skill-wizard';
         wpnDmg += gearDmg;
         wpnDmg += this.getEquippedBadgeBonuses().dmg || 0;
         wpnDmg += this.getAchievementPassiveBonuses().dmg || 0;
+        wpnDmg += this.getEquippedTitleBonuses?.().dmg || 0;
         let startBonus = this.getStartStatBonuses();
         let sets = this.getSetBonuses();
         let cls = this.getClassDef();
@@ -5889,6 +5983,7 @@ else if (type === 'skill-wizard') color = 'c-skill-wizard';
         }
         r += this.getSetBonuses().mpRegen || 0;
         r += this.getAchievementPassiveBonuses().mpRegen || 0;
+        r += this.getEquippedTitleBonuses?.().mpRegen || 0;
         r += this.getStartStatBonuses().mpRegen || 0;
         return Math.max(0, r);
     },
@@ -5951,6 +6046,138 @@ else if (type === 'skill-wizard') color = 'c-skill-wizard';
         return Array.from(spells).filter(id => SPELLS[id] && SPELLS[id].level <= this.getSpellMaxLevelForClass(id) && this.canUseSpellForClass(id));
     },
 
+// === 🏷️【動態稱號系統引擎】===
+    getUnlockedTitles: function() {
+        if (typeof TITLES === 'undefined') return [];
+        return Object.values(TITLES).filter(t => typeof t.isUnlocked === 'function' && t.isUnlocked(this));
+    },
+
+    getActiveTitleDef: function() {
+        const tid = this.state.equippedTitleId;
+        if (!tid || typeof TITLES === 'undefined' || !TITLES[tid]) return null;
+        if (!TITLES[tid].isUnlocked(this)) {
+            this.state.equippedTitleId = null;
+            return null;
+        }
+        return TITLES[tid];
+    },
+
+    getEquippedTitleBonuses: function() {
+        const def = this.getActiveTitleDef();
+        return def?.bonus || {};
+    },
+
+    equipTitle: function(titleId) {
+        if (!titleId) {
+            this.state.equippedTitleId = null;
+            this.logSystem('已換下目前使用的稱號。', 'reward');
+        } else if (typeof TITLES !== 'undefined' && TITLES[titleId] && TITLES[titleId].isUnlocked(this)) {
+            this.state.equippedTitleId = titleId;
+            this.logSystem(`已換上稱號【${TITLES[titleId].name}】（${TITLES[titleId].effectDesc}）！`, 'reward');
+        }
+        this.closeTitleDropdown();
+        this.hideTitleTooltip();
+        this.calculateMaxHpMp();
+        if (typeof this.updateSettingsUI === 'function') this.updateSettingsUI();
+        this.updateUI();
+    },
+
+    updateTitleUI: function() {
+        const wrap = document.getElementById('ui-title-dropdown-wrap');
+        const btn = document.getElementById('btn-title-dropdown');
+        if (!wrap || !btn) return;
+        const unlocked = this.getUnlockedTitles();
+        if (unlocked.length === 0) {
+            wrap.classList.add('hidden');
+            return;
+        }
+        wrap.classList.remove('hidden');
+        const active = this.getActiveTitleDef();
+        if (active) {
+            btn.className = `px-2.5 py-0.5 rounded text-sm font-bold border transition-colors cursor-pointer flex items-center gap-1 ${active.colorClass}`;
+            btn.innerHTML = `<span>【${active.name}】</span><span class="text-xs opacity-80">▾</span>`;
+        } else {
+            btn.className = 'px-2.5 py-0.5 rounded text-sm font-bold border border-gray-600 bg-gray-900 text-gray-300 hover:text-white transition-colors cursor-pointer flex items-center gap-1';
+            btn.innerHTML = `<span>選擇稱號</span><span class="text-xs opacity-80">▾</span>`;
+        }
+    },
+
+    toggleTitleDropdown: function(evt) {
+        if (evt) evt.stopPropagation();
+        const menu = document.getElementById('title-dropdown-menu');
+        if (!menu) return;
+        if (!menu.classList.contains('hidden')) {
+            this.closeTitleDropdown();
+            return;
+        }
+        const unlocked = this.getUnlockedTitles();
+        const activeId = this.getActiveTitleDef()?.id || null;
+        let html = `
+            <button type="button" onclick="game.equipTitle(null)" onmouseenter="game.hideTitleTooltip()" class="w-full text-left px-2.5 py-1.5 rounded text-sm ${!activeId ? 'bg-gray-800 text-white font-bold' : 'text-gray-300 hover:bg-gray-800/70 hover:text-white'}">
+                （不配戴稱號）
+            </button>
+        `;
+        unlocked.forEach(t => {
+            const isCurrent = t.id === activeId;
+            html += `
+                <button type="button" onclick="game.equipTitle('${t.id}')" onmouseenter="game.showTitleTooltip(this, '${t.id}')" onmouseleave="game.hideTitleTooltip()" class="w-full text-left px-2.5 py-1.5 rounded text-sm flex items-center justify-between gap-2 ${isCurrent ? 'bg-yellow-950/70 border border-yellow-600/60' : 'hover:bg-gray-800/80'}">
+                    <span class="font-bold truncate ${t.colorClass.split(' ')[0]}">【${t.name}】</span>
+                    ${isCurrent ? '<span class="text-[10px] text-yellow-300 shrink-0">配戴中</span>' : ''}
+                </button>
+            `;
+        });
+        menu.innerHTML = html;
+        menu.classList.remove('hidden');
+
+        if (!this._titleOutsideClickBound) {
+            this._titleOutsideClickBound = true;
+            document.addEventListener('click', (e) => {
+                const wrap = document.getElementById('ui-title-dropdown-wrap');
+                if (wrap && !wrap.contains(e.target)) {
+                    this.closeTitleDropdown();
+                    this.hideTitleTooltip();
+                }
+            });
+        }
+    },
+
+    closeTitleDropdown: function() {
+        const menu = document.getElementById('title-dropdown-menu');
+        if (menu) menu.classList.add('hidden');
+    },
+
+    showCurrentTitleTooltip: function(anchorEl) {
+        const active = this.getActiveTitleDef();
+        if (!active) return;
+        this.showTitleTooltip(anchorEl, active.id);
+    },
+
+    showTitleTooltip: function(anchorEl, titleId) {
+        const def = typeof TITLES !== 'undefined' ? TITLES[titleId] : null;
+        if (!def || !anchorEl) return;
+        let tip = document.getElementById('title-hover-tooltip');
+        if (!tip) {
+            tip = document.createElement('div');
+            tip.id = 'title-hover-tooltip';
+            tip.className = 'fixed z-[9998] bg-gray-950 border border-yellow-500/80 rounded-lg px-3 py-2 shadow-2xl pointer-events-none max-w-xs text-xs space-y-1';
+            document.body.appendChild(tip);
+        }
+        tip.innerHTML = `
+            <div class="font-bold ${def.colorClass.split(' ')[0]}">【${def.name}】</div>
+            <div class="text-green-300 font-bold">配戴效果：${def.effectDesc}</div>
+            <div class="text-gray-300">獲得途徑：${def.sourceDesc}</div>
+        `;
+        const rect = anchorEl.getBoundingClientRect();
+        tip.style.left = `${Math.min(window.innerWidth - 260, rect.right + 8)}px`;
+        tip.style.top = `${Math.max(8, rect.top)}px`;
+        tip.classList.remove('hidden');
+    },
+
+    hideTitleTooltip: function() {
+        const tip = document.getElementById('title-hover-tooltip');
+        if (tip) tip.classList.add('hidden');
+    },
+
     updateUI: function() {
         document.getElementById('ui-level').innerText = this.state.level;
         document.getElementById('ui-class').innerText = this.getClassDef().name;
@@ -5995,6 +6222,7 @@ else if (type === 'skill-wizard') color = 'c-skill-wizard';
             }
         }
         if (typeof this.updateWorldModeUI === 'function') this.updateWorldModeUI();
+        if (typeof this.updateTitleUI === 'function') this.updateTitleUI();
 
         let buffHtml = '';
         let sets = this.getSetBonuses();
@@ -6430,13 +6658,13 @@ else if (type === 'skill-wizard') color = 'c-skill-wizard';
     
     // 讀取單枚徽章實例的完整屬性加成（ac 正數代表減防變強）
     readBadgeStats: function(itemKey) {
-        const res = { str: 0, dex: 0, con: 0, int: 0, wis: 0, maxHp: 0, maxMp: 0, dmg: 0, ac: 0, expBonus: 0 };
+        const res = { str: 0, dex: 0, con: 0, int: 0, wis: 0, maxHp: 0, maxMp: 0, dmg: 0, ac: 0, expBonus: 0, atkSpeedBonus: 0 };
         if (!itemKey || !this.state.inventory?.[itemKey]) return res;
         const item = this.state.inventory[itemKey];
         const def = ITEMS[item.itemId];
         if (!def) return res;
         const b = item.dynamicBonus || def.dynamicBonus || {};
-        ['str', 'dex', 'con', 'int', 'wis', 'dmg', 'ac', 'expBonus'].forEach(k => {
+        ['str', 'dex', 'con', 'int', 'wis', 'dmg', 'ac', 'expBonus', 'atkSpeedBonus'].forEach(k => {
             res[k] = (Number(def[k]) || 0) + (Number(b[k]) || 0);
         });
         res.maxHp = (Number(def.maxHp) || 0) + (Number(def.hp) || 0) + (Number(b.maxHp) || 0) + (Number(b.hp) || 0);
@@ -6446,7 +6674,7 @@ else if (type === 'skill-wizard') color = 'c-skill-wizard';
 
     // 彙總主角身上 badge1~badge5 的所有徽章總加成
     getEquippedBadgeBonuses: function() {
-        const total = { str: 0, dex: 0, con: 0, int: 0, wis: 0, maxHp: 0, maxMp: 0, dmg: 0, ac: 0, expBonus: 0 };
+        const total = { str: 0, dex: 0, con: 0, int: 0, wis: 0, maxHp: 0, maxMp: 0, dmg: 0, ac: 0, expBonus: 0, atkSpeedBonus: 0 };
         for (let i = 1; i <= 5; i++) {
             const key = this.state.equipment?.[`badge${i}`];
             if (!key) continue;
@@ -6471,7 +6699,8 @@ else if (type === 'skill-wizard') color = 'c-skill-wizard';
             maxMp: (def.maxMp || 0) + (b.maxMp || 0),
             dmg: (def.dmg || 0) + (b.dmg || 0),
             ac: (def.ac || 0) + (b.ac || 0),
-            expBonus: (def.expBonus || 0) + (b.expBonus || 0)
+            expBonus: (def.expBonus || 0) + (b.expBonus || 0),
+            atkSpeedBonus: (def.atkSpeedBonus || 0) + (b.atkSpeedBonus || 0)
         };
         let parts = [];
         if (stats.str) parts.push(`力量 +${stats.str}`);
@@ -6484,6 +6713,7 @@ else if (type === 'skill-wizard') color = 'c-skill-wizard';
         if (stats.dmg) parts.push(`近戰傷害 +${stats.dmg}`);
         if (stats.ac) parts.push(`防禦 ${stats.ac > 0 ? '-' + stats.ac : '+' + Math.abs(stats.ac)}`);
         if (stats.expBonus) parts.push(`經驗值 +${Math.round(stats.expBonus * 100)}%`);
+        if (stats.atkSpeedBonus) parts.push(`攻速 +${Math.round(stats.atkSpeedBonus * 100)}%`);
 
         return parts.length > 0 ? parts.join(' / ') : (item?.desc || def.desc || '神聖的命運徽章');
     },
@@ -6594,11 +6824,6 @@ else if (type === 'skill-wizard') color = 'c-skill-wizard';
     },
 
 
-    // 取得所有徽章目錄（供徽章圖鑑渲染）
-    getAllBadgeCatalog: function() {
-        return ['reborn_badge'];
-    },
-
     // 計算特定徽章在身上的總持有數量
     getBadgeTotalCount: function(badgeId) {
         let count = 0;
@@ -6655,7 +6880,8 @@ else if (type === 'skill-wizard') color = 'c-skill-wizard';
             maxMp: (Number(def.maxMp) || 0) + (Number(def.mp) || 0) + (Number(b.maxMp) || 0) + (Number(b.mp) || 0),
             dmg: (Number(def.dmg) || 0) + (Number(b.dmg) || 0),
             ac: (Number(def.ac) || 0) + (Number(b.ac) || 0),
-            expBonus: (Number(def.expBonus) || 0) + (Number(b.expBonus) || 0)
+            expBonus: (Number(def.expBonus) || 0) + (Number(b.expBonus) || 0),
+            atkSpeedBonus: (Number(def.atkSpeedBonus) || 0) + (Number(b.atkSpeedBonus) || 0)
         };
         const lines = [];
         if (stats.str) lines.push(`力量 +${stats.str}`);
@@ -6668,6 +6894,7 @@ else if (type === 'skill-wizard') color = 'c-skill-wizard';
         if (stats.dmg) lines.push(`傷害 +${stats.dmg}`);
         if (stats.ac) lines.push(`防禦 ${stats.ac > 0 ? '-' + stats.ac : '+' + Math.abs(stats.ac)}`);
         if (stats.expBonus) lines.push(`經驗 +${Math.round(stats.expBonus * 100)}%`);
+        if (stats.atkSpeedBonus) lines.push(`攻速 +${Math.round(stats.atkSpeedBonus * 100)}%`);
         return lines.length > 0 ? lines : [item?.desc || def.desc || '神聖的命運徽章'];
     },
 
@@ -6873,6 +7100,7 @@ else if (type === 'skill-wizard') color = 'c-skill-wizard';
         if (bonus.dmg) parts.push(`近戰傷害 +${bonus.dmg}`);
         if (bonus.ac) parts.push(`防禦 ${bonus.ac > 0 ? '-' + bonus.ac : '+' + Math.abs(bonus.ac)}`);
         if (bonus.expBonus) parts.push(`經驗 +${Math.round(bonus.expBonus * 100)}%`);
+        if (bonus.atkSpeedBonus) parts.push(`攻速 +${Math.round(bonus.atkSpeedBonus * 100)}%`);
         return parts.length > 0 ? parts.join(' / ') : '尚未裝備任何徽章';
     },
 
@@ -7406,6 +7634,7 @@ else if (type === 'skill-wizard') color = 'c-skill-wizard';
         this.updateSettingsUI();
         this.renderInventory();
     },
+
    playRebirthCinematic: function(callback) {
         // 🌌 建立貫穿整個轉生儀式的純黑神聖底幕（直到命運啟示結束才退場，徹底杜絕露底）
         let masterBackdrop = document.getElementById('rebirth-master-backdrop');
@@ -7423,8 +7652,8 @@ else if (type === 'skill-wizard') color = 'c-skill-wizard';
         // 判定是否為 2 轉以上老手
         const isVeteran = (this.state.rebornCount || 0) >= 2;
         const skipBtnHtml = isVeteran ? `
-            <div id="rebirth-skip-hint" class="absolute bottom-8 right-8 text-xs text-gray-500 hover:text-gray-300 cursor-pointer opacity-0 transition-opacity duration-800 pointer-events-none select-none">
-                [點擊任意處跳過]
+            <div id="rebirth-skip-hint" class="absolute bottom-16 left-1/2 -translate-x-1/2 text-sm md:text-base font-bold tracking-wider text-green-200 hover:text-white cursor-pointer opacity-0 transition-opacity duration-800 pointer-events-none select-none" style="text-shadow: 0 0 12px rgba(134,239,172,0.75);">
+                [ 點擊任意處繼續 ]
             </div>` : '';
 
         curtain.innerHTML = `
@@ -7493,6 +7722,7 @@ else if (type === 'skill-wizard') color = 'c-skill-wizard';
             }, 4500);
         });
     },
+
     useRebirthPotion: function(itemKey) {
         const item = this.state.inventory[itemKey];
         const def = item && ITEMS[item.itemId];
@@ -7504,11 +7734,10 @@ else if (type === 'skill-wizard') color = 'c-skill-wizard';
             return;
         }
 
-        // 2. 獨行檢查：不能帶寵物或隊友
-        const hasPet = !!this.state.activePet;
+        // 2. 獨行檢查：僅限制不可帶著出戰隊友（允許攜帶寵物）
         const hasCompanion = !!(this.getActiveCompanion && this.getActiveCompanion());
-        if (hasPet || hasCompanion) {
-            alert('轉生之路必須獨自前行，請先收回寵物與出戰隊友！');
+        if (hasCompanion) {
+            alert('轉生之路必須獨自前行，請先收回當前出戰隊友！');
             return;
         }
 
@@ -9422,6 +9651,38 @@ else if (type === 'skill-wizard') color = 'c-skill-wizard';
             : [];
     },
 
+    applyReincarnationBossOverride: function(monsterClone) {
+        if (!monsterClone || !monsterClone.isBoss) return monsterClone;
+        const cfg = this.getReincarnationBossList().find(b => b.id === monsterClone.id);
+        if (!cfg) return monsterClone;
+
+        monsterClone.isReincarnationBoss = true;
+        monsterClone.name = cfg.name || monsterClone.name;
+        monsterClone.hp = Math.max(1, Math.floor((monsterClone.hp || 1000) * (cfg.hpMult || 1)));
+        monsterClone.ac = (monsterClone.ac || 0) + (cfg.acBonus || 0);
+        if (cfg.mr !== undefined) monsterClone.mr = Math.max(monsterClone.mr || 0, cfg.mr);
+        if (cfg.hitBonus) monsterClone.hitBonus = (monsterClone.hitBonus || 0) + cfg.hitBonus;
+        monsterClone.exp = Math.max(1, Math.floor((monsterClone.exp || 1) * (cfg.expMult || 1)));
+        monsterClone.adena = [
+            Math.floor((monsterClone.adena?.[0] || 0) * (cfg.adenaMult || 1)),
+            Math.floor((monsterClone.adena?.[1] || 0) * (cfg.adenaMult || 1))
+        ];
+        if (cfg.extraFlatDmg && monsterClone.dice) {
+            const parts = String(monsterClone.dice).split('+');
+            const baseDice = parts[0];
+            const flatBonus = parts[1] ? parseInt(parts[1]) || 0 : 0;
+            monsterClone.dice = `${baseDice}+${flatBonus + cfg.extraFlatDmg}`;
+        }
+        monsterClone.regenPer3Sec = cfg.regenPer3Sec || 0;
+        if (Array.isArray(cfg.extraDrops)) {
+            monsterClone.drops = [...(monsterClone.drops || []), ...cfg.extraDrops.map(d => ({ ...d }))];
+        }
+        monsterClone.spawnMsg = `🔥【輪迴BOSS降臨】受到強化的${monsterClone.name} 在一股不祥氣息中現身！`;
+        if (cfg.standoffDuration) monsterClone.standoffDuration = cfg.standoffDuration;
+        if (cfg.standoffMsg) monsterClone.standoffMsg = cfg.standoffMsg;
+        return monsterClone;
+    },
+
     isReincarnationMode: function() {
         return (this.state.rebornCount || 0) >= 1 && this.state.worldMode === 'reincarnation';
     },
@@ -9641,40 +9902,7 @@ else if (type === 'skill-wizard') color = 'c-skill-wizard';
         this.logCombat(`自動施放了 ${spell.name}，消耗 ${hpCost} 點體力轉換 ${mpGain} 點魔力。`, 'magic');
         return true;
     },
-    renderSkills: function() {
-        const list = document.getElementById('skill-list');
-        list.innerHTML = '';
-        let availSpells = this.getAvailableSpells();
-        if(availSpells.length === 0) { list.innerHTML = '<div class="c-sys italic p-2 text-sm">尚未學習任何魔法。</div>'; return; }
-
-        let spellsByLevel = {};
-        for (let i = 1; i <= 10; i++) spellsByLevel[i] = [];
-        availSpells.forEach(id => { if(SPELLS[id]) spellsByLevel[SPELLS[id].level].push(SPELLS[id]); });
-
-        for (let lvl = 1; lvl <= 10; lvl++) {
-            if (spellsByLevel[lvl].length > 0) {
-                let groupHtml = `<div class="mb-4"><div class="text-sm c-sys border-b border-gray-800 pb-1 mb-2">${getChineseNumber(lvl)}階魔法</div><div class="grid grid-cols-5 gap-2">`;
-                spellsByLevel[lvl].forEach(spell => {
-                    let canUse = this.state.level >= this.getSpellRequiredLevel(spell.id);
-                    let isBuff = spell.type === 'buff', isPassive = spell.type === 'passive', isHeal = spell.type === 'heal', isMpConvert = spell.type === 'mp_convert';
-                    let checked = this.state.settings.autoBuffs.includes(spell.id) ? 'checked' : '';
-                    let equipMark = !this.state.spells.includes(spell.id) ? '<span class="text-xs c-warn block">[裝備]</span>' : '';
-                    let costText = isMpConvert ? `HP:${spell.hpCost}→MP:${spell.mpGain}` : (spell.mp!==undefined ? 'MP:'+spell.mp : '');
-                    
-                    let autoHtml = '';
-                    if (isPassive) autoHtml = `<span class="c-sys text-xs mt-1 block">常駐被動</span>`;
-                    else if (isMpConvert) autoHtml = `<span class="c-sys text-xs mt-1 block">回魔技能</span>`;
-                    else if (isBuff && canUse && !isHeal) autoHtml = `<label class="cursor-pointer c-sys hover:text-white mt-1 text-xs"><input type="checkbox" class="w-3 h-3 align-middle" ${checked} onchange="game.toggleAutoBuff('${spell.id}', this.checked)"> 自動</label>`;
-                    else if (!canUse) this.state.settings.autoBuffs = this.state.settings.autoBuffs.filter(bid => bid !== spell.id);
-
-                    groupHtml += `<div class="spell-grid-item ${canUse ? '' : 'opacity-30'}"><span class="${isBuff?'c-success':(isPassive||isMpConvert?'c-info':'c-err')} text-sm font-bold block mb-1">${spell.name}</span>${equipMark}<span class="c-sys text-xs block">${costText}</span>${autoHtml}</div>`;
-                });
-                groupHtml += `</div></div>`;
-                list.insertAdjacentHTML('beforeend', groupHtml);
-            }
-        }
-        this.updateSettingsUI();
-    },
+    
 
     darkElfArmorBreakCounter: function() {
         if (!this.state.targetMonster || !this.state.targetMonster.isBoss) return;
@@ -9704,6 +9932,7 @@ else if (type === 'skill-wizard') color = 'c-skill-wizard';
         if (tid === 'antaras') d = Math.max(1, Math.floor(d * 0.5));
         if (tid === 'death_knight') d = Math.max(1, Math.floor(d * 0.8));
         if (tid === 'black_elder') d = Math.max(1, Math.floor(d * 0.7));
+        d = Math.max(1, Math.floor(d * this.getEnemyMinionDamageMultiplier()));
         return d;
     },
 
@@ -9834,11 +10063,11 @@ else if (type === 'skill-wizard') color = 'c-skill-wizard';
             if (item && targetIds.includes(item.itemId)) delete this.state.inventory[invKey];
         }
         
-        // 永久刻印 1.08 倍掉寶神光與破碼者稱號
-        this.state.dropRateMultiplier = (this.state.dropRateMultiplier || 1.0) * 1.08;
+        // 賜予【破碼者】動態稱號並自動配戴（配戴時獲得 1.08 倍掉寶）
         this.state.hasCodeBreakerTitle = true;
+        this.state.equippedTitleId = 'code_breaker';
         
-        this.logSystem('🔱【代碼改寫】神秘D神在你的靈魂深處刻印【破碼者】神光，獲得永久 1.08 倍掉寶！', 'reward');
+        this.logSystem('🔱【代碼改寫】神秘D神賜予你稱號【破碼者】，配戴時可獲得額外掉寶率！', 'reward');
         this.updateUI();
         this.renderInventory();
     },
@@ -9850,6 +10079,7 @@ else if (type === 'skill-wizard') color = 'c-skill-wizard';
             this.state.unlockedBadgeSlots = slotIndex;
         }
         this.updateUI();
+        if (typeof this.renderBadgesTab === 'function') this.renderBadgesTab();
     },
 
     upgradeRebornBadge: function(rebornCount) {
@@ -9973,7 +10203,15 @@ else if (type === 'skill-wizard') color = 'c-skill-wizard';
         }
         
         // 🎬 路線 2：二周目相遇階段
-        if (this.state.dGodEncounterPhase === 1) {
+         if (this.state.dGodEncounterPhase === 1) {
+            const targetTier = Math.max(1, Math.min(5, rebornCount));
+            const godSealLine = targetTier === 1
+                ? '神秘D神：「另外，以吾神力，為你點亮第一道命運神印！」'
+                : `神秘D神：「另外，以吾神力，為你解封第 ${targetTier} 道命運神印！」`;
+            const godForgiveLine = targetTier === 1
+                ? '神秘D神：「也罷......一切都是那位大小姐安排的宿命。以吾神力，為你點亮第一道命運神印......」'
+                : `神秘D神：「也罷......一切都是那位大小姐安排的宿命。以吾神力，為你解封第 ${targetTier} 道命運神印......」`;
+
             if (hasOldSet) {
                 return {
                     buttonText: "繼續旅途",
@@ -9983,17 +10221,17 @@ else if (type === 'skill-wizard') color = 'c-skill-wizard';
                         { text: "神秘D神：「……你，竟然真的完整保留了這套神力散盡的凡鐵。」", class: "text-yellow-400 font-bold text-xl tracking-widest", lockTime: 3000 },
                         { text: "神秘D神：「世間本多涼薄貪財之輩，唯有你……參透了吾留給你的真正試煉！」", class: "text-yellow-400 font-bold text-xl md:text-2xl tracking-wide", lockTime: 3500 },
                         { 
-                            text: "神秘D神：「（神之浩然天音）物歸原主！吾將收回此套凡鐵，並賜予你超越此界維度之至高權限 ——【破碼者】！」", 
+                            text: "神秘D神：「（浩然天音）吾收回此套凡鐵，並賜予你超越此界維度之權限 ——【破碼者】！」", 
                             class: "text-yellow-400 font-black text-2xl md:text-3xl tracking-widest animate-pulse", 
                             lockTime: 5000,
                             action: () => { this.consumeDGodSacredSet(); }
                         },
                         { text: "神秘D神：「從今而後，這片大陸的掉落法則，將為你敞開一角......」", class: "text-yellow-400 font-bold text-xl tracking-wide", lockTime: 3000 },
                         { 
-                            text: "神秘D神：「另外，以吾神力，為你點亮第一道命運神印！」", 
+                            text: godSealLine, 
                             class: "text-yellow-400 font-bold text-xl tracking-wide", 
                             lockTime: 3000,
-                            action: () => { this.unlockBadgeSlot(1); this.upgradeRebornBadge(1); }
+                            action: () => { this.unlockBadgeSlot(targetTier); this.upgradeRebornBadge(targetTier); }
                         },
                         { text: "神秘D神：「去吧，珍重舊情的強者。相信你的冒險之途，必不孤單......」", class: "text-yellow-400 font-bold text-lg md:text-xl tracking-wide", lockTime: 3000 },
                         { text: "神光流轉消散，你望著微微發熱的掌心，感覺自己似乎稍稍掌控了機運......", class: "text-gray-300 text-lg italic tracking-widest", lockTime: 3500 }
@@ -10007,10 +10245,10 @@ else if (type === 'skill-wizard') color = 'c-skill-wizard';
                     { text: "寂風蕭瑟，孤雲散開，熟悉神靈的虛影佇立在天邊遠遠望著你，神色淡漠。", class: "text-gray-300 text-lg italic tracking-widest", lockTime: 3000 },
                     { text: "神秘D神：「冒險者，恭喜你踏上了這條艱困的輪迴之路……但看來，吾之餽贈，已經被你遺忘在凡塵集市之中了。」", class: "text-yellow-400 font-bold text-lg md:text-xl tracking-wide", lockTime: 3800 },
                     { 
-                        text: "神秘D神：「也罷......一切都是那位大小姐安排的宿命。以吾神力，為你點亮第一道命運神印......」", 
+                        text: godForgiveLine, 
                         class: "text-yellow-400 font-bold text-xl tracking-wide", 
                         lockTime: 3500,
-                        action: () => { this.unlockBadgeSlot(1); this.upgradeRebornBadge(1); }
+                        action: () => { this.unlockBadgeSlot(targetTier); this.upgradeRebornBadge(targetTier); }
                     },
                     { text: "神秘D神：「去吧。希望你能憑藉自己的雙手，再次登上巔峰......」", class: "text-yellow-400 font-bold text-lg md:text-xl tracking-wide", lockTime: 3000 },
                     { text: "神靈虛影緩緩消失不見，你望著手中金亮的徽章，心中忽地一痛，不知是羞愧，抑或是懊悔......", class: "text-gray-300 text-lg italic tracking-widest", lockTime: 3500 }
@@ -10538,6 +10776,7 @@ else if (type === 'skill-wizard') color = 'c-skill-wizard';
         this.logSystem(`移動到了 ${MAPS[mapId].name}。`);
         this.stopBattle();
         this.state.targetMonster = null;
+        if (typeof this.clearBattleMinions === 'function') this.clearBattleMinions();
         document.getElementById('target-name').innerText = '尋找目標中...';
         document.getElementById('target-name').className = 'c-err font-bold text-2xl mb-4';
         document.getElementById('target-hp-container').classList.add('hidden');
@@ -10592,17 +10831,7 @@ else if (type === 'skill-wizard') color = 'c-skill-wizard';
         }
 
         // 🎯 通用登場廣播：只要怪獸身分證裡有設定 spawnMsg，出生時立刻在左下角發布警報紅字！
-       if (selected && selected.spawnMsg) {
-            this.logSystem(selected.spawnMsg, 'danger');
-            
-            // 🎯 對峙秒數（若怪獸有設定 standoffDuration 就用設定的，沒設定預設 3000 毫秒）
-            let delay = selected.standoffDuration || 3000;
-            this.state.combatPauseUntil = Date.now() + delay;
-            
-            // 🎯 個別專屬對峙訊息（若怪獸有設定 standoffMsg 就播放專屬的，沒有就用通用版）
-            let standoffText = selected.standoffMsg || `【對峙】凝重的肅殺之氣瀰漫在你與強敵之間，戰鬥將在 ${Math.round(delay/1000)} 秒後爆發！`;
-            this.logCombat(standoffText, 'warn');
-        }
+      
         
         let monsterClone = {
             ...selected,
@@ -10639,8 +10868,19 @@ else if (type === 'skill-wizard') color = 'c-skill-wizard';
             monsterClone = this.applyReincarnationBossOverride(monsterClone);
         }
 
+        monsterClone.uid = 'boss';
         monsterClone.maxHp = monsterClone.hp;
+        this.state.battleBoss = monsterClone;
+        this.state.battleMinions = [];
         this.state.targetMonster = monsterClone;
+        // 🎯 通用登場廣播（支援輪迴真・BOSS）：
+        if (monsterClone && monsterClone.spawnMsg) {
+            this.logSystem(monsterClone.spawnMsg, 'danger');
+            let delay = monsterClone.standoffDuration || 3000;
+            this.state.combatPauseUntil = Date.now() + delay;
+            let standoffText = monsterClone.standoffMsg || `【對峙】凝重的肅殺之氣瀰漫在你與強敵之間，戰鬥將在 ${Math.round(delay/1000)} 秒後爆發！`;
+            this.logCombat(standoffText, 'warn');
+        }
         this.state.zombieTick = 0;
         this.state.monsterSpecialTick = 0;
         
@@ -10651,9 +10891,11 @@ else if (type === 'skill-wizard') color = 'c-skill-wizard';
         }
         
         let nameEl = document.getElementById('target-name');
-        if (selected.isBoss) {
-            nameEl.innerText = `★ ${selected.name} ★`;
-            nameEl.className = 'font-bold text-2xl mb-4 text-purple-400';
+        if (monsterClone.isBoss) {
+            nameEl.innerText = `★ ${monsterClone.name} ★`;
+            nameEl.className = monsterClone.isReincarnationBoss
+                ? 'font-black text-2xl mb-4 text-red-400'
+                : 'font-bold text-2xl mb-4 text-purple-400';
         } else {
             let lvlDiff = selected.level - this.state.level;
             let nameColor = '';
@@ -10677,10 +10919,258 @@ else if (type === 'skill-wizard') color = 'c-skill-wizard';
         }
     },
 
-    updateMonsterHpBar: function() {
-        if(!this.state.targetMonster) return;
-        document.getElementById('target-hp-bar').style.width = `${Math.max(0, (this.state.targetMonster.hp/this.state.targetMonster.maxHp)*100)}%`;
+// === 🎯【多目標隨從戰鬥引擎】===
+    clearBattleMinions: function() {
+        this.state.battleBoss = null;
+        this.state.battleMinions = [];
+        this.renderBattleEnemiesUI();
     },
+
+    getAllLiveEnemies: function() {
+        const list = [];
+        if (this.state.battleBoss && this.state.battleBoss.hp > 0) list.push(this.state.battleBoss);
+        if (Array.isArray(this.state.battleMinions)) {
+            this.state.battleMinions.forEach(m => { if (m && m.hp > 0) list.push(m); });
+        }
+        return list;
+    },
+
+    // 通用隨從減傷光環（場上任一存活隨從帶有 dmgReductionAura 時生效，取最高值）
+    getEnemyMinionDamageMultiplier: function() {
+        let maxAura = 0;
+        (this.state.battleMinions || []).forEach(m => {
+            if (m && m.hp > 0 && m.dmgReductionAura > maxAura) {
+                maxAura = m.dmgReductionAura;
+            }
+        });
+        return Math.max(0.2, 1 - maxAura);
+    },
+
+    // 玩家免控保護窗（從暈眩/凍結/石化醒來後 6 秒內免疫控制）
+    canApplyPlayerCc: function() {
+        return Date.now() >= (this.state.ccImmuneUntil || 0);
+    },
+    grantPlayerCcImmunity: function(sec = 6) {
+        this.state.ccImmuneUntil = Math.max(this.state.ccImmuneUntil || 0, Date.now() + sec * 1000);
+    },
+
+    spawnBattleMinion: function(minionCfg) {
+        if (!minionCfg) return null;
+        if (!Array.isArray(this.state.battleMinions)) this.state.battleMinions = [];
+        const uid = `minion_${Date.now()}_${Math.floor(Math.random() * 10000)}`;
+        const minion = {
+            ...minionCfg,
+            uid,
+            isMinion: true,
+            isBoss: false,
+            maxHp: minionCfg.hp,
+            atkSpeed: minionCfg.atkSpeed || 2000,
+            debuffs: {},
+            adena: Array.isArray(minionCfg.adena) ? [...minionCfg.adena] : [0, 0],
+            drops: Array.isArray(minionCfg.drops) ? minionCfg.drops.map(d => ({ ...d })) : []
+        };
+        this.state.battleMinions.push(minion);
+        this.renderBattleEnemiesUI();
+        return minion;
+    },
+
+ selectBattleTarget: function(uid) {
+        const now = Date.now();
+        if (now - (this._lastTargetSwitchAt || 0) < 80) return;
+        const enemies = this.getAllLiveEnemies();
+        const found = enemies.find(e => e.uid === uid);
+        if (!found) return;
+        if (this.state.targetMonster && this.state.targetMonster.uid === found.uid) return;
+        this._lastTargetSwitchAt = now;
+        this.state.targetMonster = found;
+        this.updateMonsterHpBar();
+        this.logCombat(`切換鎖定目標為【${found.name}】！`, 'info');
+    },
+
+    renderBattleEnemiesUI: function() {
+        const mainDisplay = document.getElementById('target-main-display');
+        const nameEl = document.getElementById('target-name');
+        const hpRow = document.getElementById('target-hp-row');
+        const hpLabel = document.getElementById('target-hp-label');
+        const hpBox = document.getElementById('target-hp-container');
+        const hpBar = document.getElementById('target-hp-bar');
+        const hpPct = document.getElementById('target-hp-pct');
+        const wrap = document.getElementById('battle-enemies-wrap');
+        const listEl = document.getElementById('battle-enemies-list');
+        if (!mainDisplay || !nameEl || !hpRow || !wrap || !listEl) return;
+
+        if (!listEl.dataset.targetDelegateBound) {
+            listEl.dataset.targetDelegateBound = '1';
+            listEl.addEventListener('click', (ev) => {
+                const btn = ev.target && ev.target.closest ? ev.target.closest('button[data-uid]') : null;
+                if (btn && btn.dataset.uid) this.selectBattleTarget(btn.dataset.uid);
+            });
+        }
+
+        const enemies = this.getAllLiveEnemies();
+        const cur = this.state.targetMonster;
+
+        if (enemies.length <= 1) {
+            // 單目標或無目標：恢復大字置中排版（不改動 this.state.targetMonster，避免截斷 monsterDied）
+            mainDisplay.className = 'text-center flex flex-col items-center';
+            hpRow.className = 'flex items-center justify-center w-full gap-2';
+            if (hpLabel) hpLabel.classList.remove('hidden');
+            if (hpBox) {
+                hpBox.classList.remove('w-28', 'shrink-0');
+                hpBox.classList.add('w-full', 'max-w-[200px]');
+            }
+            if (hpPct) hpPct.classList.add('hidden');
+            wrap.classList.add('hidden');
+            if (listEl.children.length > 0) listEl.innerHTML = '';
+            this._lastBattleEnemiesKey = '';
+
+            if (enemies.length === 1 && cur && cur.hp > 0) {
+                if (cur.isBoss) {
+                    nameEl.innerText = `★ ${cur.name} ★`;
+                    nameEl.className = cur.isReincarnationBoss
+                        ? 'font-black text-2xl mb-4 text-red-400'
+                        : 'font-bold text-2xl mb-4 text-purple-400';
+                } else {
+                    const lvlDiff = (cur.level || 1) - (this.state.level || 1);
+                    let nameColor = 'text-red-500';
+                    if (lvlDiff <= -10) nameColor = 'text-gray-400';
+                    else if (lvlDiff <= -5) nameColor = 'text-white';
+                    else if (lvlDiff <= 2) nameColor = 'text-green-400';
+                    else if (lvlDiff <= 5) nameColor = 'text-yellow-400';
+                    else if (lvlDiff <= 9) nameColor = 'text-orange-500';
+                    nameEl.innerText = cur.name;
+                    nameEl.className = `font-bold text-2xl mb-4 ${nameColor}`;
+                }
+                if (hpBox) hpBox.classList.remove('hidden');
+                if (hpBar) hpBar.style.width = `${Math.max(0, (cur.hp / Math.max(1, cur.maxHp)) * 100)}%`;
+            } else if (enemies.length === 0) {
+                nameEl.classList.remove('mb-0', 'text-left', 'text-base', 'truncate', 'min-w-0', 'flex-1');
+                nameEl.classList.add('mb-4', 'text-2xl');
+            }
+            return;
+        }
+
+        // 多目標：名稱靠左 ＋ 體力條緊跟右側 ＋ 下方敵人切換條
+        const displayTarget = (cur && cur.hp > 0 && enemies.some(e => e.uid === cur.uid)) ? cur : enemies[0];
+        mainDisplay.className = 'flex items-center justify-between gap-2 w-full';
+        nameEl.innerText = displayTarget.isBoss ? `★ ${displayTarget.name} ★` : displayTarget.name;
+        nameEl.className = `font-bold text-base truncate min-w-0 flex-1 text-left ${displayTarget.isBoss ? (displayTarget.isReincarnationBoss ? 'text-red-400' : 'text-purple-400') : 'text-red-300'}`;
+
+        hpRow.className = 'flex items-center justify-end gap-1.5 shrink-0';
+        if (hpLabel) hpLabel.classList.add('hidden');
+        if (hpBox) {
+            hpBox.classList.remove('w-full', 'max-w-[200px]', 'hidden');
+            hpBox.classList.add('w-28', 'shrink-0');
+        }
+        const curPct = Math.max(0, Math.round((displayTarget.hp / Math.max(1, displayTarget.maxHp)) * 100));
+        if (hpBar) hpBar.style.width = `${Math.max(0, (displayTarget.hp / Math.max(1, displayTarget.maxHp)) * 100)}%`;
+        if (hpPct) {
+            hpPct.innerText = `${curPct}%`;
+            hpPct.classList.remove('hidden');
+        }
+
+        wrap.classList.remove('hidden');
+
+        // 僅當場上敵人 uid 組合改變時才重建按鈕 DOM，徹底避免扣血重繪吃掉點擊
+        const enemiesKey = enemies.map(e => e.uid).join('|');
+        if (this._lastBattleEnemiesKey !== enemiesKey || listEl.children.length !== enemies.length) {
+            this._lastBattleEnemiesKey = enemiesKey;
+            let html = '';
+            enemies.forEach(e => {
+                html += `
+                    <button type="button" data-uid="${e.uid}" style="touch-action: manipulation;" class="w-full px-2 py-1 rounded border flex items-center justify-between gap-2 text-xs transition-colors">
+                        <div class="flex items-center gap-1.5 min-w-0 pointer-events-none">
+                            <span data-role="tag"></span>
+                            <span data-role="name" class="font-bold truncate ${e.isBoss ? (e.isReincarnationBoss ? 'text-red-300' : 'text-purple-300') : 'text-yellow-200'}">${this.escapeHtml(e.name)}</span>
+                        </div>
+                        <span data-role="pct" class="font-mono font-bold shrink-0 pointer-events-none"></span>
+                    </button>
+                `;
+            });
+            listEl.innerHTML = html;
+        }
+
+        // 原地更新每顆按鈕的高亮框、狀態標籤與血量百分比
+        enemies.forEach((e, idx) => {
+            const btn = listEl.children[idx];
+            if (!btn) return;
+            const isLocked = displayTarget && displayTarget.uid === e.uid;
+            const pct = Math.max(0, Math.round((e.hp / Math.max(1, e.maxHp)) * 100));
+
+            const nextBtnClass = `w-full px-2 py-1 rounded border ${isLocked ? 'border-red-500 bg-red-950/50 text-white' : 'border-gray-700 bg-gray-950/80 hover:border-yellow-500/70 text-gray-200 cursor-pointer'} flex items-center justify-between gap-2 text-xs transition-colors`;
+            if (btn.className !== nextBtnClass) btn.className = nextBtnClass;
+
+            const tagEl = btn.querySelector('[data-role="tag"]');
+            if (tagEl) {
+                const nextTagText = isLocked ? '[攻擊中]' : '[點擊切換]';
+                const nextTagClass = isLocked
+                    ? 'px-1.5 py-0.5 rounded bg-red-800/80 text-red-100 text-[11px] font-bold shrink-0'
+                    : 'px-1.5 py-0.5 rounded bg-gray-800 border border-gray-600 text-gray-200 text-[11px] shrink-0';
+                if (tagEl.innerText !== nextTagText) tagEl.innerText = nextTagText;
+                if (tagEl.className !== nextTagClass) tagEl.className = nextTagClass;
+            }
+
+            const pctEl = btn.querySelector('[data-role="pct"]');
+            if (pctEl) {
+                const nextPctText = `${pct}%`;
+                const nextPctClass = `font-mono font-bold shrink-0 pointer-events-none ${pct <= 30 ? 'text-red-300' : 'text-green-300'}`;
+                if (pctEl.innerText !== nextPctText) pctEl.innerText = nextPctText;
+                if (pctEl.className !== nextPctClass) pctEl.className = nextPctClass;
+            }
+        });
+    },
+
+    // 隊友承受魔法傷害（HP歸0時撤退至備戰區）
+    takeCompanionMagicDmg: function(companion, base, mrIgnoreRate = 0) {
+        if (!companion || (companion.hp || 0) <= 0) return 0;
+        const gear = this.getCompanionGearStats ? this.getCompanionGearStats(companion) : { dr: 0 };
+        const effWis = this.getCompanionEffectiveStat ? this.getCompanionEffectiveStat(companion, 'wis') : 10;
+        const cLevel = this.getCompanionLevel ? this.getCompanionLevel(companion) : 1;
+        const compMR = Math.max(0, Math.floor(cLevel / 4) + Math.max(0, effWis - 12) * 3) * (1 - Math.max(0, Math.min(1, mrIgnoreRate || 0)));
+        const mrReduce = compMR > 0 ? (compMR / (compMR + 150)) : 0;
+        let dmg = Math.max(1, Math.floor(base * (1 - mrReduce)) - (gear.dr || 0));
+        if (companion.buffs?.immune_to_harm) dmg = Math.max(1, Math.floor(dmg * 0.7));
+        companion.hp = Math.max(0, (companion.hp || 0) - dmg);
+        if (companion.hp <= 0) {
+            companion.hp = 1;
+            if (this.state.activeCompanion === companion.id) {
+                this.state.activeCompanion = null;
+            }
+            const avail = this.getAvailableSpells ? this.getAvailableSpells() : [];
+            const hasGreater = avail.includes('greater_resurrection');
+            const hasRes = avail.includes('resurrection');
+            const expLossRate = hasGreater ? 0.02 : 0.05;
+            const cooldownMs = hasGreater ? 8000 : (hasRes ? 15000 : 60000);
+
+            const reqExp = this.getCompanionNextExp ? this.getCompanionNextExp(companion) : 0;
+            const expLoss = reqExp > 0 ? Math.floor(reqExp * expLossRate) : 0;
+            if (expLoss > 0) companion.exp = Math.max(0, (companion.exp || 0) - expLoss);
+
+            this.state.companionGlobalCooldownUntil = Date.now() + cooldownMs;
+            const cdSec = Math.round(cooldownMs / 1000);
+            const retreatMsg = hasGreater
+                ? `【重傷撤退】隊友 ${companion.name} 傷重暫時撤退（經驗 -${expLoss}），因你發動【終極返生術】，損失經驗減少、全體隊友照護夥伴 ${cdSec} 秒後即可再次召喚！`
+                : (hasRes
+                    ? `【重傷撤退】隊友 ${companion.name} 傷重暫時撤退（經驗 -${expLoss}），因你發動【返生術】，全體隊友照護夥伴 ${cdSec} 秒後即可再次召喚！`
+                    : `【重傷撤退】隊友 ${companion.name} 傷重暫時撤退（經驗 -${expLoss}），全體隊友須照護夥伴 ${cdSec} 秒後才可再次召喚！`);
+            this.logSystem(retreatMsg, 'danger');
+            if (typeof this.renderCompanions === 'function') this.renderCompanions();
+            this.updateUI();
+        } else {
+            if (typeof this.renderCompanionStatus === 'function') this.renderCompanionStatus();
+        }
+        return dmg;
+    },
+
+    updateMonsterHpBar: function() {
+        if (!this.state.targetMonster) {
+            this.renderBattleEnemiesUI();
+            return;
+        }
+        document.getElementById('target-hp-bar').style.width = `${Math.max(0, (this.state.targetMonster.hp / Math.max(1, this.state.targetMonster.maxHp)) * 100)}%`;
+        this.renderBattleEnemiesUI();
+    },
+
     playerAttack: function() {
         // 🎯 時間沒到，主角不出手
         if (this.state.combatPauseUntil && Date.now() < this.state.combatPauseUntil) return;
@@ -10836,6 +11326,7 @@ else if (type === 'skill-wizard') color = 'c-skill-wizard';
         } else this.logCombat(weaponClass === 'bow' ? `你的箭矢被 ${this.state.targetMonster.name} 閃過。` : `你的攻擊未命中 ${this.state.targetMonster.name}。`);
 
         if(isHit || isGraze) {
+            dmg = Math.max(1, Math.floor(dmg * this.getEnemyMinionDamageMultiplier()));
             this.state.targetMonster.hp -= dmg;
             this.updateMonsterHpBar();
             if(this.state.targetMonster.hp <= 0) this.monsterDied();
@@ -11077,6 +11568,199 @@ else if (type === 'skill-wizard') color = 'c-skill-wizard';
         this.checkPlayerDeath();
         return dmg;
     },
+    
+    // === 💀【地獄死亡騎士專屬戰鬥引擎】===
+    runReincarnationBossTick: function(boss, st) {
+        if (!boss || !boss.isReincarnationBoss || boss.hp <= 0) return false;
+        if (boss.debuffs?.sleep > 0) return false;
+        if (this.state.combatPauseUntil && Date.now() < this.state.combatPauseUntil) return false;
+        let needUpdate = false;
+        const now = Date.now();
+        const isHellfire = boss.hellfireUntil && now < boss.hellfireUntil;
+
+        if (boss.id === 'death_knight') {
+            // 5. 被動恢復（每 3 秒回復體力，檢定火力）
+            if (st % 3 === 0 && boss.regenPer3Sec > 0 && boss.hp < boss.maxHp) {
+                boss.hp = Math.min(boss.maxHp, boss.hp + boss.regenPer3Sec);
+                this.logCombat(`💀 ${boss.name} 吸收附近的亡靈氣息，恢復 ${boss.regenPer3Sec} 點體力！`, 'danger');
+                this.updateMonsterHpBar();
+            }
+
+            // 4. 地獄魔焰（每 28 秒啟動，持續 10 秒：死騎普攻加速並附加火焰傷害）
+            if (st % 28 === 0) {
+                boss.hellfireUntil = now + 10000;
+                this.logCombat(`🔥【地獄魔焰】${boss.name} 的劍上纏繞煉獄之焰，攻擊速度大幅提升，且普攻附加火焰傷害（持續 10 秒）！`, 'danger');
+            }
+
+            // 1. 大地崩裂（AOE 同時對玩家、隊友、寵物造成魔法傷害）
+            const quakeInterval = isHellfire ? 10 : 14;
+            if (st % quakeInterval === 0) {
+                const baseD = rollDice('5d10') + 550;
+                const pDmg = this.takeMagicDmg(baseD, 0.15);
+                let msg = `🌋【大地崩裂】${boss.name} 揮劍猛烈震撼大地，對你造成 ${pDmg} 點魔法傷害`;
+                const comp = (this.state.level >= 30 && this.getActiveCompanion) ? this.getActiveCompanion() : null;
+                if (comp && comp.hp > 0) {
+                    const cDmg = this.takeCompanionMagicDmg(comp, Math.floor(baseD * 0.85), 0.15);
+                    msg += `、隊友 ${comp.name} 承受 ${cDmg} 點`;
+                }
+                const petId = this.state.activePet;
+                if (petId && this.isPetAlive && this.isPetAlive(petId)) {
+                    const petDmg = this.takePetMagicDmg(petId, Math.floor(baseD * 0.75));
+                    msg += `、寵物承受 ${petDmg} 點`;
+                }
+                this.logCombat(msg + '！', 'danger');
+                needUpdate = true;
+                this.checkPlayerDeath();
+            }
+
+            // 2. 吸血鬼之吻（造成魔法傷害並恢復自身體力）
+            const kissInterval = isHellfire ? 8 : 11;
+            if (st % kissInterval === 0) {
+                const kissDmg = this.takeMagicDmg(rollDice('4d10') + 420);
+                const healAmt = Math.max(200, Math.floor(kissDmg * 2.5));
+                boss.hp = Math.min(boss.maxHp, boss.hp + healAmt);
+                this.logCombat(`🩸【吸血鬼之吻】${boss.name} 吸取你的生命，造成 ${kissDmg} 點傷害並恢復 ${healAmt} 點體力！`, 'danger');
+                this.updateMonsterHpBar();
+                needUpdate = true;
+                this.checkPlayerDeath();
+            }
+
+            // 3. 隨從召喚（開戰第 4 秒首次召喚，之後每 30 秒召喚；未清除則回滿且 HP/傷 +25%，上限 3 層）
+            if (st === 4 || st % 30 === 0) {
+                const minions = this.state.battleMinions || [];
+                const liveWarrior = minions.find(m => m.id === 'spato_warrior' && m.hp > 0);
+                const liveMage = minions.find(m => m.id === 'spato_mage' && m.hp > 0);
+
+                if (liveWarrior || liveMage) {
+                    let anyEnraged = false;
+                    [liveWarrior, liveMage].forEach(m => {
+                        if (!m) return;
+                        if ((m.enrageStacks || 0) < 3) {
+                            m.enrageStacks = (m.enrageStacks || 0) + 1;
+                            m.maxHp = Math.floor(m.maxHp * 1.25);
+                            m.dmgMult = (m.dmgMult || 1) * 1.25;
+                            anyEnraged = true;
+                        }
+                        m.hp = m.maxHp;
+                    });
+                    this.logCombat(
+                        anyEnraged
+                            ? `💢【亡靈之怒】場上的亡靈隨從吸收死靈之力恢復至滿血，且生命值與傷害提升 25%！`
+                            : `💢【亡靈狂暴】場上的亡靈隨從吸收死靈之力恢復至滿血，且亡靈之怒已達最高層數！`,
+                        'danger'
+                    );
+                }
+
+                if (!liveWarrior) {
+                    this.spawnBattleMinion({
+                        id: 'spato_warrior',
+                        name: '史巴托戰士',
+                        level: 55,
+                        hp: 2600,
+                        ac: -45,
+                        mr: 30,
+                        exp: 450,
+                        adena: [200, 500],
+                        dice: '3d10+120',
+                        hitBonus: 20,
+                        dmgMult: 1,
+                        enrageStacks: 0,
+                        dmgReductionAura: 0.30
+                    });
+                }
+                if (!liveMage) {
+                    this.spawnBattleMinion({
+                        id: 'spato_mage',
+                        name: '史巴托法師',
+                        level: 55,
+                        hp: 1900,
+                        ac: -30,
+                        mr: 60,
+                        exp: 450,
+                        adena: [200, 500],
+                        dice: '2d8+10',
+                        hitBonus: 18,
+                        dmgMult: 1,
+                        enrageStacks: 0,
+                        lastHealAt: 0
+                    });
+                }
+                this.logCombat(`💀【隨從召喚】${boss.name} 召喚出亡靈隨從！（史巴托戰士存活時，敵方全體獲得 30% 減傷！）`, 'danger');
+                this.renderBattleEnemiesUI();
+            }
+        }
+        return needUpdate;
+    },
+
+    runBattleMinionsTick: function(st) {
+        const minions = (this.state.battleMinions || []).filter(m => m && m.hp > 0);
+        if (minions.length === 0 || this.state.hp <= 0) return false;
+        if (this.state.combatPauseUntil && Date.now() < this.state.combatPauseUntil) return false;
+        const now = Date.now();
+        const boss = this.state.battleBoss;
+        const isHellfire = boss && boss.hellfireUntil && now < boss.hellfireUntil;
+        const step = isHellfire ? 1 : 2;
+        if (st % step !== 0) return false;
+
+        let needUpdate = false;
+        minions.forEach(m => {
+            if (m.debuffs?.sleep > 0 || this.state.hp <= 0) return;
+            const dmgMult = m.dmgMult || 1;
+
+            if (m.id === 'spato_warrior') {
+                // 物理攻擊 ＋ 機率衝暈（受 6 秒免控保護窗限制）
+                const roll = rollDice('1d20');
+                const hit = roll === 20 || (roll !== 1 && roll + (m.hitBonus || 18) + (m.level - this.state.level) >= 10 - this.getAC());
+                if (hit && Math.random() * 100 > this.getER()) {
+                    let raw = Math.floor((rollDice('3d10') + 120) * dmgMult);
+                    let dmg = Math.max(1, raw - this.getDamageReduction());
+                    if (this.state.buffs.immune_to_harm) dmg = Math.max(1, Math.floor(dmg * 0.7));
+                    this.state.hp -= dmg;
+                    this.logCombat(` ${m.name} 揮劍斬擊，對你造成 ${dmg} 點傷害！`, 'danger');
+                    if (this.canApplyPlayerCc() && Math.random() < 0.16 && !(this.state.buffs.stun > 0)) {
+                        this.state.buffs.stun = 2;
+                        this.logCombat(`💫 ${m.name} 發動衝暈，你陷入 2 秒昏迷！`, 'danger');
+                        needUpdate = true;
+                    }
+                    this.checkPlayerDeath();
+                } else {
+                    this.logCombat(` ${m.name} 的攻擊被你迴避！`);
+                }
+            } else if (m.id === 'spato_mage') {
+                // 治療冷卻（10 秒）優先治療血量比例最低的己方單位
+                if (now - (m.lastHealAt || 0) >= 10000) {
+                    const allies = this.getAllLiveEnemies().filter(a => a.hp < a.maxHp);
+                    if (allies.length > 0) {
+                        allies.sort((a, b) => (a.hp / a.maxHp) - (b.hp / b.maxHp));
+                        const healTarget = allies[0];
+                        const healAmt = Math.floor(800 * dmgMult);
+                        healTarget.hp = Math.min(healTarget.maxHp, healTarget.hp + healAmt);
+                        m.lastHealAt = now;
+                        this.logCombat(`💚 ${m.name} 施放亡靈治癒，為 ${healTarget.name} 恢復 ${healAmt} 點體力！`, 'danger');
+                        this.updateMonsterHpBar();
+                        return;
+                    }
+                }
+                // 寒冰箭 or 冰矛圍籬（凍結，受 6 秒免控保護窗限制）
+                if (Math.random() < 0.35) {
+                    const dmg = this.takeMagicDmg(Math.floor((rollDice('3d10') + 150) * dmgMult));
+                    this.logCombat(`❄️ ${m.name} 施展冰矛圍籬，對你造成 ${dmg} 點魔法傷害！`, 'danger');
+                    if (this.canApplyPlayerCc() && !(this.state.buffs.frozen > 0) && this.getMR() < 120) {
+                        this.state.buffs.frozen = 3;
+                        this.logCombat(`🧊 你被冰矛圍籬凍結了 3 秒！`, 'danger');
+                        needUpdate = true;
+                    }
+                    this.checkPlayerDeath();
+                } else {
+                    const dmg = this.takeMagicDmg(Math.floor((rollDice('3d8') + 100) * dmgMult));
+                    this.logCombat(`❄️ ${m.name} 施展寒冰箭，對你造成 ${dmg} 點魔法傷害！`, 'danger');
+                    this.checkPlayerDeath();
+                }
+            }
+        });
+        return needUpdate;
+    },
+    
     applyTowerBossSpecialTick: function(tm, st) {
         if (!tm || !tm.towerSpecial || tm.debuffs?.sleep > 0) return false;
         let needUpdate = false;
@@ -11282,6 +11966,10 @@ if(Math.random()*100 <= this.getER()) {
             }
             
             this.state.hp -= dmg;
+            if (this.state.targetMonster?.isReincarnationBoss && this.state.targetMonster.hellfireUntil && Date.now() < this.state.targetMonster.hellfireUntil) {
+                const hfDmg = this.takeMagicDmg(rollDice('3d8+12'));
+                this.logCombat(`🔥 ${this.state.targetMonster.name} 的地獄魔焰隨普攻爆發，額外造成 ${hfDmg} 點火焰傷害！`, 'danger');
+            }
             this.logCombat(`${this.state.targetMonster.name} 命中了你，造成 ${dmg} 點傷害。`, 'danger');
             if (this.state.buffs.knight_counter_barrier && this.isKnightTwoHandMeleeStyle() && Math.random() < 0.4) {
                 let counterDmg = Math.max(1, Math.floor(dmg * (1.65 + this.state.level / 250)) + Math.abs(this.getAC()) + Math.floor(this.getMeleeDmg() * 0.5));
@@ -11388,6 +12076,34 @@ if(Math.random()*100 <= this.getER()) {
 
     monsterDied: function() {
         let m = this.state.targetMonster;
+        if (!m) return;
+        if (m.isMinion) {
+            this.state.battleMinions = (this.state.battleMinions || []).filter(x => x.uid !== m.uid);
+            const expGainMinion = Math.max(1, Math.floor(m.exp || 10));
+            this.state.exp += expGainMinion;
+            const adenaMinion = (m.adena && m.adena[1] > 0) ? (m.adena[0] + Math.floor(Math.random() * (m.adena[1] - m.adena[0] + 1))) : 0;
+            this.state.adena += adenaMinion;
+            this.logSystem(`【擊殺隨從】你擊倒了 ${m.name}，獲得（經驗 +${expGainMinion}${adenaMinion > 0 ? `、金幣 +${adenaMinion}` : ''}！）`, 'reward');
+            const nextTarget = (this.state.battleBoss && this.state.battleBoss.hp > 0)
+                ? this.state.battleBoss
+                : (this.state.battleMinions.find(x => x && x.hp > 0) || null);
+            this.state.targetMonster = nextTarget;
+            this.checkLevelUp();
+            if (nextTarget) {
+                this.updateMonsterHpBar();
+                this.updateUI();
+            } else {
+                document.getElementById('target-name').innerText = '尋找目標中...';
+                document.getElementById('target-name').className = 'c-err font-bold text-2xl mb-4';
+                document.getElementById('target-hp-container').classList.add('hidden');
+                this.renderBattleEnemiesUI();
+                this.updateUI();
+                setTimeout(() => { if (this.state.isPlaying) this.spawnMonster(); }, 500);
+            }
+            return;
+        }
+        this.state.battleBoss = null;
+        this.state.battleMinions = [];
         let towerUnlockBefore = this.getUnlockedTowerFloor();
         this.recordMonsterKill(this.state.currentMap, m);
         this.markTowerBossDefeated(m);
@@ -11489,6 +12205,7 @@ if(Math.random()*100 <= this.getER()) {
         document.getElementById('target-hp-container').classList.add('hidden');
         
         this.state.targetMonster = null;
+        this.clearBattleMinions();
         this.checkLevelUp();
         let hiddenValleyReturnExpired = false;
         if (this.state.currentMap === 'hidden_valley' && this.state.level >= 13 && this.state.hiddenValleyReturnPassKills > 0) {
@@ -11507,6 +12224,7 @@ if(Math.random()*100 <= this.getER()) {
             setTimeout(() => { if(this.state.isPlaying) this.spawnMonster(); }, 500);
         }
     },
+
     checkPlayerDeath: function() {
         if(this.state.hp <= 0) {
             let availSpells = this.getAvailableSpells();
@@ -11520,8 +12238,10 @@ if(Math.random()*100 <= this.getER()) {
             this.playerDied();
         }
     },
+
     playerDied: function() {
         this.stopBattle();
+        if (typeof this.clearBattleMinions === 'function') this.clearBattleMinions();
         this.state.targetMonster = null;
         this.state.zombieTick = 0;
         this.state.monsterSpecialTick = 0;
@@ -11632,7 +12352,8 @@ if(Math.random()*100 <= this.getER()) {
         });
         return totalWeight > 0 ? totalValue / totalWeight : fallback;
     },
-    getBackgroundAttackSpeedSeconds: function() {
+
+    getPlayerAttackIntervalMs: function() {
         let wKey = this.state.equipment.weapon;
         let speed = (wKey && this.state.inventory[wKey]) ? (ITEMS[this.state.inventory[wKey].itemId]?.speed || 1200) : 1200;
         let reduction = 0;
@@ -11640,8 +12361,15 @@ if(Math.random()*100 <= this.getER()) {
         if (this.state.buffs.second_haste) reduction += 0.15;
         if (this.state.buffs.greater_haste) reduction += 0.3;
         if (this.state.buffs.elf_dance_of_fire && this.isElfMeleeWeaponStyle()) reduction += 0.15;
-        return Math.max(0.35, speed * (1 - Math.min(0.75, reduction)) / 1000);
+        reduction += (this.getEquippedBadgeBonuses?.().atkSpeedBonus || 0);
+        reduction = Math.min(0.80, reduction);
+        return Math.max(150, Math.round(speed * (1 - reduction)));
     },
+
+    getBackgroundAttackSpeedSeconds: function() {
+        return Math.max(0.35, this.getPlayerAttackIntervalMs() / 1000);
+    },
+
     estimateBackgroundKillSeconds: function(monsters) {
         let avgHp = Math.max(1, this.getBackgroundWeightedAverage(monsters, 'hp', 80));
         let avgLevel = this.getBackgroundWeightedAverage(monsters, 'level', this.state.level);
@@ -11692,6 +12420,7 @@ if(Math.random()*100 <= this.getER()) {
             }
             if (this.state.buffs.elf_life_fountain) h += 8 + Math.floor(this.state.level / 10);
             h += this.getAchievementPassiveBonuses().hpRegen || 0;
+            h += this.getEquippedTitleBonuses?.().hpRegen || 0;
             this.state.hp = Math.min(this.state.maxHp, this.state.hp + Math.max(0, h) * ticks);
         }
         if (this.state.mp < this.state.maxMp) {
@@ -11969,7 +12698,7 @@ if(Math.random()*100 <= this.getER()) {
         let cappedText = elapsed > seconds ? `（最多補算 ${Math.floor(BACKGROUND_CATCHUP_MAX_SECONDS / 3600)} 小時）` : '';
 
         if (retreatDueToDeficit) {
-            this.logSystem('您的補給消耗超出持有金幣的50%，已自動使用卷軸撤退回【銀騎士村】。', 'warn');
+            this.logSystem('您的補給消耗超出持有金幣的50%，已自動撤退回【銀騎士村】。', 'warn');
         }
 
         let costText = totalWaterCost > 0 ? ` (補給消耗: -${totalWaterCost.toLocaleString()})` : '';
@@ -11997,6 +12726,7 @@ if(Math.random()*100 <= this.getER()) {
                 }
                 if (this.state.buffs.elf_life_fountain) h += 8 + Math.floor(this.state.level / 10);
                 h += this.getAchievementPassiveBonuses().hpRegen || 0;
+                h += this.getEquippedTitleBonuses?.().hpRegen || 0;
                 this.state.hp = Math.min(this.state.maxHp, this.state.hp + h);
             }
             if (this.state.mp < this.state.maxMp) {
@@ -12056,6 +12786,9 @@ if(Math.random()*100 <= this.getER()) {
                         if (key === 'frozen') bName = '凍結';
                         if (key === 'heal_erosion') bName = '治癒侵蝕';
                         if (key === 'stun') bName = '衝暈';
+                        if (['stun', 'frozen', 'petrified'].includes(key)) {
+                            this.grantPlayerCcImmunity(6);
+                        }
                         this.logSystem(`${bName} 狀態消失。`);
                         if (key === 'soul_ascension') this.calculateMaxHpMp();
                     }
@@ -12188,7 +12921,13 @@ if(Math.random()*100 <= this.getER()) {
                     }
                 }
 
-                if (tmId === 'death_knight' && !(tm.debuffs?.sleep > 0)) {
+                if (this.state.battleBoss && this.state.battleBoss.isReincarnationBoss) {
+                    if (this.runReincarnationBossTick(this.state.battleBoss, st)) needUpdate = true;
+                }
+                if ((this.state.battleMinions || []).length > 0) {
+                    if (this.runBattleMinionsTick(st)) needUpdate = true;
+                }
+                if (tmId === 'death_knight' && !tm.isReincarnationBoss && !(tm.debuffs?.sleep > 0)){
                     if (st % 12 === 0) {
                         this.logCombat(`死亡騎士施展光球，造成 ${this.takeMagicDmg(rollDice('2d20')+20)} 點魔法傷害！`, 'danger');
                         needUpdate = true; this.checkPlayerDeath();
@@ -12408,6 +13147,9 @@ if(Math.random()*100 <= this.getER()) {
             }
 
             if(needUpdate) this.updateUI();
+            if (this.state.companionGlobalCooldownUntil && Date.now() <= this.state.companionGlobalCooldownUntil + 1200 && !document.getElementById('tab-companion')?.classList.contains('hidden')) {
+                this.renderCompanions();
+            }
             
         }, 1000);
     },
@@ -12422,18 +13164,7 @@ if(Math.random()*100 <= this.getER()) {
         const playerLoopFn = () => {
             if(!this.state.isPlaying || this.state.hp <= 0) return;
             if(this.state.targetMonster && !(this.state.buffs.petrified > 0) && !(this.state.buffs.stun > 0)&& !(this.state.buffs.frozen > 0)) this.playerAttack();
-            
-            let wKey = this.state.equipment.weapon;
-            let speed = (wKey && this.state.inventory[wKey]) ? (ITEMS[this.state.inventory[wKey].itemId]?.speed || 1200) : 1200;
-            
-            let reduction = 0;
-            if (this.state.buffs.haste || this.state.buffs.potion_haste || this.state.currentMap === 'hidden_valley') reduction += 0.2;
-            if (this.state.buffs.second_haste) reduction += 0.15;
-            if (this.state.buffs.greater_haste) reduction += 0.3;
-            if (this.state.buffs.elf_dance_of_fire && this.isElfMeleeWeaponStyle()) reduction += 0.15;
-            speed = speed * (1 - reduction);
-            
-            this.state.battleLoop = setTimeout(playerLoopFn, speed);
+            this.state.battleLoop = setTimeout(playerLoopFn, this.getPlayerAttackIntervalMs());
         };
 
        const magicLoopFn = () => {
@@ -12443,19 +13174,31 @@ if(Math.random()*100 <= this.getER()) {
             this.state.magicLoop = setTimeout(magicLoopFn, 3000);
         };
 
-        const monsterLoopFn = () => {
+       const monsterLoopFn = () => {
             if(!this.state.isPlaying || this.state.hp <= 0) return;
-            if(this.state.targetMonster) {
-                if (this.state.targetMonster.debuffs?.sleep > 0) {
+            const bossOrTarget = (this.state.battleBoss && this.state.battleBoss.hp > 0) ? this.state.battleBoss : this.state.targetMonster;
+            if(bossOrTarget && bossOrTarget.hp > 0 && !bossOrTarget.isMinion) {
+                if (bossOrTarget.debuffs?.sleep > 0) {
                     this.state.monsterLoop = setTimeout(monsterLoopFn, 1000);
                     return;
                 }
-                this.monsterAttack();
+                const prevTarget = this.state.targetMonster;
+                try {
+                    this.state.targetMonster = bossOrTarget;
+                    this.monsterAttack();
+                } finally {
+                    if (this.state.targetMonster === bossOrTarget) {
+                        this.state.targetMonster = prevTarget;
+                    }
+                }
             }
-            let speed = this.state.targetMonster ? this.state.targetMonster.atkSpeed : 2000;
-            if (this.state.targetMonster?.debuffs?.slow > 0 && !this.state.targetMonster.isBoss) speed += 1000;
-            if (this.state.targetMonster?.debuffs?.shield_bash > 0) speed += this.state.targetMonster.isBoss ? 300 : 700;
-            this.state.monsterLoop = setTimeout(monsterLoopFn, speed);
+            let speed = (bossOrTarget && bossOrTarget.atkSpeed) ? bossOrTarget.atkSpeed : 2000;
+            if (bossOrTarget?.debuffs?.slow > 0 && !bossOrTarget.isBoss) speed += 1000;
+            if (bossOrTarget?.debuffs?.shield_bash > 0) speed += bossOrTarget.isBoss ? 300 : 700;
+            if (bossOrTarget?.isReincarnationBoss && bossOrTarget.hellfireUntil && Date.now() < bossOrTarget.hellfireUntil) {
+                speed = Math.max(450, Math.floor(speed * 0.7));
+            }
+            this.state.monsterLoop = setTimeout(monsterLoopFn, Math.max(400, speed));
         };
 
         const petLoopFn = () => {
@@ -12472,6 +13215,7 @@ if(Math.random()*100 <= this.getER()) {
         this.state.monsterLoop = setTimeout(monsterLoopFn, 2000);
         this.state.petLoop = setTimeout(petLoopFn, 1800);
     },
+    
     stopBattle: function() {
         this.state.isPlaying = false;
         clearTimeout(this.state.battleLoop);
@@ -13371,7 +14115,9 @@ getCompanionActiveDetailHtml: function(c) {
 
                 <!-- 操作區：召喚出戰與解雇按鈕 -->
                 <div class="mt-3.5 pt-2 border-t border-gray-800 flex justify-end items-center gap-2.5">
-                    <button class="btn-ui c-success border-green-800 !px-4 !py-1 text-xs font-bold" onclick="game.summonCompanion('${c.id}')">召喚出戰</button>
+                    ${(this.state.companionGlobalCooldownUntil || 0) > Date.now()
+                        ? `<button class="btn-ui border-gray-700 text-gray-400 !px-3 !py-1 text-xs cursor-not-allowed" disabled>整備中 ${Math.ceil(((this.state.companionGlobalCooldownUntil || 0) - Date.now()) / 1000)}s</button>`
+                        : `<button class="btn-ui c-success border-green-800 !px-4 !py-1 text-xs font-bold" onclick="game.summonCompanion('${c.id}')">召喚出戰</button>`}
                     <button class="btn-ui c-err border-red-800 !px-3 !py-1 text-xs" onclick="game.dismissCompanion('${c.id}')">解雇</button>
                 </div>
             </div>`;
@@ -13639,6 +14385,11 @@ getCompanionActiveDetailHtml: function(c) {
     },
     summonCompanion: function(id) {
         if (!this.state.companions?.[id]) return;
+        const cdRemain = (this.state.companionGlobalCooldownUntil || 0) - Date.now();
+        if (cdRemain > 0) {
+            this.logSystem(`隊友們正在照護傷重夥伴，還需 ${Math.ceil(cdRemain / 1000)} 秒才可召喚！`, 'danger');
+            return;
+        }
         this.state.activeCompanion = id;
         this.renderCompanions();
         this.updateUI();
@@ -13894,7 +14645,7 @@ getCompanionActiveDetailHtml: function(c) {
             dmg = Math.floor(dmg * 1.30);
         }
 
-        const finalDmg = Math.max(1, dmg);
+        const finalDmg = Math.max(1, Math.floor(dmg * this.getEnemyMinionDamageMultiplier()));
         const monsterName = this.state.targetMonster.name;
         this.state.targetMonster.hp -= finalDmg;
 
@@ -14297,6 +15048,10 @@ getCompanionActiveDetailHtml: function(c) {
             if (c?.buffs?.potion_haste) delay = Math.floor(delay * 0.82);
             if (c?.buffs?.second_haste) delay = Math.floor(delay * 0.85);
             if (c?.buffs?.elf_dance_of_fire) delay = Math.floor(delay * 0.86);
+            if (c?.equippedBadgeKey) {
+                const compAtkSpd = this.readBadgeStats?.(c.equippedBadgeKey)?.atkSpeedBonus || 0;
+                if (compAtkSpd > 0) delay = Math.floor(delay * (1 - Math.min(0.35, compAtkSpd)));
+            }
             this.state.companionLoop = setTimeout(loop, Math.max(1400, delay));
         };
         this.state.companionLoop = setTimeout(loop, 1600);
