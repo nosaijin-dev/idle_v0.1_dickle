@@ -625,7 +625,12 @@
                 </div>
                 <span id="badge-acc-btn-catalog" class="shrink-0 px-2.5 py-0.5 rounded bg-gray-800 border border-gray-500 text-xs text-white font-bold">展開</span>
             </button>
-            <div id="badge-acc-body-catalog" class="p-4 border-t border-gray-800 hidden">
+            <div id="badge-acc-body-catalog" class="p-4 border-t border-gray-800 space-y-3 hidden">
+                <div class="text-xs text-white">點擊可查看個別徽章系列之詳細資訊，並進行穿脫裝備、販售等操作。</div>
+                <div class="flex gap-2 max-w-md">
+                    <input id="badge-search-input" type="text" class="flex-1 min-w-0 bg-black border border-gray-600 text-white py-1 px-2.5 rounded text-sm outline-none focus:border-yellow-500" placeholder="搜尋徽章名稱、屬性或來源" oninput="game.setBadgeCatalogFilter(this.value)">
+                    <button type="button" class="btn-ui !px-2.5 !py-1 text-xs" onclick="game.clearBadgeCatalogFilter()">清除</button>
+                </div>
                 <div id="badge-collection-list" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
             </div>
         </div>
@@ -1588,8 +1593,15 @@ const REINCARNATION_BOSS_CONFIGS = [
         standoffDuration: 4000,
         standoffMsg: '【對峙】地獄死亡騎士輕蔑地望向你，眼窩裡燃起魔焰。戰鬥將在 3 秒後爆發！',
         extraDrops: [
-            { id: 'badge_dk_3', rate: 100 },
+            { id: 'badge_dk_3', rate: 12 },
             { id: 'book_greater_resurrection', rate: 1.5 }
+        ],
+        skills: [
+            { name: '大地崩裂', desc: '同時對玩家、隊友及寵物造成較高魔法傷害。' },
+            { name: '吸血鬼之吻', desc: '吸取玩家生命造成魔法傷害，並回復自身大量體力。' },
+            { name: '隨從召喚', desc: '召喚一名「史巴托戰士」與「史巴托法師」助戰。戰士存活時為敵方全體提供減傷光環並有機率衝暈玩家；法師能治療敵方並機率施放凍結法術。若未及時清除，再次召喚時存活隨從將回滿體力並獲得強化（最多 3 層）。' },
+            { name: '地獄魔焰', desc: '週期性使敵方全體攻擊速度暫時提升，且地獄死亡騎士的普通攻擊附加火焰魔法傷害。' },
+            { name: '邪黑氣（被動）', desc: '戰鬥中持續吸收周遭亡靈氣息，每數秒回復自身體力。' }
         ]
     }
 ];
@@ -1822,8 +1834,8 @@ Object.assign(ITEMS, {
     d_god_helm: { name: '神秘D神的千機頭盔', type: 'helmet', safe: 0, canEnchant: false, price: 100000, sellPrice: 70000, ac: -10, mp: 100, str: 3, obtainDesc: '等級達到 13 級抵達銀騎士村時，由【神秘 D 神】親自賜予（全遊戲唯一，非怪物掉落）。', getDynamicStats: function(level) { const r = typeof getDGodRatio === 'function' ? getDGodRatio(level) : (level >= 35 ? 0.1 : 1.0); const strBonus = level < 20 ? 3 : (level < 27 ? 2 : (level < 35 ? 1 : 0)); return { ac: Math.min(-1, Math.round(-10 * r)), mp: Math.max(5, Math.round(100 * r)), str: strBonus }; }, desc: `蘊含神秘D神力量的頭盔，可增幅魔力和力量，但隨著持有者實力增強，神力也會逐漸消散 (隨等級提升而變弱)。【神之造物：不可強化】\n✧「要是心生厭棄，記住他必不會拋下你而去。」` },
     d_god_armor: { name: '神秘D神的百鍊盔甲', type: 'armor', safe: 0, canEnchant: false, price: 100000, sellPrice: 100000, ac: -25, hp: 150, int: 3, obtainDesc: '等級達到 13 級抵達銀騎士村時，由【神秘 D 神】親自賜予（全遊戲唯一，非怪物掉落）。', getDynamicStats: function(level) { const r = typeof getDGodRatio === 'function' ? getDGodRatio(level) : (level >= 35 ? 0.08 : 1.0); const intBonus = level < 20 ? 3 : (level < 27 ? 2 : (level < 35 ? 1 : 0)); return { ac: Math.min(-2, Math.round(-25 * r)), hp: Math.max(10, Math.round(150 * r)), int: intBonus }; }, desc: `神秘D神打造的鎧甲，賦予鋼鐵庇護與智慧之光，但隨著持有者實力增強，神力也會逐漸消散 (隨等級提升而變弱)。【神之造物：不可強化】\n✧「賣力扶持著你向前的，必定值得你善加對待。」` },
     d_god_gloves: { name: '神秘D神的無量手套', type: 'gloves', safe: 0, canEnchant: false, price: 100000, sellPrice: 70000, ac: -10, dex: 3, obtainDesc: '等級達到 13 級抵達銀騎士村時，由【神秘 D 神】親自賜予（全遊戲唯一，非怪物掉落）。', getDynamicStats: function(level) { const r = typeof getDGodRatio === 'function' ? getDGodRatio(level) : (level >= 35 ? 0.1 : 1.0); const dexBonus = level < 20 ? 3 : (level < 27 ? 2 : (level < 35 ? 1 : 0)); return { ac: Math.min(-1, Math.round(-10 * r)), dex: dexBonus }; }, desc: `神秘D神賜予的手套，提供防禦與敏捷加成，但隨著持有者實力增強，神力也會逐漸消散 (隨等級提升而變弱)。【神之造物：不可強化】\n✧「掉頭不顧只是一時，悔不再來卻是永遠。」` },
-    reborn_badge: { name: '【一階・輪迴者徽章】', type: 'badge', desc: '初入輪迴的證明，閃耀著平穩而堅定的光芒。', price: 0, sellPrice: 0, isRebornBadge: true, canSell: false },
-    badge_dk_3: { name: '死騎徽章 LV.3', type: 'badge', tier: 3, nextTierId: 'badge_dk_4', atkSpeedBonus: 0.05, str: 1, dmg: 2, sellPrice: 1500, source: '輪迴模式：地獄死亡騎士' },
+    reborn_badge: { name: '【一階・輪迴者徽章】', type: 'badge', desc: '初入輪迴的證明，閃耀著平穩而堅定的光芒。', seriesSummary: '專屬於你的命運徽記，能力隨著轉生次數而增強。', price: 0, sellPrice: 0, isRebornBadge: true, canSell: false },
+    badge_dk_3: { name: '死騎徽章 LV.3', type: 'badge', tier: 3, nextTierId: 'badge_dk_4', atkSpeedBonus: 0.05, str: 1, dmg: 2, sellPrice: 1500, source: '輪迴模式：地獄死亡騎士', seriesName: '死騎徽章', seriesSummary: '強化力量、攻速及傷害。' },
     badge_dk_4: { name: '死騎徽章 LV.4', type: 'badge', tier: 4, nextTierId: 'badge_dk_5', atkSpeedBonus: 0.08, str: 2, dmg: 4, sellPrice: 4500, source: '使用死騎徽章 LV.3合成' },
     badge_dk_5: { name: '死騎徽章 LV.5', type: 'badge', tier: 5, atkSpeedBonus: 0.12, str: 3, dmg: 7, sellPrice: 13500, source: '使用死騎徽章 LV.４合成' },
     bandana_red_knight: { name: '紅騎士頭巾', type: 'helmet', safe: 6, ac: -1, mr: 3, hp: 20, dropRate: 0.2, classes: ['knight'], desc: '深紅色的騎士頭巾，象徵著紅騎士團的勇氣與團結精神。' },
@@ -3886,63 +3898,166 @@ else if (type === 'skill-wizard') color = 'c-skill-wizard';
         if (def.desc) lines.push(def.desc);
         return lines.join('\n').replace(/"/g, '&quot;');
     },
-   getMapDropDetailHtml: function(mapId) {
+   getReincarnationBossConfig: function(monsterId) {
+        if (!monsterId) return null;
+        return this.getReincarnationBossList().find(b => b.id === monsterId) || null;
+    },
+
+    getScaledMonsterStats: function(monster, mapId, isReincarnation = false) {
+        if (!monster) return { level: 1, hp: 1, ac: 10, mr: 0 };
+        let hp = monster.hp || 1;
+        let ac = monster.ac || 0;
+        let mr = monster.mr || 0;
+        if (isReincarnation && monster.isBoss) {
+            const cfg = this.getReincarnationBossConfig(monster.id);
+            if (cfg) {
+                hp = Math.max(1, Math.floor(hp * (cfg.hpMult || 1)));
+                ac = ac + (cfg.acBonus || 0);
+                if (cfg.mr !== undefined) mr = Math.max(mr, cfg.mr);
+            }
+        } else {
+            const rebornCnt = this.state.rebornCount || 0;
+            if (rebornCnt >= 1 && mapId !== 'hidden_valley') {
+                hp = Math.max(1, Math.floor(hp * (1 + rebornCnt * 0.20)));
+                ac = ac - rebornCnt * 3;
+                mr = Math.min(70, mr + rebornCnt * 3);
+            }
+        }
+        return { level: monster.level || 0, hp, ac, mr };
+    },
+
+    showReincarnationBossSkillsModal: function(bossId) {
+        const cfg = this.getReincarnationBossConfig(bossId);
+        if (!cfg) return;
+        const existing = document.getElementById('reincarnation-boss-skills-modal');
+        if (existing) existing.remove();
+
+        const skills = Array.isArray(cfg.skills) ? cfg.skills : [];
+        const skillsHtml = skills.length > 0
+            ? skills.map(s => `
+                <div class="bg-gray-950 border border-red-900/50 rounded-lg p-3 space-y-1">
+                    <div class="text-sm font-bold text-red-300">▸ ${this.escapeHtml(s.name)}</div>
+                    <div class="text-xs text-gray-200 leading-relaxed">${this.escapeHtml(s.desc)}</div>
+                </div>
+            `).join('')
+            : '<div class="text-xs text-gray-300 py-2">目前尚未登錄技能概要。</div>';
+
+        const modal = document.createElement('div');
+        modal.id = 'reincarnation-boss-skills-modal';
+        modal.className = 'fixed inset-0 z-[9995] flex items-center justify-center bg-black/75 backdrop-blur-sm opacity-0 transition-opacity duration-200 p-4';
+        modal.innerHTML = `
+            <div class="bg-gray-900 border-2 border-red-600/80 rounded-xl max-w-lg w-full max-h-[82vh] flex flex-col p-5 shadow-2xl">
+                <div class="flex items-center justify-between border-b border-gray-700 pb-2.5 mb-3">
+                    <span class="text-lg font-bold text-red-300">🔥 輪迴模式：${this.escapeHtml(cfg.name)} ── 技能概要</span>
+                    <button type="button" id="btn-close-boss-skills-x" class="text-gray-300 hover:text-white text-lg font-bold px-2">✕</button>
+                </div>
+                <div class="overflow-y-auto custom-scroll pr-1 space-y-2.5">
+                    ${skillsHtml}
+                </div>
+                <div class="flex justify-end pt-3 mt-3 border-t border-gray-800">
+                    <button type="button" id="btn-close-boss-skills" class="btn-ui border-red-500 bg-red-950/60 text-red-200 !px-5 !py-1.5 text-sm font-bold">關閉</button>
+                </div>
+            </div>
+        `;
+        document.body.appendChild(modal);
+
+        requestAnimationFrame(() => {
+            modal.classList.remove('opacity-0');
+            modal.classList.add('opacity-100');
+        });
+
+        const closeModal = () => {
+            modal.classList.remove('opacity-100');
+            modal.classList.add('opacity-0');
+            setTimeout(() => modal.remove(), 200);
+        };
+        modal.querySelector('#btn-close-boss-skills-x').onclick = closeModal;
+        modal.querySelector('#btn-close-boss-skills').onclick = closeModal;
+        modal.onclick = (e) => { if (e.target === modal) closeModal(); };
+    },
+
+    getMapDropDetailHtml: function(mapId) {
         let map = MAPS[mapId];
         if (!map) return '';
         let stats = this.getMapStats(mapId);
         let mapDrop = this.getMapDropStats(mapId);
 
+        const buildDropSpan = (d) => {
+            let got = this.hasObtainedItem(d.id);
+            let def = ITEMS[d.id];
+            let lines = [`【${def.name}】`, `掉落率: ${d.rate || 0}%`];
+            if (def.type) {
+                let typeName = {
+                    weapon: def.hands === 2 ? '雙手武器' : '單手武器',
+                    helmet: '頭盔', armor: '盔甲', shield: '盾牌', cloak: '斗篷',
+                    boots: '靴子', gloves: '手套', belt: '腰帶', amulet: '項鍊', ring: '戒指',
+                    badge: '徽章'
+                }[def.type] || '';
+
+                let baseInfo = [];
+                if (typeName) baseInfo.push(`[${typeName}]`);
+                if (def.dice) {
+                    let maxAtk = def.dice.split('+')[0].split('d').pop();
+                    baseInfo.push(`攻擊力: ${maxAtk}`);
+                }
+                if (def.ac !== undefined && def.ac !== 0) baseInfo.push(`防禦力: ${def.ac}`);
+                if (def.safe !== undefined) baseInfo.push(`安定值: ${def.safe}`);
+                if (def.classes && def.classes.length) {
+                    const classMap = { knight: '騎士', prince: '王族', elf: '妖精', wizard: '法師', dark_elf: '黑妖' };
+                    baseInfo.push(`職業: ${def.classes.map(c => classMap[c] || c).join('/')}`);
+                }
+                if (baseInfo.length) lines.push(baseInfo.join(' | '));
+
+                let bonusInfo = this.formatItemBonuses(def);
+                if (bonusInfo.length) lines.push(bonusInfo.join(' | '));
+            }
+            if (def.desc) lines.push(def.desc);
+            let safeTooltip = lines.join('\n').replace(/"/g, '&quot;');
+            return `<span id="drop-check-${mapId}-${d.id}" class="${got ? 'c-success' : 'c-sys'} text-xs mr-2 inline-block my-0.5 cursor-help" title="${safeTooltip}">${got ? '✓' : '□'} ${def.name}</span>`;
+        };
+
         let monstersHtml = (map.monsters || []).map(monster => {
             let drops = (monster.drops || []).filter(d => d && ITEMS[d.id] && !this.isRemovedSystemItem(d.id) && !(monster.isBoss && this.isBossTrashDrop(d.id)));
             let killCount = (stats.monsters || {})[monster.id] || 0;
-            let dropItemsHtml = drops.length ? drops.map(d => {
-                let got = this.hasObtainedItem(d.id);
-                let def = ITEMS[d.id];
+            let dropItemsHtml = drops.length ? drops.map(buildDropSpan).join('') : '<span class="c-sys text-xs">無特殊掉落</span>';
+            let mStats = this.getScaledMonsterStats(monster, mapId, false);
 
-                // 🎯 依照遊戲官方規格組裝懸浮提示（直接顯示最大攻擊力）
-                let lines = [`【${def.name}】`, `掉落率: ${d.rate || 0}%`];
-                if (def.type) {
-                    let typeName = {
-                        weapon: def.hands === 2 ? '雙手武器' : '單手武器',
-                        helmet: '頭盔', armor: '盔甲', shield: '盾牌', cloak: '斗篷',
-                        boots: '靴子', gloves: '手套', belt: '腰帶', amulet: '項鍊', ring: '戒指'
-                    }[def.type] || '';
-
-                    let baseInfo = [];
-                    if (typeName) baseInfo.push(`[${typeName}]`);
-                    // 🗡️ 不顯示骰數，直接抓取最大攻擊力（例如 1d11 顯示 11）！
-                    if (def.dice) {
-                        let maxAtk = def.dice.split('+')[0].split('d').pop();
-                        baseInfo.push(`攻擊力: ${maxAtk}`);
-                    }
-                    if (def.ac !== undefined && def.ac !== 0) baseInfo.push(`防禦力: ${def.ac}`);
-                    if (def.safe !== undefined) baseInfo.push(`安定值: ${def.safe}`);
-                    // 🛡️ 補上大小姐欽點的職業限制！
-                    if (def.classes && def.classes.length) {
-                        const classMap = { knight: '騎士', prince: '王族', elf: '妖精', wizard: '法師', dark_elf: '黑妖' };
-                        baseInfo.push(`職業: ${def.classes.map(c => classMap[c] || c).join('/')}`);
-                    }
-                    if (baseInfo.length) lines.push(baseInfo.join(' | '));
-
-                    let bonusInfo = this.formatItemBonuses(def);
-                    if (bonusInfo.length) lines.push(bonusInfo.join(' | '));
-                }
-                if (def.desc) lines.push(def.desc);
-
-                let safeTooltip = lines.join('\n').replace(/"/g, '&quot;');
-
-                return `<span id="drop-check-${mapId}-${d.id}" class="${got ? 'c-success' : 'c-sys'} text-xs mr-2 inline-block my-0.5 cursor-help" title="${safeTooltip}">${got ? '✓' : '□'} ${def.name}</span>`;
-            }).join('') : '<span class="c-sys text-xs">無特殊掉落</span>';
-
-            return `
+            let cardHtml = `
                 <div class="py-2 px-2 border-b border-dashed border-gray-800/80 last:border-0">
                     <div class="flex justify-between items-center gap-2">
                         <span class="${monster.isBoss ? 'c-err' : 'c-item'} font-bold text-sm">${monster.name}</span>
                         <span id="monster-kills-${mapId}-${monster.id}" class="c-sys text-xs">擊敗 ${killCount.toLocaleString()}</span>
                     </div>
+                    <div class="text-xs text-gray-400 mt-0.5">Lv.${mStats.level} ｜ HP ${mStats.hp.toLocaleString()} ｜ 物防(AC) ${mStats.ac} ｜ 魔防(MR) ${mStats.mr}%</div>
                     <div class="mt-1 leading-relaxed">${dropItemsHtml}</div>
                 </div>
             `;
+
+            const reincCfg = monster.isBoss ? this.getReincarnationBossConfig(monster.id) : null;
+            if (reincCfg) {
+                const rStats = this.getScaledMonsterStats(monster, mapId, true);
+                const seenIds = new Set();
+                const rDrops = [...drops, ...(reincCfg.extraDrops || [])].filter(d => {
+                    if (!d || !ITEMS[d.id] || this.isRemovedSystemItem(d.id) || seenIds.has(d.id)) return false;
+                    seenIds.add(d.id);
+                    return true;
+                });
+                const rDropHtml = rDrops.length ? rDrops.map(buildDropSpan).join('') : '<span class="c-sys text-xs">無特殊掉落</span>';
+                cardHtml += `
+                    <div class="py-2.5 px-2.5 my-1 rounded border border-red-700/70 bg-red-950/20">
+                        <div class="flex justify-between items-center gap-2">
+                            <div class="flex items-center min-w-0">
+                                <span class="px-1.5 py-0.5 rounded bg-red-950/90 border border-red-500 text-red-200 text-[11px] font-bold mr-1.5 shrink-0">輪迴模式</span>
+                                <span class="text-red-400 font-black text-sm truncate">${this.escapeHtml(reincCfg.name)}</span>
+                            </div>
+                            <button type="button" class="btn-ui !px-2.5 !py-0.5 text-xs border-red-600 text-red-200 shrink-0" onclick="game.showReincarnationBossSkillsModal('${reincCfg.id}')">查看技能</button>
+                        </div>
+                        <div class="text-xs text-gray-300 mt-1">Lv.${rStats.level} ｜ HP ${rStats.hp.toLocaleString()} ｜ 物防(AC) ${rStats.ac} ｜ 魔防(MR) ${rStats.mr}%</div>
+                        <div class="mt-1 leading-relaxed">${rDropHtml}</div>
+                    </div>
+                `;
+            }
+            return cardHtml;
         }).join('');
 
         return `
@@ -4215,7 +4330,8 @@ else if (type === 'skill-wizard') color = 'c-skill-wizard';
         let text = n >= 1 ? (n % 1 === 0 ? String(n) : Number(n.toFixed(2)).toString()) : (n >= 0.1 ? Number(n.toFixed(2)).toString() : Number(n.toFixed(4)).toString());
         return text + '%';
     },
-    getDropSourcesForItem: function(itemId) {
+
+  getDropSourcesForItem: function(itemId) {
         let sources = [];
         Object.keys(MAPS).forEach(mapId => {
             let map = MAPS[mapId];
@@ -4234,10 +4350,37 @@ else if (type === 'skill-wizard') color = 'c-skill-wizard';
                         count: drop.count || 1
                     });
                 });
+                const reincCfg = monster.isBoss ? this.getReincarnationBossConfig(monster.id) : null;
+                if (reincCfg) {
+                    const mergedDrops = new Map();
+                    (monster.drops || []).forEach(drop => {
+                        if (!drop || !drop.id || this.isRemovedSystemItem(drop.id) || this.isBossTrashDrop(drop.id)) return;
+                        mergedDrops.set(drop.id, drop);
+                    });
+                    (reincCfg.extraDrops || []).forEach(drop => {
+                        if (!drop || !drop.id || this.isRemovedSystemItem(drop.id)) return;
+                        mergedDrops.set(drop.id, drop);
+                    });
+                    const matched = mergedDrops.get(itemId);
+                    if (matched) {
+                        sources.push({
+                            mapId,
+                            mapName: map.name,
+                            monsterId: reincCfg.id,
+                            monsterName: reincCfg.name,
+                            level: monster.level || 0,
+                            isBoss: true,
+                            isReincarnationBoss: true,
+                            rate: Number(matched.rate) || 0,
+                            count: matched.count || 1
+                        });
+                    }
+                }
             });
         });
         return sources.sort((a, b) => (b.rate - a.rate) || (Number(b.isBoss) - Number(a.isBoss)) || a.mapName.localeCompare(b.mapName, 'zh-TW'));
     },
+
     getSearchItemScore: function(itemId, def, query, sources) {
         let q = this.normalizeSearchText(query);
         let name = this.normalizeSearchText(def.name);
@@ -4251,6 +4394,7 @@ else if (type === 'skill-wizard') color = 'c-skill-wizard';
         if (['weapon','armor','shield','helmet','boots','cloak','gloves','amulet','ring','belt','earring','quiver','book'].includes(def.type)) score += 6;
         return score;
     },
+
     getDataSearchResults: function(keyword) {
         let query = this.normalizeSearchText(keyword);
         if (!query) return [];
@@ -4273,9 +4417,17 @@ else if (type === 'skill-wizard') color = 'c-skill-wizard';
                 results.push({ kind: 'map', mapId, map, score: 45 });
             }
             (map.monsters || []).forEach(monster => {
-                let text = [monster.id, monster.name, map.name, monster.isBoss ? 'Boss 頭目' : '怪物'].join(' ');
-                if (!this.matchesSearchKeyword(text, query)) return;
-                results.push({ kind: 'monster', mapId, map, monster, score: monster.isBoss ? 65 : 52 });
+                let text = [monster.id, monster.name, map.name, monster.isBoss ? 'Boss ' : '怪物'].join(' ');
+                if (this.matchesSearchKeyword(text, query)) {
+                    results.push({ kind: 'monster', mapId, map, monster, score: monster.isBoss ? 65 : 52 });
+                }
+                const reincCfg = monster.isBoss ? this.getReincarnationBossConfig(monster.id) : null;
+                if (reincCfg) {
+                    let reincText = [reincCfg.id, reincCfg.name, map.name, '輪迴模式 Boss '].join(' ');
+                    if (this.matchesSearchKeyword(reincText, query)) {
+                        results.push({ kind: 'monster', mapId, map, monster, reincarnationCfg: reincCfg, score: 70 });
+                    }
+                }
             });
         });
 
@@ -4283,6 +4435,7 @@ else if (type === 'skill-wizard') color = 'c-skill-wizard';
             .sort((a, b) => b.score - a.score)
             .slice(0, 80);
     },
+
     renderDataSearch: function(keyword = null) {
         const input = document.getElementById('record-search-input');
         const list = document.getElementById('record-search-list');
@@ -4310,7 +4463,7 @@ else if (type === 'skill-wizard') color = 'c-skill-wizard';
         }).join('');
     },
    // 🎯 全域通用裝備屬性解析字典表（未來新增火抗、風抗、減免等，自動解析顯示！）
-    formatItemBonuses: function(def) {
+   formatItemBonuses: function(def) {
         if (!def) return [];
         const config = [
             { key: 'hit', label: '命中', prefix: '+' },
@@ -4328,6 +4481,8 @@ else if (type === 'skill-wizard') color = 'c-skill-wizard';
             { key: 'er', label: '閃避', prefix: '+' },
             { key: 'hpRegen', label: '回血', prefix: '+' },
             { key: 'mpRegen', label: '回魔', prefix: '+' },
+            { key: 'atkSpeedBonus', label: '攻速', prefix: '+', suffix: '%', mult: 100 },
+            { key: 'expBonus', label: '經驗', prefix: '+', suffix: '%', mult: 100 },
             { key: 'fireResist', label: '火抗', prefix: '+', suffix: '%' },
             { key: 'waterResist', label: '水抗', prefix: '+', suffix: '%' },
             { key: 'windResist', label: '風抗', prefix: '+', suffix: '%' },
@@ -4341,8 +4496,9 @@ else if (type === 'skill-wizard') color = 'c-skill-wizard';
             let c = config[i];
             let val = def[c.key];
             if (val !== undefined && val !== null && val !== 0 && val !== false) {
-                let sign = (c.prefix && typeof val === 'number' && val > 0) ? c.prefix : '';
-                results.push(`${c.label}${sign}${val}${c.suffix || ''}`);
+                let displayVal = c.mult ? Math.round(val * c.mult) : val;
+                let sign = (c.prefix && typeof displayVal === 'number' && displayVal > 0) ? c.prefix : '';
+                results.push(`${c.label}${sign}${displayVal}${c.suffix || ''}`);
             }
         }
         return results;
@@ -4532,9 +4688,12 @@ else if (type === 'skill-wizard') color = 'c-skill-wizard';
             sourceHtml += sources.slice(0, 10).map(source => {
                 let rateText = this.formatDropRate(source.rate);
                 let countText = source.count > 1 ? ` x${source.count}` : '';
+                let monsterLabel = source.isReincarnationBoss
+                    ? `<span class="text-red-400 font-bold">輪迴模式：${this.escapeHtml(source.monsterName)}</span>`
+                    : `<span class="${source.isBoss ? 'c-err' : 'c-item'}">${this.escapeHtml(source.monsterName)}</span>`;
                 return `
                     <div class="flex justify-between gap-2 text-xs border-b border-gray-800 py-1">
-                        <span class="min-w-0"><span class="c-info">${this.escapeHtml(source.mapName)}</span> / <span class="${source.isBoss ? 'c-err' : 'c-item'}">${this.escapeHtml(source.monsterName)}</span><span class="c-sys"> Lv.${source.level}</span></span>
+                        <span class="min-w-0"><span class="c-info">${this.escapeHtml(source.mapName)}</span> / ${monsterLabel}<span class="c-sys"> Lv.${source.level}</span></span>
                         <span class="c-warn whitespace-nowrap">${rateText}${countText}</span>
                     </div>
                 `;
@@ -4559,7 +4718,17 @@ else if (type === 'skill-wizard') color = 'c-skill-wizard';
 
     renderDataSearchMonsterResult: function(result) {
         let monster = result.monster;
-        let drops = (monster.drops || []).filter(drop => drop && ITEMS[drop.id] && !this.isRemovedSystemItem(drop.id) && !(monster.isBoss && this.isBossTrashDrop(drop.id)));
+        let reincCfg = result.reincarnationCfg || null;
+        let baseDrops = (monster.drops || []).filter(drop => drop && ITEMS[drop.id] && !this.isRemovedSystemItem(drop.id) && !(monster.isBoss && this.isBossTrashDrop(drop.id)));
+        let drops = baseDrops;
+        if (reincCfg && Array.isArray(reincCfg.extraDrops)) {
+            const seen = new Set();
+            drops = [...baseDrops, ...reincCfg.extraDrops].filter(drop => {
+                if (!drop || !ITEMS[drop.id] || this.isRemovedSystemItem(drop.id) || seen.has(drop.id)) return false;
+                seen.add(drop.id);
+                return true;
+            });
+        }
         drops.sort((a, b) => (Number(b.rate) || 0) - (Number(a.rate) || 0));
         let dropHtml = drops.length ? drops.slice(0, 14).map(drop => {
             let def = ITEMS[drop.id];
@@ -4567,12 +4736,22 @@ else if (type === 'skill-wizard') color = 'c-skill-wizard';
             return `<span class="${got ? 'c-success' : 'c-item'} text-xs mr-2">${got ? '✓' : '□'} ${this.escapeHtml(def.name)} <span class="c-warn">${this.formatDropRate(drop.rate)}</span></span>`;
         }).join('') : '<span class="c-sys text-xs">無特殊掉落</span>';
         if (drops.length > 14) dropHtml += `<span class="c-sys text-xs">另 ${drops.length - 14} 種</span>`;
+
+        const mStats = this.getScaledMonsterStats(monster, result.mapId, !!reincCfg);
+        const titleLeft = reincCfg
+            ? `<div class="flex items-center min-w-0"><span class="px-1.5 py-0.5 rounded bg-red-950/90 border border-red-500 text-red-200 text-[11px] font-bold mr-1.5 shrink-0">輪迴模式</span><span class="text-red-400 font-black truncate">${this.escapeHtml(reincCfg.name)}</span></div>`
+            : `<span class="${monster.isBoss ? 'c-err' : 'c-info'} font-bold">${this.escapeHtml(monster.name)}</span>`;
+        const titleRight = reincCfg
+            ? `<div class="flex items-center gap-2 shrink-0"><span class="text-xs c-sys">${this.escapeHtml(result.map.name)}</span><button type="button" class="btn-ui !px-2.5 !py-0.5 text-xs border-red-600 text-red-200" onclick="game.showReincarnationBossSkillsModal('${reincCfg.id}')">查看技能</button></div>`
+            : `<span class="text-xs c-sys">${this.escapeHtml(result.map.name)}</span>`;
+
         return `
-            <div class="border border-gray-800 bg-gray-900 rounded p-3">
-                <div class="flex justify-between gap-2">
-                    <span class="${monster.isBoss ? 'c-err' : 'c-info'} font-bold">${this.escapeHtml(monster.name)}</span>
-                    <span class="text-xs c-sys">${this.escapeHtml(result.map.name)} / Lv.${monster.level || 0}</span>
+            <div class="border ${reincCfg ? 'border-red-700/70 bg-red-950/15' : 'border-gray-800 bg-gray-900'} rounded p-3">
+                <div class="flex justify-between items-center gap-2">
+                    ${titleLeft}
+                    ${titleRight}
                 </div>
+                <div class="text-xs text-gray-300 mt-1">Lv.${mStats.level} ｜ HP ${mStats.hp.toLocaleString()} ｜ 物防(AC) ${mStats.ac} ｜ 魔防(MR) ${mStats.mr}%</div>
                 <div class="mt-2 leading-relaxed">${dropHtml}</div>
             </div>
         `;
@@ -6749,12 +6928,12 @@ else if (type === 'skill-wizard') color = 'c-skill-wizard';
     equipBadgeFromTab: function(badgeId) {
         const unlockedSlots = this.state.unlockedBadgeSlots || 0;
         if (unlockedSlots < 1) {
-            this.logSystem('尚未解鎖徽章欄位。', 'danger');
+            this.showBadgeNoticeModal('無法裝備', '尚未解鎖徽章欄位。');
             return;
         }
         const idleKeys = this.getIdleBadgeKeys(badgeId);
         if (idleKeys.length === 0) {
-            this.logSystem('沒有可裝備的閒置徽章槽！', 'danger');
+            this.showBadgeNoticeModal('無法裝備', '沒有可裝備的閒置徽章！');
             return;
         }
         let targetSlot = null;
@@ -6766,7 +6945,7 @@ else if (type === 'skill-wizard') color = 'c-skill-wizard';
             }
         }
         if (!targetSlot) {
-            this.logSystem('請先卸下一枚徽章再裝備！', 'danger');
+            this.showBadgeNoticeModal('徽章欄位已滿', '目前沒有可用的空餘徽章欄位，請先卸下一枚徽章再裝備！');
             return;
         }
         const itemKey = idleKeys[0];
@@ -6785,21 +6964,21 @@ else if (type === 'skill-wizard') color = 'c-skill-wizard';
     equipBadgeToCompanionFromTab: function(badgeId) {
         const activeComp = this.getActiveCompanion ? this.getActiveCompanion() : null;
         if (!activeComp) {
-            this.logSystem('目前沒有出戰中的隊友！', 'danger');
+            this.showBadgeNoticeModal('無法裝備', '目前沒有出戰中的隊友！');
             return;
         }
         if ((activeComp.rebornCount || 0) < 1) {
-            this.logSystem('該隊友至少需完成 1 轉才可佩戴徽章！', 'danger');
+            this.showBadgeNoticeModal('無法裝備', `隊友【${activeComp.name}】至少需完成 1 轉才可佩戴徽章！`);
             return;
         }
         const def = ITEMS[badgeId];
         if (def?.isRebornBadge) {
-            this.logSystem('隊友無法佩戴轉生徽章！', 'danger');
+            this.showBadgeNoticeModal('無法裝備', '隊友無法佩戴轉生徽章！');
             return;
         }
         const idleKeys = this.getIdleBadgeKeys(badgeId);
         if (idleKeys.length === 0) {
-            this.logSystem('沒有可佩戴的閒置徽章！', 'danger');
+            this.showBadgeNoticeModal('無法裝備', '沒有可佩戴的閒置徽章！');
             return;
         }
         const itemKey = idleKeys[0];
@@ -7148,7 +7327,7 @@ else if (type === 'skill-wizard') color = 'c-skill-wizard';
     },
 
     // 徽章圖鑑批次售出未裝備之多餘徽章（嚴格防誤賣 ＋ 自製中央提示視窗）
-    sellBadgePrompt: function(badgeId) {
+  sellBadgePrompt: function(badgeId) {
         const def = ITEMS[badgeId];
         if (!def || def.isRebornBadge) {
             this.logSystem('轉生專屬徽章無法販賣！', 'danger');
@@ -7164,28 +7343,363 @@ else if (type === 'skill-wizard') color = 'c-skill-wizard';
             this.showBadgeNoticeModal('無法出售', '此徽章無法販賣。');
             return;
         }
-        const totalPrice = unitPrice * usage.idleKeys.length;
-        if (!confirm(`確定要售出所有未裝備的【${def.name}】共 ${usage.idleKeys.length} 枚，換取 ${totalPrice.toLocaleString()} 金幣嗎？`)) return;
-        usage.idleKeys.forEach(k => this.removeInventory(k, 1));
-        this.state.adena = (this.state.adena || 0) + totalPrice;
-        this.logSystem(`售出 ${usage.idleKeys.length} 枚【${def.name}】，獲得 ${totalPrice.toLocaleString()} 金幣。`, 'reward');
-        this.updateUI();
-        this.renderBadgesTab();
+        const countToSell = usage.idleKeys.length;
+        const totalPrice = unitPrice * countToSell;
+        this.showCustomConfirmModal(
+            '出售徽章確認',
+            `確定要售出所有未裝備的【${def.name}】共 ${countToSell} 枚，換取 ${totalPrice.toLocaleString()} 金幣嗎？`,
+            () => {
+                const latestUsage = this.getAllBadgeUsageDetails(badgeId);
+                if (latestUsage.idleKeys.length <= 0) return;
+                const actualCount = latestUsage.idleKeys.length;
+                const actualTotal = unitPrice * actualCount;
+                latestUsage.idleKeys.forEach(k => this.removeInventory(k, 1));
+                this.state.adena = (this.state.adena || 0) + actualTotal;
+                this.logSystem(`售出 ${actualCount} 枚【${def.name}】，獲得 ${actualTotal.toLocaleString()} 金幣。`, 'reward');
+                this.updateUI();
+                this.renderBadgesTab();
+            },
+            '確定出售',
+            '取消'
+        );
     },
 
-   renderBadgesTab: function() {
+    // 依 badgeId 卸下主角身上第一枚符合的徽章
+    unequipPlayerBadgeById: function(badgeId) {
+        for (let i = 1; i <= 5; i++) {
+            const slotKey = `badge${i}`;
+            const k = this.state.equipment?.[slotKey];
+            if (k && this.state.inventory?.[k]?.itemId === badgeId) {
+                this.unequip(slotKey);
+                return;
+            }
+        }
+    },
+
+    // 透過 nextTierId 串聯鏈自動分組為「徽章系列」（絕不生出幽靈等級）
+    getBadgeSeriesList: function() {
+        const catalog = this.getAllBadgeCatalog();
+        const isNextTarget = new Set();
+        catalog.forEach(id => {
+            const nextId = ITEMS[id]?.nextTierId;
+            if (nextId && ITEMS[nextId]) isNextTarget.add(nextId);
+        });
+
+        const unlockedSet = new Set(Array.isArray(this.state.unlockedBadges) ? this.state.unlockedBadges : []);
+        const rootIds = catalog.filter(id => !isNextTarget.has(id));
+        const seriesList = [];
+
+        rootIds.forEach(rootId => {
+            const rootDef = ITEMS[rootId];
+            if (!rootDef) return;
+            const tiers = [];
+            const visited = new Set();
+            let cur = rootId;
+            while (cur && ITEMS[cur] && !visited.has(cur)) {
+                visited.add(cur);
+                tiers.push(cur);
+                cur = ITEMS[cur].nextTierId;
+            }
+
+            let totalCount = 0;
+            let anyLit = false;
+            let hasPlayerEquipped = false;
+            let hasCompanionEquipped = false;
+            let highestLitId = null;
+
+            tiers.forEach(bId => {
+                const usage = this.getAllBadgeUsageDetails(bId);
+                totalCount += usage.totalCount;
+                if (usage.playerEquippedCount > 0) hasPlayerEquipped = true;
+                if (usage.companionUsers.length > 0) hasCompanionEquipped = true;
+                if (unlockedSet.has(bId) || usage.totalCount > 0) {
+                    anyLit = true;
+                    highestLitId = bId;
+                }
+            });
+
+            const isReborn = !!rootDef.isRebornBadge;
+            const seriesName = isReborn
+                ? '輪迴徽章'
+                : (rootDef.seriesName || rootDef.name.replace(/\s*LV\.\d+$/i, '').trim());
+
+            let seriesSummary = rootDef.seriesSummary ? String(rootDef.seriesSummary).trim() : '';
+            if (!seriesSummary && highestLitId && ITEMS[highestLitId]) {
+                seriesSummary = this.getBadgeEffectDesc(ITEMS[highestLitId]);
+            }
+
+            seriesList.push({
+                rootId,
+                isReborn,
+                seriesName,
+                seriesSummary,
+                tiers,
+                totalCount,
+                anyLit,
+                hasEquipped: hasPlayerEquipped || hasCompanionEquipped,
+                hasPlayerEquipped,
+                hasCompanionEquipped,
+                highestLitId
+            });
+        });
+
+        seriesList.sort((a, b) => {
+            if (a.isReborn !== b.isReborn) return a.isReborn ? -1 : 1;
+            const hasA = a.totalCount > 0;
+            const hasB = b.totalCount > 0;
+            if (hasA !== hasB) return hasA ? -1 : 1;
+            if (hasA && hasB && a.hasEquipped !== b.hasEquipped) return a.hasEquipped ? -1 : 1;
+            if (a.anyLit !== b.anyLit) return a.anyLit ? -1 : 1;
+            return a.seriesName.localeCompare(b.seriesName, 'zh-TW');
+        });
+
+        return seriesList;
+    },
+
+    setBadgeCatalogFilter: function(val) {
+        this.badgeCatalogFilter = val || '';
+        this.renderBadgeCatalogOnly();
+    },
+
+    clearBadgeCatalogFilter: function() {
+        this.badgeCatalogFilter = '';
+        const inp = document.getElementById('badge-search-input');
+        if (inp) inp.value = '';
+        this.renderBadgeCatalogOnly();
+    },
+
+    // 僅重繪徽章圖鑑系列入口卡網格（不干擾搜尋框輸入焦點）
+    renderBadgeCatalogOnly: function() {
+        const collectionList = document.getElementById('badge-collection-list');
+        if (!collectionList) return;
+
+        const unlockedSet = new Set(Array.isArray(this.state.unlockedBadges) ? this.state.unlockedBadges : []);
+        const allCatalogIds = this.getAllBadgeCatalog();
+        const litCount = allCatalogIds.filter(bId => unlockedSet.has(bId) || this.getAllBadgeUsageDetails(bId).totalCount > 0).length;
+
+        const catalogAccSummary = document.getElementById('badge-acc-summary-catalog');
+        if (catalogAccSummary) {
+            catalogAccSummary.innerText = `（已蒐集 ${litCount} / ${allCatalogIds.length} 種）`;
+        }
+
+        const seriesList = this.getBadgeSeriesList();
+        const query = this.normalizeSearchText(this.badgeCatalogFilter || '');
+        const filtered = query ? seriesList.filter(s => {
+            const tierTexts = s.tiers.map(bId => {
+                const def = ITEMS[bId];
+                if (!def) return '';
+                return [def.name, def.source, this.getBadgeEffectDesc(def)].filter(Boolean).join(' ');
+            }).join(' ');
+            const fullText = [s.seriesName, s.seriesSummary, tierTexts].filter(Boolean).join(' ');
+            return this.matchesSearchKeyword(fullText, query);
+        }) : seriesList;
+
+        if (filtered.length === 0) {
+            collectionList.innerHTML = '<div class="col-span-full text-center text-gray-300 py-4 text-sm">沒有符合搜尋條件的徽章系列</div>';
+            return;
+        }
+
+        let colHtml = '';
+        filtered.forEach(s => {
+            const isOwned = s.totalCount > 0;
+            const isLit = s.anyLit || isOwned;
+
+            let capsulesHtml = '';
+            if (s.isReborn) {
+                const tierNames = ['一階', '二階', '三階', '四階', '極階'];
+                const curStage = isLit ? tierNames[Math.min(5, Math.max(1, this.state.rebornCount || 1)) - 1] : '轉生專屬';
+                const capCls = isLit
+                    ? 'border-yellow-500/80 bg-yellow-950/60 text-yellow-200'
+                    : 'border-gray-700 bg-black/50 text-gray-500';
+                capsulesHtml = `<span class="px-1.5 py-0.5 rounded border text-[11px] font-bold ${capCls}">[${curStage}]</span>`;
+            } else {
+                capsulesHtml = s.tiers.map(bId => {
+                    const t = this.getBadgeTier(bId);
+                    const usage = this.getAllBadgeUsageDetails(bId);
+                    const tierLit = unlockedSet.has(bId) || usage.totalCount > 0;
+                    const tierColor = tierLit ? this.getBadgeTierColorClass(bId) : 'text-gray-500';
+                    const capBorder = tierLit ? 'border-gray-500 bg-gray-900' : 'border-gray-800 bg-black/50';
+                    return `<span class="px-1.5 py-0.5 rounded border text-[11px] font-bold ${capBorder} ${tierColor}">[LV.${t}]</span>`;
+                }).join('');
+            }
+
+            let equipTagHtml = '';
+            if (s.hasPlayerEquipped) {
+                equipTagHtml += `<span class="px-1.5 py-0.5 rounded bg-yellow-900/70 border border-yellow-500/70 text-yellow-200 text-[11px] font-bold">[裝備中]</span>`;
+            }
+            if (s.hasCompanionEquipped) {
+                equipTagHtml += `<span class="px-1.5 py-0.5 rounded bg-blue-900/70 border border-blue-500/70 text-blue-200 text-[11px] font-bold">[隊友裝備中]</span>`;
+            }
+
+            const titleColor = s.highestLitId ? this.getBadgeTierColorClass(s.highestLitId) : 'text-gray-300';
+            const cardClass = isLit
+                ? 'border-gray-700 bg-gray-950 hover:border-yellow-500/70'
+                : 'border-gray-800 bg-black/50 opacity-70 hover:border-gray-600';
+
+            colHtml += `
+            <div onclick="game.openBadgeSeriesModal('${s.rootId}')" class="p-3.5 rounded-lg border ${cardClass} flex flex-col justify-between gap-2.5 cursor-pointer transition-colors">
+                <div class="space-y-2">
+                    <div class="flex flex-wrap items-center gap-1.5">
+                        ${capsulesHtml}
+                    </div>
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="font-bold text-base ${titleColor}">${this.escapeHtml(s.seriesName)}</span>
+                        <div class="flex flex-wrap gap-1">${equipTagHtml}</div>
+                    </div>
+                    ${s.seriesSummary ? `<div class="text-xs text-gray-300 leading-relaxed">${this.escapeHtml(s.seriesSummary)}</div>` : ''}
+                </div>
+                <div class="flex items-center justify-between pt-2 border-t border-gray-800/80 text-xs">
+                    <span class="${isOwned ? 'text-yellow-300 font-bold' : 'text-gray-400'}">持有總數：${s.totalCount} 顆</span>
+                    <span class="text-gray-400">點擊查看 ▸</span>
+                </div>
+            </div>`;
+        });
+        collectionList.innerHTML = colHtml;
+    },
+
+    // 開啟「徽章系列專屬操作彈窗」
+    openBadgeSeriesModal: function(rootId) {
+        this._activeBadgeSeriesRootId = rootId;
+        let modal = document.getElementById('badge-series-modal');
+        if (!modal) {
+            modal = document.createElement('div');
+            modal.id = 'badge-series-modal';
+            modal.className = 'fixed inset-0 z-40 flex items-center justify-center bg-black/75 backdrop-blur-sm opacity-0 transition-opacity duration-200 p-4';
+            modal.onclick = (e) => { if (e.target === modal) this.closeBadgeSeriesModal(); };
+            document.body.appendChild(modal);
+            requestAnimationFrame(() => {
+                modal.classList.remove('opacity-0');
+                modal.classList.add('opacity-100');
+            });
+        }
+        this.renderBadgeSeriesModalContent(rootId);
+    },
+
+    closeBadgeSeriesModal: function() {
+        this._activeBadgeSeriesRootId = null;
+        const modal = document.getElementById('badge-series-modal');
+        if (!modal) return;
+        modal.classList.remove('opacity-100');
+        modal.classList.add('opacity-0');
+        setTimeout(() => modal.remove(), 200);
+    },
+
+    // 原地重新渲染系列操作彈窗（不關閉彈窗，支援連續穿脫與販售）
+    renderBadgeSeriesModalContent: function(rootId) {
+        const modal = document.getElementById('badge-series-modal');
+        if (!modal) return;
+        const series = this.getBadgeSeriesList().find(s => s.rootId === rootId);
+        if (!series) {
+            this.closeBadgeSeriesModal();
+            return;
+        }
+
+        const unlockedSet = new Set(Array.isArray(this.state.unlockedBadges) ? this.state.unlockedBadges : []);
+        const activeComp = this.getActiveCompanion ? this.getActiveCompanion() : null;
+        const activeCompBadgeItemId = (activeComp && activeComp.equippedBadgeKey && this.state.inventory?.[activeComp.equippedBadgeKey])
+            ? this.state.inventory[activeComp.equippedBadgeKey].itemId
+            : null;
+
+        const tiersHtml = series.tiers.map(bId => {
+            const def = ITEMS[bId];
+            if (!def) return '';
+            const usage = this.getAllBadgeUsageDetails(bId);
+            const isOwned = usage.totalCount > 0;
+            const isLit = unlockedSet.has(bId) || isOwned;
+            const isReborn = !!def.isRebornBadge;
+
+            let sampleItem = null;
+            if (isOwned) {
+                for (let k in this.state.inventory) {
+                    if (this.state.inventory[k]?.itemId === bId) {
+                        sampleItem = this.state.inventory[k];
+                        break;
+                    }
+                }
+            }
+
+            const displayName = (sampleItem && sampleItem.name) ? sampleItem.name : def.name;
+            const nameColor = isLit ? this.getBadgeTierColorClass(bId) : 'text-gray-400';
+            const effectText = (isReborn && !isOwned)
+                ? '首次輪迴轉生時隨機覺醒強大屬性'
+                : this.getBadgeEffectDesc(def, sampleItem);
+
+            let equipTagsHtml = '';
+            if (usage.playerEquippedCount > 0) {
+                equipTagsHtml += `<span class="px-2 py-0.5 rounded bg-yellow-900/70 border border-yellow-500/70 text-yellow-200 text-xs font-bold">[裝備中]</span>`;
+            }
+            if (usage.companionUsers.length === 1) {
+                equipTagsHtml += `<span class="px-2 py-0.5 rounded bg-blue-900/70 border border-blue-500/70 text-blue-200 text-xs font-bold">[隊友・${this.escapeHtml(usage.companionUsers[0])} 裝備中]</span>`;
+            } else if (usage.companionUsers.length >= 2) {
+                equipTagsHtml += `<span class="px-2 py-0.5 rounded bg-blue-900/70 border border-blue-500/70 text-blue-200 text-xs font-bold">[隊友・${this.escapeHtml(usage.companionUsers[0])} 等 ${usage.companionUsers.length} 人裝備中]</span>`;
+            }
+
+            const sourceLine = (def.source && String(def.source).trim() !== '')
+                ? `<div class="text-xs text-gray-300">取得途徑：${this.escapeHtml(def.source)}</div>`
+                : '';
+
+            const btns = [];
+            if (usage.playerEquippedCount > 0) {
+                btns.push(`<button type="button" class="btn-ui !px-3 !py-1 text-xs border-amber-600 text-amber-200" onclick="game.unequipPlayerBadgeById('${bId}')">卸下</button>`);
+            }
+            if (usage.idleCount > 0) {
+                btns.push(`<button type="button" class="btn-ui !px-3 !py-1 text-xs border-yellow-600 text-yellow-200" onclick="game.equipBadgeFromTab('${bId}')">裝備</button>`);
+            }
+            if (!isReborn) {
+                if (activeCompBadgeItemId === bId) {
+                    btns.push(`<button type="button" class="btn-ui !px-3 !py-1 text-xs border-sky-600 text-sky-200" onclick="game.unequipCompanionBadge()">隊友卸下</button>`);
+                } else if (usage.idleCount > 0) {
+                    btns.push(`<button type="button" class="btn-ui !px-3 !py-1 text-xs border-blue-600 text-blue-200" onclick="game.equipBadgeToCompanionFromTab('${bId}')">隊友裝備</button>`);
+                }
+                if (usage.idleCount > 0) {
+                    btns.push(`<button type="button" class="btn-ui !px-3 !py-1 text-xs border-red-700 text-red-200" onclick="game.sellBadgePrompt('${bId}')">出售</button>`);
+                }
+            }
+
+            return `
+            <div class="p-3.5 rounded-lg border ${isLit ? 'border-gray-700 bg-gray-950' : 'border-gray-800 bg-black/50 opacity-70'} space-y-2">
+                <div class="flex items-center justify-between gap-2">
+                    <span class="font-bold text-base ${nameColor}">${this.escapeHtml(displayName)}</span>
+                    <span class="text-xs font-bold ${isOwned ? 'text-yellow-300' : 'text-gray-400'}">
+                        ${isOwned ? `持有：${usage.totalCount}（可用 ${usage.idleCount}）` : '未獲得'}
+                    </span>
+                </div>
+                <div class="text-sm text-white bg-black/40 p-2 rounded">${this.escapeHtml(effectText)}</div>
+                ${sourceLine}
+                ${equipTagsHtml ? `<div class="flex flex-wrap gap-1.5">${equipTagsHtml}</div>` : ''}
+                ${btns.length > 0 ? `<div class="flex flex-wrap justify-end gap-2 pt-2 border-t border-gray-800">${btns.join('')}</div>` : ''}
+            </div>`;
+        }).join('');
+
+        modal.innerHTML = `
+            <div class="bg-gray-900 border-2 border-yellow-600/80 rounded-xl max-w-xl w-full max-h-[84vh] flex flex-col p-5 shadow-2xl" onclick="event.stopPropagation()">
+                <div class="flex items-center justify-between border-b border-gray-700 pb-2.5 mb-3">
+                    <div class="min-w-0">
+                        <div class="text-lg font-bold text-yellow-300 truncate">🎖️ ${this.escapeHtml(series.seriesName)}</div>
+                        ${series.seriesSummary ? `<div class="text-xs text-gray-300 mt-0.5">${this.escapeHtml(series.seriesSummary)}</div>` : ''}
+                    </div>
+                    <button type="button" class="text-gray-300 hover:text-white text-lg font-bold px-2 shrink-0" onclick="game.closeBadgeSeriesModal()">✕</button>
+                </div>
+                <div class="overflow-y-auto custom-scroll pr-1 space-y-2.5">
+                    ${tiersHtml}
+                </div>
+                <div class="flex justify-end pt-3 mt-3 border-t border-gray-800">
+                    <button type="button" class="btn-ui border-yellow-600 text-yellow-200 !px-5 !py-1.5 text-sm font-bold" onclick="game.closeBadgeSeriesModal()">關閉</button>
+                </div>
+            </div>
+        `;
+    },
+
+    renderBadgesTab: function() {
         const playerSlotContainer = document.getElementById('player-badge-slots');
         const companionSlotContainer = document.getElementById('companion-badge-slots');
         const upgradeList = document.getElementById('badge-upgrade-list');
-        const collectionList = document.getElementById('badge-collection-list');
         if (!playerSlotContainer || !companionSlotContainer) return;
 
         this.syncUnlockedBadgesFromOwned();
         this.applyBadgeAccordionState();
 
-        // ----------------------------------------------------
         // 1. 角色徽章（5 格橫排直立勳章卡 ＋ 下方總加成橫幅）
-        // ----------------------------------------------------
         const unlockedSlots = this.state.unlockedBadgeSlots || 0;
         const totalBonus = this.getEquippedBadgeBonuses ? this.getEquippedBadgeBonuses() : null;
         const summaryText = this.formatBadgeTotalSummary(totalBonus);
@@ -7242,9 +7756,7 @@ else if (type === 'skill-wizard') color = 'c-skill-wizard';
                 : '（目前未裝備徽章）';
         }
 
-        // ----------------------------------------------------
         // 2. 當前出戰隊友徽章槽位渲染
-        // ----------------------------------------------------
         const activeComp = this.getActiveCompanion ? this.getActiveCompanion() : null;
         const compSummary = document.getElementById('badge-acc-summary-companion');
         let cSlotHtml = '';
@@ -7281,16 +7793,14 @@ else if (type === 'skill-wizard') color = 'c-skill-wizard';
                     cSlotHtml = `
                     <div class="col-span-2 bg-gray-950 p-3 rounded border border-dashed border-gray-600 flex items-center justify-between">
                         <span class="text-white text-sm font-medium">[隊友・${activeComp.name}] 尚未裝備徽章</span>
-                        <span class="text-xs text-white">可從下方圖鑑點擊【隊友裝備】</span>
+                        <span class="text-xs text-white">可點擊下方系列查看並裝備</span>
                     </div>`;
                 }
             }
         }
         companionSlotContainer.innerHTML = cSlotHtml;
 
-        // ----------------------------------------------------
-        // 3. 常態三合一升級專區（放大卡片 ＋ 卡片外正下方快速卸下鈕）
-        // ----------------------------------------------------
+        // 3. 常態三合一升級專區
         const upgradeableBadges = this.getUpgradeableBadgeList();
         const upgradeAccSummary = document.getElementById('badge-acc-summary-upgrade');
         if (upgradeAccSummary) {
@@ -7343,120 +7853,11 @@ else if (type === 'skill-wizard') color = 'c-skill-wizard';
             upgradeList.innerHTML = `<div class="text-center text-white py-3 text-sm">目前沒有可升級的徽章</div>`;
         }
 
-        // ----------------------------------------------------
-        // 4. 智慧徽章圖鑑（LV.1~5 五色分級 ＋ 標籤置底 ＋ 滿額隱按鈕）
-        // ----------------------------------------------------
-        const unlockedSet = new Set(Array.isArray(this.state.unlockedBadges) ? this.state.unlockedBadges : []);
-        const allBadges = this.getAllBadgeCatalog();
-        const visibleBadges = allBadges.filter(bId => {
-            const tier = this.getBadgeTier(bId);
-            const usage = this.getAllBadgeUsageDetails(bId);
-            const isEverOwned = unlockedSet.has(bId) || usage.totalCount > 0;
-            if (tier >= 2 && !isEverOwned) return false;
-            return true;
-        });
-
-        const litCount = visibleBadges.filter(bId => unlockedSet.has(bId) || this.getAllBadgeUsageDetails(bId).totalCount > 0).length;
-        const catalogAccSummary = document.getElementById('badge-acc-summary-catalog');
-        if (catalogAccSummary) {
-            catalogAccSummary.innerText = `（已蒐集 ${litCount} / ${visibleBadges.length} 種）`;
+        // 4. 徽章系列入口卡網格 ＋ 若系列操作彈窗開啟中則原地同步刷新
+        this.renderBadgeCatalogOnly();
+        if (this._activeBadgeSeriesRootId && document.getElementById('badge-series-modal')) {
+            this.renderBadgeSeriesModalContent(this._activeBadgeSeriesRootId);
         }
-
-        visibleBadges.sort((aId, bId) => {
-            const defA = ITEMS[aId], defB = ITEMS[bId];
-            const isRebornA = !!defA?.isRebornBadge;
-            const isRebornB = !!defB?.isRebornBadge;
-            if (isRebornA !== isRebornB) return isRebornA ? -1 : 1;
-
-            const usageA = this.getAllBadgeUsageDetails(aId);
-            const usageB = this.getAllBadgeUsageDetails(bId);
-            const hasA = usageA.totalCount >= 1;
-            const hasB = usageB.totalCount >= 1;
-            if (hasA !== hasB) return hasA ? -1 : 1;
-
-            if (hasA && hasB) {
-                const tierDiff = this.getBadgeTier(bId) - this.getBadgeTier(aId);
-                if (tierDiff !== 0) return tierDiff;
-                const cntDiff = usageB.totalCount - usageA.totalCount;
-                if (cntDiff !== 0) return cntDiff;
-            }
-
-            const litA = unlockedSet.has(aId);
-            const litB = unlockedSet.has(bId);
-            if (litA !== litB) return litA ? -1 : 1;
-
-            return aId.localeCompare(bId);
-        });
-
-        let colHtml = '';
-        visibleBadges.forEach(bId => {
-            const def = ITEMS[bId];
-            if (!def) return;
-            const usage = this.getAllBadgeUsageDetails(bId);
-            const count = usage.totalCount;
-            const idleCount = usage.idleCount;
-            const isLit = unlockedSet.has(bId) || count > 0;
-            const isOwned = count > 0;
-            const isReborn = !!def.isRebornBadge;
-
-            let sampleItem = null;
-            if (isOwned) {
-                for (let k in this.state.inventory) {
-                    if (this.state.inventory[k]?.itemId === bId) {
-                        sampleItem = this.state.inventory[k];
-                        break;
-                    }
-                }
-            }
-            const displayName = (sampleItem && sampleItem.name) ? sampleItem.name : def.name;
-            const effectHtml = (isReborn && !isOwned)
-                ? '首次輪迴轉生時隨機覺醒強大屬性'
-                : this.getBadgeEffectDesc(def, sampleItem);
-
-            let equipTagsHtml = '';
-            if (usage.playerEquippedCount > 0) {
-                equipTagsHtml += `<span class="px-2 py-0.5 rounded bg-yellow-900/70 border border-yellow-500/70 text-yellow-200 text-xs font-bold">[裝備中]</span>`;
-            }
-            if (usage.companionUsers.length === 1) {
-                equipTagsHtml += `<span class="px-2 py-0.5 rounded bg-blue-900/70 border border-blue-500/70 text-blue-200 text-xs font-bold">[隊友・${usage.companionUsers[0]} 裝備中]</span>`;
-            } else if (usage.companionUsers.length >= 2) {
-                equipTagsHtml += `<span class="px-2 py-0.5 rounded bg-blue-900/70 border border-blue-500/70 text-blue-200 text-xs font-bold">[隊友・${usage.companionUsers[0]} 等 ${usage.companionUsers.length} 人裝備中]</span>`;
-            }
-
-            const cardClass = isLit
-                ? 'border-gray-700 bg-gray-950'
-                : 'border-gray-800 bg-black/50 opacity-65 select-none';
-            const titleColor = isLit ? this.getBadgeTierColorClass(bId) : 'text-gray-400';
-            const countText = isLit
-                ? `<span class="text-sm font-bold ${isOwned ? 'text-yellow-300' : 'text-white'}">持有：${count}</span>`
-                : `<span class="text-sm text-gray-300">未獲得</span>`;
-            const sourceLine = (def.source && String(def.source).trim() !== '')
-                ? `<div class="text-xs text-white mb-2">取得途徑：${def.source}</div>`
-                : '';
-
-            const showActionBar = isOwned && idleCount > 0;
-
-            colHtml += `
-            <div class="p-3.5 rounded border ${cardClass} flex flex-col justify-between gap-2">
-                <div>
-                    <div class="flex items-center justify-between gap-2 mb-2">
-                        <span class="font-bold text-base ${titleColor}">${displayName}</span>
-                        ${countText}
-                    </div>
-                    <div class="text-sm text-white mb-2 bg-black/40 p-2.5 rounded min-h-[44px]">${effectHtml}</div>
-                    ${sourceLine}
-                    ${equipTagsHtml ? `<div class="flex flex-wrap gap-1.5 mt-1">${equipTagsHtml}</div>` : ''}
-                </div>
-
-                ${showActionBar ? `
-                <div class="flex gap-2 flex-wrap justify-end items-center pt-2 border-t border-gray-800">
-                    <button class="btn-ui !px-3 !py-1 text-xs border-yellow-600 text-yellow-200" onclick="game.equipBadgeFromTab('${bId}')">裝備</button>
-                    ${!isReborn ? `<button class="btn-ui !px-3 !py-1 text-xs border-blue-600 text-blue-200" onclick="game.equipBadgeToCompanionFromTab('${bId}')">隊友裝備</button>` : ''}
-                    ${!isReborn ? `<button class="btn-ui !px-3 !py-1 text-xs border-red-700 text-red-200" onclick="game.sellBadgePrompt('${bId}')">出售</button>` : ''}
-                </div>` : ''}
-            </div>`;
-        });
-        collectionList.innerHTML = colHtml;
     },
 
     // === 🛡️ 原地升級兩段式原子扣除法（完美對齊 itemKey 刪除） ===
@@ -9264,6 +9665,7 @@ else if (type === 'skill-wizard') color = 'c-skill-wizard';
         };
         return (pools[tier]?.[this.state.classId] || []).filter(id => this.isKalipRewardSuitableForClass(id));
     },
+
     getKalipClassSkillPool: function() {
         const preferred = {
             knight: ['book_knight_reduction_armor','book_knight_solid_carriage','book_knight_shield_bash','book_knight_sword_shield_mastery','book_knight_shock_stun','book_knight_counter_barrier'],
@@ -9279,13 +9681,21 @@ else if (type === 'skill-wizard') color = 'c-skill-wizard';
                 return spell && (!spell.classes || spell.classes.length === 0);
             }));
         }
-        pool = pool.filter(id => this.isKalipRewardSuitableForClass(id));
-        let unlearned = pool.filter(id => {
+        pool = Array.from(new Set(pool)).filter(id => this.isKalipRewardSuitableForClass(id));
+        const nonJackpotUnlearned = pool.filter(id => {
+            if (id === 'book_greater_resurrection') return false;
             let def = ITEMS[id];
             return def && def.spellId && !this.state.spells.includes(def.spellId);
         });
-        return unlearned.length > 0 ? unlearned : pool;
+        if (nonJackpotUnlearned.length > 0) {
+            if (pool.includes('book_greater_resurrection') && !this.state.spells.includes('greater_resurrection')) {
+                return [...nonJackpotUnlearned, 'book_greater_resurrection'];
+            }
+            return nonJackpotUnlearned;
+        }
+        return pool;
     },
+
     getKalipFragmentRewardPool: function(recipe) {
         if (!recipe) return [];
         if (recipe.type === 'skill') return this.getKalipClassSkillPool();
@@ -9301,7 +9711,14 @@ else if (type === 'skill-wizard') color = 'c-skill-wizard';
     },
     pickKalipFragmentReward: function(pool) {
         if (!pool || pool.length === 0) return null;
-        return pool[Math.floor(Math.random() * pool.length)];
+        const weights = pool.map(id => id === 'book_greater_resurrection' ? 0.05 : 1);
+        const total = weights.reduce((s, w) => s + w, 0);
+        let r = Math.random() * total;
+        for (let i = 0; i < pool.length; i++) {
+            r -= weights[i];
+            if (r <= 0) return pool[i];
+        }
+        return pool[pool.length - 1];
     },
     renderKalipFragmentExchange: function() {
         const list = document.getElementById('kalip-fragment-exchange-list');
@@ -10841,9 +11258,10 @@ else if (type === 'skill-wizard') color = 'c-skill-wizard';
             debuffs: {}
         };
 
-        // 普通模式：隨轉生次數給予溫和成長（排除隱藏之谷新手安全區）
+       // 普通模式：隨轉生次數給予溫和成長（排除隱藏之谷與輪迴模式強化 BOSS）
         const rebornCnt = this.state.rebornCount || 0;
-        if (rebornCnt >= 1 && this.state.currentMap !== 'hidden_valley') {
+        const isReincarnationTarget = this.isReincarnationMode() && monsterClone.isBoss && !!this.getReincarnationBossConfig(monsterClone.id);
+        if (!isReincarnationTarget && rebornCnt >= 1 && this.state.currentMap !== 'hidden_valley') {
             const hpMult = 1 + rebornCnt * 0.20;
             const atkMult = 1 + rebornCnt * 0.20;
             const rewardMult = 1 + rebornCnt * 0.10;
