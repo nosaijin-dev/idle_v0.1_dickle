@@ -976,6 +976,7 @@ const SHOP_NPCS = {
     esther: {
         id: 'esther',
         name: '艾絲西尼',
+        avatar: 'images/Esther.png',
         role: '寵物裝備商人',
         quotes: [
             '每隻寵物都是你忠誠的夥伴，幫他們挑件好裝備吧。',
@@ -12568,7 +12569,7 @@ if(Math.random()*100 <= this.getER()) {
         if (!m || !m.isBoss) return { minimum: 0, bonusRolls: 0 };
         const effectiveLv = (this.state.rebornCount || 0) >= 1 ? 90 : (this.state.level || 1);
         const isHighBoss = m.level >= 80 || ['antaras','valakas','fafurion','lindvior','ancient_guardian'].includes(m.id);
-        if (effectiveLv >= 80) return { minimum: 0, bonusRolls: 1 };
+        if (effectiveLv >= 80) return { minimum: 1, bonusRolls: 1 };
         if (effectiveLv >= 50) {
             if (isHighBoss) return { minimum: 2, bonusRolls: 3 };
             return { minimum: 1, bonusRolls: 2 };
