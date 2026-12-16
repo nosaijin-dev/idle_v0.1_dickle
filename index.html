@@ -1962,7 +1962,7 @@ Object.assign(MAPS, {
     shadow_temple: { name: '暗影神殿', monsters: [
         { id: 'shadow_beast', name: '影子魔獸', level: 58, hp: 1800, ac: -50, mr: 70, exp: 3600, atkSpeed: 1500, dice: '7d10+18', hitBonus: 22, weight: 48, adena: [420,760], drops: [{id:'cloak_shadow', rate: 0.18}, {id:'crystal_dark_shadow_armor', rate: 0.18}, {id:'gem_quality_diamond', rate: 0.8}] },
         { id: 'cursed_dark_elf_fighter', name: '受詛咒的黑暗妖精鬥士', level: 62, hp: 2400, ac: -56, mr: 75, exp: 4300, atkSpeed: 1300, dice: '7d12+20', hitBonus: 26, weight: 42, adena: [500,900], drops: [{id:'claw_bloody', rate: 0.12}, {id:'crystal_dark_burning_spirit', rate: 0.25}, {id:'crystal_dark_shadow_fang', rate: 0.02}] },
-        { id: 'succubus_queen', name: '思克巴女皇', level: 70, hp: 12000, ac: -72, mr: 90, exp: 6600, atkSpeed: 1500, dice: '8d10+26', hitBonus: 30, isBoss: true, weight: 8, adena: [1200,2400], drops: [{id:'crystal_dark_uncanny_dodge', rate: 0.5}, {id:'ring_abyss', rate: 0.12}, {id:'gem_high_diamond', rate: 1}] }
+        { id: 'yahee', name: '思克巴女皇', level: 70, hp: 12000, ac: -72, mr: 90, exp: 6600, atkSpeed: 1500, dice: '8d10+26', hitBonus: 30, isBoss: true, weight: 8, adena: [1200,2400], drops: [{id:'crystal_dark_uncanny_dodge', rate: 0.5}, {id:'ring_abyss', rate: 0.12}, {id:'gem_high_diamond', rate: 1}] }
     ]},
     lastavard: { name: '拉斯塔巴德地下洞穴', monsters: [
         { id: 'lasta_patrol', name: '黑暗妖精殘兵(巡守)', level: 64, hp: 2600, ac: -56, mr: 65, exp: 4500, atkSpeed: 1500, dice: '7d10+20', hitBonus: 24, weight: 16, adena: [650,1150], ranged: true, drops: [{id:'dual_bronze', rate:1.2}, {id:'dual_spike', rate:0.8}, {id:'claw_bronze', rate:1.2}, {id:'claw_steel', rate:0.8}, {id:'bow_lastabad', rate:0.08}, {id:'sword_red_knight', rate:0.12}, {id:'scroll_armor', rate:0.5}, {id:'gem_quality_diamond', rate:0.8}] },
@@ -2144,49 +2144,7 @@ function addDropGlobally(monsterId, itemId, rate) {
     addDropGlobally('lycan', 'shield_small', 2.5);
 });
 
-// === 🎖️【第一批 17 大初～中階徽章系列（LV.1～5）中央註冊】===
-(() => {
-    const badgeSeriesSpecs = [
-        { prefix: 'badge_werewolf', seriesName: '狼之徽章', seriesSummary: '強化額外傷害的徽章。', source: '狼人、萊肯', mobs: [['werewolf', 1.8], ['lycan', 1.8]], levels: [{ dmg: 1 }, { dmg: 2 }, { dmg: 3 }, { dmg: 4 }, { dmg: 5 }] },
-        { prefix: 'badge_troll', seriesName: '肥之徽章', seriesSummary: '強化生命上限的徽章。', source: '食人妖精、食人妖精王', mobs: [['troll', 1.8], ['troll_king', 2.5]], levels: [{ maxHp: 30 }, { maxHp: 60 }, { maxHp: 90 }, { maxHp: 120 }, { maxHp: 150 }] },
-        { prefix: 'badge_skeleton', seriesName: '骷髏徽章', seriesSummary: '強化物理防禦的徽章。', source: '骷髏類怪物', mobs: [['skeleton', 1.8], ['skeleton_guard', 1.6], ['skeleton_marksman', 1.6], ['skeleton_fighter', 1.6], ['pirate_skeleton', 1.6], ['pirate_skeleton_soldier', 1.6]], levels: [{ ac: 4 }, { ac: 6 }, { ac: 8 }, { ac: 10 }, { ac: 12 }] },
-        { prefix: 'badge_elder', seriesName: '長者徽章', seriesSummary: '強化魔力上限與魔法傷害的徽章。', source: '長者', mobs: [['elder', 1.8]], levels: [{ maxMp: 20 }, { maxMp: 40, mDmg: 1 }, { maxMp: 60, mDmg: 1 }, { maxMp: 80, mDmg: 2 }, { maxMp: 100, mDmg: 2 }] },
-        { prefix: 'badge_wyrm', seriesName: '飛龍徽章', seriesSummary: '強化魔力回復與智力的徽章。', source: '飛龍', mobs: [['wyrm', 2.0]], levels: [{ mpRegen: 1 }, { mpRegen: 2 }, { mpRegen: 3 }, { mpRegen: 4, int: 1 }, { mpRegen: 5, int: 2 }] },
-        { prefix: 'badge_doro', seriesName: '多羅徽章', seriesSummary: '強化物理防禦、生命上限與體質的徽章。', source: '多羅', mobs: [['doro', 1.8]], levels: [{ ac: 1, maxHp: 10 }, { ac: 2, maxHp: 15 }, { ac: 3, maxHp: 20 }, { ac: 4, maxHp: 25 }, { ac: 5, maxHp: 30, con: 1 }] },
-        { prefix: 'badge_golem', seriesName: '高崙徽章', seriesSummary: '強化傷害減免與生命上限的徽章。', source: '鋼鐵高崙、熔岩高崙', mobs: [['iron_golem', 1.6], ['lava_golem', 1.6]], levels: [{ dr: 1 }, { dr: 1 }, { dr: 2 }, { dr: 2, maxHp: 50 }, { dr: 3, maxHp: 100 }] },
-        { prefix: 'badge_succubus', seriesName: '思克巴徽章', seriesSummary: '強化法術傷害輸出、精神與智力的徽章。', source: '思克巴系怪物', mobs: [['toi_1_succubus', 1.8], ['toi_7_succubus_queen', 1.8], ['succubus_queen', 3.0]], levels: [{ magicDmgPct: 0.02 }, { magicDmgPct: 0.03 }, { magicDmgPct: 0.04 }, { magicDmgPct: 0.05, wis: 1 }, { magicDmgPct: 0.06, wis: 1, int: 1 }] },
-        { prefix: 'badge_spider', seriesName: '蜘蛛徽章', seriesSummary: '加快索敵與經驗值獲取的徽章（第二顆的加快索敵效果減半）。', source: '夏洛伯、楊果里恩、恐怖的巨蜘蛛', mobs: [['cerberus', 1.8], ['yangolian', 1.8], ['toi_2_spider', 2.0]], levels: [{ searchSpeedBonus: 0.10 }, { searchSpeedBonus: 0.15 }, { searchSpeedBonus: 0.20 }, { searchSpeedBonus: 0.25, expBonus: 0.01 }, { searchSpeedBonus: 0.30, expBonus: 0.02 }] },
-        { prefix: 'badge_mambo', seriesName: '曼波兔徽章', seriesSummary: '強化掉寶機率的徽章。', source: '曼波兔手下、曼波王', mobs: [['mambo_rabbit_minion', 1.6], ['mambo_king', 3.0]], levels: [{ dropRate: 0.05 }, { dropRate: 0.10 }, { dropRate: 0.15 }, { dropRate: 0.20 }, { dropRate: 0.25 }] },
-        { prefix: 'badge_ancient', seriesName: '古代徽章', seriesSummary: '加快經驗值獲取的徽章。', source: '遺忘之島怪物', mobs: [['harpy_queen', 2.5], ['arian_king', 2.5], ['wyrm_king', 2.5], ['ogre_king_fi', 2.5], ['great_minotaur', 2.5], ['ancient_guardian', 3.0]], levels: [{ expBonus: 0.02 }, { expBonus: 0.04 }, { expBonus: 0.06 }, { expBonus: 0.08 }, { expBonus: 0.10 }] },
-        { prefix: 'badge_orc_archer', seriesName: '妖魔弓箭手徽章', seriesSummary: '強化額外命中的徽章。', source: '妖魔弓箭手', mobs: [['orc_archer', 1.8]], levels: [{ hit: 2 }, { hit: 3 }, { hit: 4 }, { hit: 5 }, { hit: 6 }] },
-        { prefix: 'badge_fire_archer', seriesName: '火焰弓箭手徽章', seriesSummary: '強化弓箭傷害與敏捷的徽章。', source: '火焰弓箭手', mobs: [['fire_archer', 1.6]], levels: [{ bowDmg: 3 }, { bowDmg: 4 }, { bowDmg: 5, dex: 1 }, { bowDmg: 6, dex: 2 }, { bowDmg: 7, dex: 3 }] },
-        { prefix: 'badge_elmor_mage', seriesName: '艾爾摩法師徽章', seriesSummary: '強化智力與魔力回復的徽章。', source: '艾爾摩法師', mobs: [['oren_elmor_mage', 1.6]], levels: [{ int: 1 }, { int: 1, mpRegen: 1 }, { int: 2, mpRegen: 1 }, { int: 2, mpRegen: 2 }, { int: 3, mpRegen: 2 }] },
-        { prefix: 'badge_ogre', seriesName: '歐吉徽章', seriesSummary: '強化力量與額外傷害的徽章。', source: '歐吉', mobs: [['ogre', 1.6]], levels: [{ str: 1 }, { str: 1, dmg: 1 }, { str: 2, dmg: 1 }, { str: 2, dmg: 2 }, { str: 3, dmg: 2 }] },
-        { prefix: 'badge_dark_elf', seriesName: '黑暗精靈徽章', seriesSummary: '強化敏捷與額外傷害的徽章。', source: '黑暗精靈', mobs: [['dark_elf_monster', 1.6]], levels: [{ dex: 1 }, { dex: 1, dmg: 1 }, { dex: 2, dmg: 1 }, { dex: 2, dmg: 2 }, { dex: 3, dmg: 2 }] },
-        { prefix: 'badge_arian', seriesName: '亞力安徽章', seriesSummary:  '命中時機率召喚亞力安虛影暈眩目標（發動後您與隊友共用冷卻15秒）。', source: '亞力安', mobs: [['arian', 1.8]], levels: [{ stunChance: 0.10 }, { stunChance: 0.15 }, { stunChance: 0.20 }, { stunChance: 0.25 }, { stunChance: 0.30 }] }
-    ];
-    const sellPrices = [500, 100, 1500, 2000, 2500];
-    badgeSeriesSpecs.forEach(spec => {
-        spec.levels.forEach((stats, idx) => {
-            const lv = idx + 1;
-            const id = `${spec.prefix}_${lv}`;
-            const nextTierId = lv < 5 ? `${spec.prefix}_${lv + 1}` : undefined;
-            ITEMS[id] = {
-                name: `${spec.seriesName} LV.${lv}`,
-                type: 'badge',
-                tier: lv,
-                ...(nextTierId ? { nextTierId } : {}),
-                ...stats,
-                sellPrice: sellPrices[idx],
-                source: lv === 1 ? spec.source : `使用${spec.seriesName} LV.${lv - 1}合成`,
-                seriesName: spec.seriesName,
-                seriesSummary: spec.seriesSummary
-            };
-        });
-        const lv1Id = `${spec.prefix}_1`;
-        spec.mobs.forEach(([mobId, rate]) => addDropGlobally(mobId, lv1Id, rate));
-    });
-})();
+
 
 ['lastavard','demon_temple','forgotten_island','shadow_temple'].forEach(mapId => {
     if (!MAPS[mapId]) return;
@@ -2353,7 +2311,7 @@ const DICKLE_BALANCE_040 = (() => {
     // Shadow, Lastavard, Demon Temple.
     tune('shadow_temple', 'shadow_beast', { name: '混沌的司祭' });
     tune('shadow_temple', 'cursed_dark_elf_fighter', { name: '死亡的司祭' });
-    tune('shadow_temple', 'succubus_queen', { name: '死亡與火焰之影' });
+    tune('shadow_temple', 'yahee', { name: '死亡與火焰之影' });
     addDrop(getM('shadow_temple', 'shadow_beast'), 'armor_shadow', 0.12);
     addDrop(getM('shadow_temple', 'shadow_beast'), 'gloves_shadow', 0.16);
     addDrop(getM('shadow_temple', 'shadow_beast'), 'boots_shadow', 0.14);
@@ -2362,10 +2320,10 @@ const DICKLE_BALANCE_040 = (() => {
     addDrop(getM('shadow_temple', 'cursed_dark_elf_fighter'), 'gloves_shadow', 0.12);
     addDrop(getM('shadow_temple', 'cursed_dark_elf_fighter'), 'boots_shadow', 0.1);
     addDrop(getM('shadow_temple', 'cursed_dark_elf_fighter'), 'cloak_shadow', 0.1);
-    addDrop(getM('shadow_temple', 'succubus_queen'), 'armor_shadow', 0.35);
-    addDrop(getM('shadow_temple', 'succubus_queen'), 'gloves_shadow', 0.3);
-    addDrop(getM('shadow_temple', 'succubus_queen'), 'boots_shadow', 0.28);
-    addDrop(getM('shadow_temple', 'succubus_queen'), 'cloak_shadow', 0.32);
+    addDrop(getM('shadow_temple', 'yahee'), 'armor_shadow', 0.35);
+    addDrop(getM('shadow_temple', 'yahee'), 'gloves_shadow', 0.3);
+    addDrop(getM('shadow_temple', 'yahee'), 'boots_shadow', 0.28);
+    addDrop(getM('shadow_temple', 'yahee'), 'cloak_shadow', 0.32);
     lowerMap('lastavard', 7, 0.86, 0.9);
     const lastaDarkCrystalPool = [['crystal_dark_enchant_venom',1], ['crystal_dark_shadow_armor',0.8], ['crystal_dark_burning_spirit',0.45], ['crystal_dark_shadow_fang',0.3], ['crystal_dark_uncanny_dodge',0.12], ['crystal_dark_double_break',0.1], ['crystal_dark_dress_mighty',0.1], ['crystal_dark_armor_break',0.01]];
     each('lastavard', m => lastaDarkCrystalPool.forEach(([id, rate]) => addDrop(m, id, m.isBoss ? rate * 2.5 : rate)));
@@ -2885,6 +2843,50 @@ const DICKLE_WATER_WIZARD_DROP_TUNE_090 = (() => {
         ], 5);
     });
     return true;
+})();
+
+// === 🎖️【第一批 17 大初～中階徽章系列（LV.1～5）中央註冊】===
+(() => {
+    const badgeSeriesSpecs = [
+        { prefix: 'badge_werewolf', seriesName: '狼之徽章', seriesSummary: '強化額外傷害的徽章。', source: '狼人、萊肯', mobs: [['werewolf', 1.8], ['lycan', 1.8]], levels: [{ dmg: 1 }, { dmg: 2 }, { dmg: 3 }, { dmg: 4 }, { dmg: 5 }] },
+        { prefix: 'badge_troll', seriesName: '肥之徽章', seriesSummary: '強化生命上限的徽章。', source: '食人妖精、食人妖精王', mobs: [['troll', 1.8], ['troll_king', 2.5]], levels: [{ maxHp: 30 }, { maxHp: 60 }, { maxHp: 90 }, { maxHp: 120 }, { maxHp: 150 }] },
+        { prefix: 'badge_skeleton', seriesName: '骷髏徽章', seriesSummary: '強化物理防禦的徽章。', source: '骷髏類怪物', mobs: [['skeleton', 1.8], ['skeleton_guard', 1.6], ['skeleton_marksman', 1.6], ['skeleton_fighter', 1.6], ['pirate_skeleton', 1.6], ['pirate_skeleton_soldier', 1.6]], levels: [{ ac: 4 }, { ac: 6 }, { ac: 8 }, { ac: 10 }, { ac: 12 }] },
+        { prefix: 'badge_elder', seriesName: '長者徽章', seriesSummary: '強化魔力上限與魔法傷害的徽章。', source: '長者', mobs: [['elder', 1.8]], levels: [{ maxMp: 20 }, { maxMp: 40, mDmg: 1 }, { maxMp: 60, mDmg: 1 }, { maxMp: 80, mDmg: 2 }, { maxMp: 100, mDmg: 2 }] },
+        { prefix: 'badge_wyrm', seriesName: '飛龍徽章', seriesSummary: '強化魔力回復與智力的徽章。', source: '飛龍', mobs: [['wyrm', 2.0]], levels: [{ mpRegen: 1 }, { mpRegen: 2 }, { mpRegen: 3 }, { mpRegen: 4, int: 1 }, { mpRegen: 5, int: 2 }] },
+        { prefix: 'badge_doro', seriesName: '多羅徽章', seriesSummary: '強化物理防禦、生命上限與體質的徽章。', source: '多羅', mobs: [['doro', 1.8]], levels: [{ ac: 1, maxHp: 10 }, { ac: 2, maxHp: 15 }, { ac: 3, maxHp: 20 }, { ac: 4, maxHp: 25 }, { ac: 5, maxHp: 30, con: 1 }] },
+        { prefix: 'badge_golem', seriesName: '高崙徽章', seriesSummary: '強化傷害減免與生命上限的徽章。', source: '鋼鐵高崙、熔岩高崙', mobs: [['iron_golem', 1.6], ['lava_golem', 1.6]], levels: [{ dr: 1 }, { dr: 1 }, { dr: 2 }, { dr: 2, maxHp: 50 }, { dr: 3, maxHp: 100 }] },
+        { prefix: 'badge_succubus', seriesName: '魅魔徽章', seriesSummary: '強化法術傷害輸出、精神與智力的徽章。', source: '魅魔系怪物', mobs: [['toi_1_succubus', 1.8], ['toi_7_succubus_queen', 1.8], ], levels: [{ magicDmgPct: 0.02 }, { magicDmgPct: 0.03 }, { magicDmgPct: 0.04 }, { magicDmgPct: 0.05, wis: 1 }, { magicDmgPct: 0.06, wis: 1, int: 1 }] },
+        { prefix: 'badge_spider', seriesName: '蜘蛛徽章', seriesSummary: '加快索敵與經驗值獲取的徽章（第二顆的加快索敵效果減半）。', source: '夏洛伯、楊果里恩、恐怖的巨蜘蛛', mobs: [['cerberus', 1.8], ['yangolian', 1.8], ['toi_2_spider', 2.0]], levels: [{ searchSpeedBonus: 0.10 }, { searchSpeedBonus: 0.15 }, { searchSpeedBonus: 0.20 }, { searchSpeedBonus: 0.25, expBonus: 0.01 }, { searchSpeedBonus: 0.30, expBonus: 0.02 }] },
+        { prefix: 'badge_mambo', seriesName: '曼波兔徽章', seriesSummary: '強化掉寶機率的徽章。', source: '曼波兔手下、曼波王', mobs: [['mambo_rabbit_minion', 1.6], ['mambo_king', 3.0]], levels: [{ dropRate: 0.05 }, { dropRate: 0.10 }, { dropRate: 0.15 }, { dropRate: 0.20 }, { dropRate: 0.25 }] },
+        { prefix: 'badge_ancient', seriesName: '古代徽章', seriesSummary: '加快經驗值獲取的徽章。', source: '遺忘之島怪物', mobs: [['harpy_queen', 2.5], ['arian_king', 2.5], ['wyrm_king', 2.5], ['ogre_king_fi', 2.5], ['great_minotaur', 2.5], ['ancient_guardian', 3.0]], levels: [{ expBonus: 0.02 }, { expBonus: 0.04 }, { expBonus: 0.06 }, { expBonus: 0.08 }, { expBonus: 0.10 }] },
+        { prefix: 'badge_orc_archer', seriesName: '妖魔弓箭手徽章', seriesSummary: '強化額外命中的徽章。', source: '妖魔弓箭手', mobs: [['orc_archer', 1.8]], levels: [{ hit: 2 }, { hit: 3 }, { hit: 4 }, { hit: 5 }, { hit: 6 }] },
+        { prefix: 'badge_fire_archer', seriesName: '火焰弓箭手徽章', seriesSummary: '強化弓箭傷害與敏捷的徽章。', source: '火焰弓箭手', mobs: [['fire_archer', 1.6]], levels: [{ bowDmg: 3 }, { bowDmg: 4 }, { bowDmg: 5, dex: 1 }, { bowDmg: 6, dex: 2 }, { bowDmg: 7, dex: 3 }] },
+        { prefix: 'badge_elmor_mage', seriesName: '艾爾摩法師徽章', seriesSummary: '強化智力與魔力回復的徽章。', source: '艾爾摩法師', mobs: [['oren_elmor_mage', 1.6]], levels: [{ int: 1 }, { int: 1, mpRegen: 1 }, { int: 2, mpRegen: 1 }, { int: 2, mpRegen: 2 }, { int: 3, mpRegen: 2 }] },
+        { prefix: 'badge_ogre', seriesName: '歐吉徽章', seriesSummary: '強化力量與額外傷害的徽章。', source: '歐吉', mobs: [['ogre', 1.6]], levels: [{ str: 1 }, { str: 1, dmg: 1 }, { str: 2, dmg: 1 }, { str: 2, dmg: 2 }, { str: 3, dmg: 2 }] },
+        { prefix: 'badge_dark_elf', seriesName: '黑暗精靈徽章', seriesSummary: '強化敏捷與額外傷害的徽章。', source: '黑暗精靈', mobs: [['dark_elf_monster', 1.6]], levels: [{ dex: 1 }, { dex: 1, dmg: 1 }, { dex: 2, dmg: 1 }, { dex: 2, dmg: 2 }, { dex: 3, dmg: 2 }] },
+        { prefix: 'badge_arian', seriesName: '亞力安徽章', seriesSummary:  '命中時機率召喚亞力安虛影暈眩目標（發動後您與隊友共用冷卻15秒）。', source: '亞力安', mobs: [['arian', 1.8]], levels: [{ stunChance: 0.10 }, { stunChance: 0.15 }, { stunChance: 0.20 }, { stunChance: 0.25 }, { stunChance: 0.30 }] }
+    ];
+    const sellPrices = [500, 100, 1500, 2000, 2500];
+    badgeSeriesSpecs.forEach(spec => {
+        spec.levels.forEach((stats, idx) => {
+            const lv = idx + 1;
+            const id = `${spec.prefix}_${lv}`;
+            const nextTierId = lv < 5 ? `${spec.prefix}_${lv + 1}` : undefined;
+            ITEMS[id] = {
+                name: `${spec.seriesName} LV.${lv}`,
+                type: 'badge',
+                tier: lv,
+                ...(nextTierId ? { nextTierId } : {}),
+                ...stats,
+                sellPrice: sellPrices[idx],
+                source: lv === 1 ? spec.source : `使用${spec.seriesName} LV.${lv - 1}合成`,
+                seriesName: spec.seriesName,
+                seriesSummary: spec.seriesSummary
+            };
+        });
+        const lv1Id = `${spec.prefix}_1`;
+        spec.mobs.forEach(([mobId, rate]) => addDropGlobally(mobId, lv1Id, rate));
+    });
 })();
 
 const LEVEL_BONUS_STAT_CAP = 35;
@@ -4056,7 +4058,7 @@ else if (type === 'skill-wizard') color = 'c-skill-wizard';
             let def = ITEMS[d.id];
             const isBadgeLocked = def.type === 'badge' && !isRebornForDrop;
             let got = !isBadgeLocked && this.hasObtainedItem(d.id);
-            let lines = [`【${def.name}】`, `掉落率: ${d.rate || 0}%`];
+            let lines = [`【${def.name}】`, `掉落率: ${this.formatDropRate(d.rate)}`];
             if (def.type) {
                 let typeName = {
                     weapon: def.hands === 2 ? '雙手武器' : '單手武器',
@@ -4574,6 +4576,7 @@ else if (type === 'skill-wizard') color = 'c-skill-wizard';
         let results = [];
         for (let i = 0; i < config.length; i++) {
             let c = config[i];
+            if (c.key === 'dropRate' && def.type !== 'badge') continue;
             let val = def[c.key];
             if (val !== undefined && val !== null && val !== 0 && val !== false) {
                 let displayVal = c.mult ? Math.round(val * c.mult) : val;
@@ -13675,11 +13678,7 @@ if(Math.random()*100 <= this.getER()) {
                     }
                 }
 
-                if (tmId === 'succubus_queen' && st % 12 === 0) {
-                    this.state.buffs.heal_erosion = 18;
-                    this.logCombat(`思克巴女皇施展治癒侵蝕術，你的恢復量減半！`, 'danger');
-                    needUpdate = true;
-                }
+            
 
                if (st % 10 === 0 && !(tm.debuffs?.sleep > 0) && tmId === 'arian') {
                     if (this.getMR() < 75 && Math.random() * 100 < Math.max(5, Math.floor(50 * (1 - this.getMrReductionRate())))) {
