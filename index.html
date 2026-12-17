@@ -11,7 +11,7 @@
         body { font-family: 'Courier Prime', 'Microsoft JhengHei', monospace; background-color: #000; color: #d1d5db; user-select: none; line-height: 1.4; font-size: 1.125rem; }
         .c-sys { color: #a1a1aa; } .c-info { color: #60a5fa; } .c-warn { color: #facc15; } .c-err { color: #f87171; } .c-success { color: #4ade80; } .c-title { color: #c084fc; font-weight: bold; } .c-item { color: #e5e7eb; }
         .c-enchant { color: #38bdf8; } .c-enchant-success { color: #38bdf8; } .c-blessed { color: #fde047; text-shadow: 0 0 4px #ca8a04; font-weight: bold; } .c-magic { color: #f97316; } .c-legendary { color: #f97316; font-weight: bold; text-shadow: 0 0 4px #c2410c; } 
-        .c-potion-red { color: #ef4444; } .c-potion-orange { color: #f97316; } .c-potion-white { color: #ffffff; } .c-potion-blue { color: #60a5fa; } .c-potion-purple { color: #c084fc; } 
+        .c-potion-red { color: #ef4444; } .c-potion-orange { color: #f97316; } .c-potion-white { color: #ffffff; } .c-potion-blue { color: #3b82f6; } .c-potion-purple { color: #c084fc; } .c-potion-haste { color: #4ade80; } .c-potion-wafer { color: #fde68a; } .c-potion-coin { color: #38bdf8; }
         .c-over-1 { color: #4ade80; text-shadow: 0 0 3px #14532d; font-weight: bold; } .c-over-2 { color: #c084fc; text-shadow: 0 0 4px #581c87; font-weight: bold; } .c-over-3 { color: #f472b6; text-shadow: 0 0 4px #be185d; font-weight: bold; } .c-over-4 { color: #ef4444; text-shadow: 0 0 6px #7f1d1d; font-weight: bold; } 
         .panel-border { border: 1px solid #3f3f46; background-color: #09090b; }
         .log-area { overflow-y: auto; word-wrap: break-word; padding: 10px 12px; font-size: 1rem; line-height: 1.35rem; overscroll-behavior: contain; }
@@ -263,7 +263,13 @@
                         <div id="companion-equip-list" class="flex-1 min-h-[160px] overflow-y-auto custom-scroll space-y-1 pr-1"></div>
                     </div>
                     <div class="flex-1 flex flex-col h-full bg-zinc-900 border border-zinc-700 rounded-md p-3">
-                        <div class="c-title mb-2 text-lg border-b border-zinc-700 pb-1"><span>背包清單</span></div>
+                        <div class="c-title mb-2 text-lg border-b border-zinc-700 pb-1 flex items-center justify-between gap-2">
+                            <span class="shrink-0">背包清單</span>
+                            <div class="flex items-center gap-1.5 font-normal">
+                                <input id="inv-search-input" type="text" class="w-36 sm:w-44 bg-black border border-zinc-600 text-white py-0.5 px-2 rounded text-xs outline-none focus:border-yellow-500" placeholder="搜尋背包道具..." oninput="game.setInventoryFilter(this.value)">
+                                <button type="button" class="btn-ui !px-2 !py-0.5 text-xs" onclick="game.clearInventoryFilter()">清除</button>
+                            </div>
+                        </div>
                         <div class="flex flex-wrap justify-end gap-2 mb-2">
                             <button class="btn-ui c-warn border-yellow-700" onclick="game.sellAllNonAccessoryEquipment()">出售所有飾品外裝備</button>
                             <button class="btn-ui c-warn border-yellow-700" onclick="game.sellAllAccessories()">出售所有飾品</button>
@@ -400,13 +406,15 @@
                         <div class="list-item"><span class="c-potion-white">終極治癒藥水</span> <div class="flex items-center gap-3"><span class="c-warn">600 金幣</span> <button class="btn-ui !px-3 !py-1" onclick="game.buyItem('potion_clear')">購買</button></div></div>
                         <div class="list-item"><span class="c-potion-blue">藍色藥水</span> <div class="flex items-center gap-3"><span class="c-warn">1046 金幣</span> <button class="btn-ui !px-3 !py-1" onclick="game.buyItem('potion_blue')">購買</button></div></div>
                         <div class="list-item"><span class="c-potion-purple">慎重藥水</span> <div class="flex items-center gap-3"><span class="c-warn">750 金幣</span> <button class="btn-ui !px-3 !py-1" onclick="game.buyItem('potion_wisdom')">購買</button></div></div>
-                        <div class="list-item"><span class="c-potion-purple">加速藥水</span> <div class="flex items-center gap-3"><span class="c-warn">300 金幣</span> <button class="btn-ui !px-3 !py-1" onclick="game.buyItem('potion_haste')">購買</button></div></div>
+                        <div class="list-item"><span class="c-potion-haste">加速藥水</span> <div class="flex items-center gap-3"><span class="c-warn">300 金幣</span> <button class="btn-ui !px-3 !py-1" onclick="game.buyItem('potion_haste')">購買</button></div></div>
+                        <div class="list-item"><span class="c-over-1">強力加速藥水</span> <div class="flex items-center gap-3"><span class="c-warn">750 金幣</span> <button class="btn-ui !px-3 !py-1" onclick="game.buyItem('potion_haste_strong')">購買</button></div></div>
                         <div class="list-item"><span class="c-potion-purple">勇氣藥水</span> <div class="flex items-center gap-3"><span class="c-warn">800 金幣</span> <button class="btn-ui !px-3 !py-1" onclick="game.buyItem('potion_courage')">購買</button></div></div>
-                        <div class="list-item"><span class="c-potion-purple">精靈餅乾</span> <div class="flex items-center gap-3"><span class="c-warn">1200 金幣</span> <button class="btn-ui !px-3 !py-1" onclick="game.buyItem('elven_wafer')">購買</button></div></div>
+                        <div class="list-item"><span class="c-potion-wafer">精靈餅乾</span> <div class="flex items-center gap-3"><span class="c-warn">1200 金幣</span> <button class="btn-ui !px-3 !py-1" onclick="game.buyItem('elven_wafer')">購買</button></div></div>
+                        <div class="list-item"><span class="c-potion-coin">名譽貨幣</span> <div class="flex items-center gap-3"><span class="c-warn">1200 金幣</span> <button class="btn-ui !px-3 !py-1" onclick="game.buyItem('honor_coin')">購買</button></div></div>
                         
                         <!-- 🌿 轉生藥水置頂亮綠商品列 -->
                         <div class="list-item mt-2 border-t border-gray-800 pt-4">
-                            <span class="text-green-400 font-bold" style="color: #4ade80; text-shadow: 0 0 6px rgba(74, 222, 128, 0.4);">轉生藥水</span> 
+                            <span class="c-blessed">轉生藥水</span> 
                             <div class="flex items-center gap-3">
                                 <span class="c-warn font-semibold">99,999,999 金幣</span> 
                                 <button class="btn-ui !px-3 !py-1 text-green-300 border-green-600 hover:bg-green-950/40" onclick="game.buyItem('potion_rebirth')">購買</button>
@@ -729,11 +737,17 @@
                             <div class="flex items-center gap-2 border-b border-gray-700 pb-4 mt-2">
                                 <input type="checkbox" id="cfg-auto-wis" onchange="game.updateSettings()" class="w-5 h-5 accent-gray-500 cursor-pointer"> <label for="cfg-auto-wis" class="cursor-pointer hover:text-white">自動購買並使用 慎重藥水 (每次1瓶)</label>
                             </div>
-                            <div class="flex items-center gap-2 border-b border-gray-700 pb-4 mt-2">
-                                <input type="checkbox" id="cfg-auto-haste" onchange="game.updateSettings()" class="w-5 h-5 accent-gray-500 cursor-pointer"> <label for="cfg-auto-haste" class="cursor-pointer hover:text-white">自動購買並使用 加速藥水 (每次1瓶)</label>
+                           <div class="flex items-center flex-wrap gap-2 border-b border-gray-700 pb-4 mt-2">
+                                <input type="checkbox" id="cfg-auto-haste" onchange="game.updateSettings()" class="w-5 h-5 accent-gray-500 cursor-pointer">
+                                <label for="cfg-auto-haste" class="cursor-pointer hover:text-white">自動購買並使用</label>
+                                <select id="cfg-auto-haste-type" class="bg-black border border-gray-600 text-white py-1 px-2 rounded text-sm" onchange="game.updateSettings()">
+                                    <option value="potion_haste">加速藥水 (攻速+20%)</option>
+                                    <option value="potion_haste_strong">強力加速藥水 (攻速+25%)</option>
+                                </select>
+                                <span>(每次1瓶)</span>
                             </div>
-                            <div class="flex items-center gap-2 border-b border-gray-700 pb-4 mt-2">
-                                <input type="checkbox" id="cfg-auto-second-haste" onchange="game.updateSettings()" class="w-5 h-5 accent-gray-500 cursor-pointer"> <label for="cfg-auto-second-haste" class="cursor-pointer hover:text-white">自動購買並使用 二段加速道具 (騎士:勇氣藥水 / 妖精、黑妖:精靈餅乾)</label>
+                            <div id="cfg-second-haste-row" class="flex items-center gap-2 border-b border-gray-700 pb-4 mt-2">
+                                <input type="checkbox" id="cfg-auto-second-haste" onchange="game.updateSettings()" class="w-5 h-5 accent-gray-500 cursor-pointer"> <label for="cfg-auto-second-haste" class="cursor-pointer hover:text-white">自動購買並使用 二段加速道具 (騎士:勇氣藥水 / 妖精:精靈餅乾 / 黑妖:名譽貨幣)</label>
                             </div>
                             <div class="flex items-center flex-wrap gap-3 pt-2">
                                 <span class="c-success">體力低於</span><input type="number" id="cfg-heal-threshold" class="w-20 bg-black border border-gray-600 text-center text-white py-1 rounded" value="50" onchange="game.updateSettings()">
@@ -854,7 +868,7 @@ const compareItems = (keyA, keyB, inventory) => {
     let itemA = inventory[keyA], itemB = inventory[keyB];
     let defA = ITEMS[itemA.itemId] || { type: 'unknown', name: '未知' };
     let defB = ITEMS[itemB.itemId] || { type: 'unknown', name: '未知' };
-    const typeOrder = { 'rebirth':1,'potion_hp':2, 'potion_mp':2, 'potion_buff':2, 'pet_scroll':3, 'scroll':3, 'stat_reset':3, 'elixir':3, 'pet_fruit':4, 'book':5, 'gem':6, 'pet_weapon':7, 'pet_armor':8, 'weapon':9, 'quiver':10, 'helmet':11, 'tshirt':12, 'armor':13, 'shield':14, 'cloak':15, 'leggings':16, 'gloves':17, 'boots':18, 'amulet':19, 'earring':20, 'belt':21, 'ring':22, 'quest':99 };
+    const typeOrder = { 'rebirth':1,'potion_hp':2, 'potion_mp':2, 'potion_buff':2, 'pet_scroll':3, 'scroll':3, 'stat_reset':3, 'elixir':3, 'pet_fruit':4, 'book':5, 'gem':6, 'pet_weapon':7, 'pet_armor':8, 'weapon':9, 'quiver':10, 'helmet':11, 'tshirt':12, 'armor':13, 'shield':14, 'cloak':15, 'leggings':16, 'gloves':17, 'boots':18, 'amulet':19, 'earring':20, 'belt':21, 'ring':22, 'key_material':98, 'quest':99 };
     let tA = typeOrder[defA.type] || 99, tB = typeOrder[defB.type] || 99;
     if (tA !== tB) return tA - tB;
     let bA = itemA.isBlessed || defA.isBlessed ? 1 : 0, bB = itemB.isBlessed || defB.isBlessed ? 1 : 0;
@@ -1167,13 +1181,14 @@ const ITEMS = {
     scroll_armor: { name: '對盔甲施法的卷軸', type: 'scroll', target: 'armor', isBlessed: false, price: 30000 },
     scroll_armor_blessed: { name: '受祝福的對盔甲施法的卷軸', type: 'scroll', target: 'armor', isBlessed: true, sellPrice: 35000 },
     scroll_accessory: { name: '對飾品施法的卷軸', type: 'scroll', target: 'accessory', isBlessed: false, sellPrice: 8000 },
-    potion_red: { name: '治癒藥水', type: 'potion_hp', heal: 15, price: 37, sellPrice: 13 },
-    potion_orange: { name: '強力治癒藥水', type: 'potion_hp', heal: 40, price: 200, sellPrice: 70 },
-    potion_clear: { name: '終極治癒藥水', type: 'potion_hp', heal: 60, price: 600, sellPrice: 210 },
-    potion_blue: { name: '藍色藥水', type: 'potion_mp', duration: 600, price: 1046, sellPrice: 365 },
-    potion_wisdom: { name: '慎重藥水', type: 'potion_buff', duration: 300, price: 750, sellPrice: 260 },
-    potion_haste: { name: '加速藥水', type: 'potion_buff', buffId: 'potion_haste', duration: 1200, price: 300, sellPrice: 105 },
-    potion_courage: { name: '勇氣藥水', type: 'potion_buff', buffId: 'second_haste', duration: 600, price: 800, sellPrice: 280, classes: ['knight'], desc: '二段加速，可與加速藥水疊加。' },
+    potion_red: { name: '治癒藥水', type: 'potion_hp', heal: 15, price: 37, sellPrice: 13, desc: '恢復15點體力（實際恢復量受體質加成）。' },
+    potion_orange: { name: '強力治癒藥水', type: 'potion_hp', heal: 50, price: 200, sellPrice: 70, desc: '恢復50點體力（實際恢復量受體質加成）。' },
+    potion_clear: { name: '終極治癒藥水', type: 'potion_hp', heal: 80, price: 600, sellPrice: 210, desc: '恢復80點體力（實際恢復量受體質加成）。' },
+    potion_blue: { name: '藍色藥水', type: 'potion_mp', duration: 600, price: 1046, sellPrice: 365, desc: '提升1+（精神-10）點魔力恢復量，隊友使用時則為2+（精神/12）點。' },
+    potion_wisdom: { name: '慎重藥水', type: 'potion_buff', duration: 300, price: 750, sellPrice: 260, desc: '魔法額外傷害及魔力恢復量+2，隊友使用時則為魔法額外傷害+2。' },
+    potion_haste: { name: '加速藥水', type: 'potion_buff', buffId: 'potion_haste', duration: 1200, price: 300, sellPrice: 105, desc: '增加攻速 20%（無法和強力加速藥水/加速術並存），可與二段加速疊加。' },
+    potion_haste_strong: { name: '強力加速藥水', type: 'potion_buff', buffId: 'potion_haste_strong', duration: 1200, price: 750, sellPrice: 260, desc: '增加攻速25%（無法和綠色藥水/加速術並存），可與二段加速疊加。' },
+    potion_courage: { name: '勇氣藥水', type: 'potion_buff', buffId: 'second_haste', duration: 600, price: 800, sellPrice: 280, classes: ['knight'], desc: '二段加速，增加攻速 20%（騎士專用）。' },
     potion_rebirth: { name: '轉生藥水', type: 'rebirth', desc: '蘊含輪迴法則的神祕藥水，玩家或隊友必須達到90級才能購買及使用，使用後將回到等級1。', price: 99999999, sellPrice: 99999999, reqLevel: 90 },
     scroll_pet_resurrection: { name: '寵物復活卷軸', type: 'pet_scroll', price: 50000, sellPrice: 17500, reviveRate: 0.5, mpRate: 0.5, desc: '復活死亡中的寵物，恢復 50% HP / MP。' },
     scroll_pet_resurrection_blessed: { name: '受祝福的寵物復活卷軸', type: 'pet_scroll', price: 100000, sellPrice: 35000, reviveRate: 1, mpRate: 1, isBlessed: true, desc: '滿血滿魔復活死亡中的寵物。' },
@@ -1219,10 +1234,10 @@ const ITEMS = {
     gem_high_emerald: { name: '高品質綠寶石', type: 'gem', dropRate: 0.1, sellPrice: 5000 },
     eva_shield: { name: '伊娃之盾', type: 'shield', safe: 4, ac: -3, mr: 5, dropRate: 0.1 },
     mana_cloak: { name: '瑪那斗篷', type: 'cloak', safe: 4, ac: -2, mp: 30, mpRegen: 5, dropRate: 0.1, desc: 'MP+30，魔力恢復+5' },
-    water_dragon_scale: { name: '水龍鱗', type: 'quest', dropRate: 0.05, sellPrice: 15000 },
-    fire_dragon_scale: { name: '火龍鱗', type: 'quest', dropRate: 0.05, sellPrice: 15000 },
-    water_dragon_scale_armor: { name: '水龍鱗盔甲', type: 'armor', safe: 4, ac: -9, mr: 15, hp: 50, mp: 30, hpRegen: 5, mpRegen: 5, dropRate: 0.01, legendary: true, desc: '水龍鱗打造的盔甲，表面流動著流水般增強恢復的生命能量。' },
-    fire_dragon_scale_armor: { name: '火龍鱗盔甲', type: 'armor', safe: 4, ac: -9, mr: 5, hp: 80, dmg: 2, hit: 1, dropRate: 0.01, legendary: true, desc: '火龍鱗打造的盔甲，表面纏繞著烈火般強化傷害的暴躁能量。' },
+    water_dragon_scale: { name: '水龍鱗', type: 'quest', dropRate: 0.05, sellPrice: 1500, desc: '水龍法利昂掉落的鱗片，可用於高等裝備製作。'  },
+    fire_dragon_scale: { name: '火龍鱗', type: 'quest', dropRate: 0.05, sellPrice: 1500, desc: '火龍巴拉卡斯掉落的鱗片，可用於高等裝備製作。' },
+    water_dragon_scale_armor: { name: '水龍鱗盔甲', type: 'armor', safe: 4, ac: -9, mr: 15, hp: 50, mp: 30, hpRegen: 5, mpRegen: 5, dropRate: 0.01, legendary: true, desc: '以水龍鱗為素材打造的盔甲，表面流動著流水般增強恢復的生命能量。' },
+    fire_dragon_scale_armor: { name: '火龍鱗盔甲', type: 'armor', safe: 4, ac: -9, mr: 5, hp: 80, dmg: 2, hit: 1, dropRate: 0.01, legendary: true, desc: '以火龍鱗為素材打造的盔甲，表面纏繞著烈火般強化傷害的暴躁能量。' },
     valakas_heart: { name: '巴拉卡斯之心', type: 'quest', unique: true, sellPrice: 100000 },
     ice_queen_staff: { name: '冰之女王魔杖', type: 'weapon', hands: 1, speed: 1000, safe: 6, dice: '1d3', hit: 0, mDmg: 2, dropRate: 0.03, legendary: true , classes: ['wizard'] },
     ice_queen_earring: { name: '冰之女王耳環', type: 'earring', safe: 0, ac: -1, mr: 3, dropRate: 0.03, legendary: true },
@@ -1304,7 +1319,7 @@ const SPELLS = {
     enchant_weapon: { id: 'enchant_weapon', name: '擬似魔法武器', level: 2, type: 'buff', mp: 20, duration: 1800 },
     tornado: { id: 'tornado', name: '龍捲風', level: 7, type: 'attack', mp: 45, dice: '1d20' },
     blizzard: { id: 'blizzard', name: '冰雪暴', level: 8, type: 'attack', mp: 60, dice: '1d10' },
-    greater_haste: { id: 'greater_haste', name: '強力加速術', level: 7, type: 'buff', mp: 60, duration: 2400 },
+    greater_haste: { id: 'greater_haste', name: '強力加速術', level: 7, type: 'buff', mp: 60, duration: 2400, classes: ['wizard'] },
     earth_prison: { id: 'earth_prison', name: '岩牢', level: 4, type: 'attack', mp: 11, dice: '2d8' },
     quake: { id: 'quake', name: '震裂術', level: 8, type: 'attack', mp: 40, dice: '3d6' },
     cancel: { id: 'cancel', name: '魔法相消術', level: 6, type: 'passive' },
@@ -1445,7 +1460,7 @@ const DICKLE_MAGIC_AND_COMPANION_DATA_090 = (() => {
         enchant_weapon: '提升武器魔法威力，增加額外傷害。',
         tornado: '高階風屬性攻擊魔法。',
         blizzard: '高階冰屬性攻擊魔法，對低血 Boss 有爆發機會。',
-        greater_haste: '大幅提升攻擊速度。',
+        greater_haste: '大幅提升自身攻擊速度。',
         earth_prison: '初階地屬性攻擊魔法。',
         quake: '高階地屬系攻擊魔法。',
         cancel: '解除自身石化、昏迷、毒霧、武器破壞等部分異常狀態。',
@@ -2011,7 +2026,8 @@ Object.assign(ITEMS, {
     sword_damascus_two_handed: { name: '大馬士革雙手劍', type: 'weapon', hands: 2, speed: 1100, safe: 6, dice: '1d24', hit: 2, unbreakable: true, dropRate: 0.12, classes: ['knight'], desc: '不會損壞，反擊屏障與衝擊之暈可用。' },
     amulet_orc_warrior: { name: '妖魔戰士項鍊', type: 'amulet', safe: 0, ac: 0, hp: 30, dropRate: 0.5, desc: 'HP+30' },
     elven_breastplate: { name: '精靈護胸金屬板', type: 'armor', safe: 4, ac: -5, dropRate: 3, classes: ['elf','dark_elf'] },
-    elven_wafer: { name: '精靈餅乾', type: 'potion_buff', buffId: 'second_haste', duration: 600, price: 1200, classes: ['elf','dark_elf'], desc: '二段加速，可與加速藥水疊加。' },
+    elven_wafer: { name: '精靈餅乾', type: 'potion_buff', buffId: 'second_haste', duration: 600, price: 1200, classes: ['elf'], desc: '二段加速，增加攻速 15%（妖精專用）。' },
+    honor_coin: { name: '名譽貨幣', type: 'potion_buff', buffId: 'second_haste', duration: 600, price: 1200, sellPrice: 420, classes: ['dark_elf'], desc: '二段加速，增加攻速 15%（黑暗妖精專用）。' },
     boots_dark: { name: '黑暗長靴', type: 'boots', safe: 4, ac: -2, dropRate: 0.3, classes: ['dark_elf'] },
     sandals_dark_elf: { name: '黑暗妖精涼鞋', type: 'boots', safe: 4, ac: -3, mpRegen: 3, dropRate: 0.1, legendary: true, classes: ['dark_elf'] },
     quiver_normal: { name: '普通箭桶', type: 'quiver', safe: 4, ac: 0, arrowDmg: 0, price: 1000, desc: '無限普通箭。可用盔甲卷軸強化，強化值會套用 AC。' , classes: ['knight','elf','wizard','dark_elf'] },
@@ -2845,18 +2861,107 @@ const DICKLE_WATER_WIZARD_DROP_TUNE_090 = (() => {
     return true;
 })();
 
+// === 🗺️【話島新區 & 黃昏山脈 6 張新地圖與裝備資料註冊】===
+(() => {
+    Object.assign(ITEMS, {
+        gloves_stone: { name: '石製手套', type: 'gloves', safe: 4, ac: 0, dr: 1, dropRate: 0.3, desc: '嵌合著堅硬岩石的厚重手套，可抵禦少量傷害。' },
+        gauntlet_dark: { name: '毒蛛手套', type: 'gloves', safe: 4, ac: -1, hit: 1, bowDmg: 2, dropRate: 0.15, desc: '蜘蛛甲殼製成的輕巧手套，能提升命中並強化弓箭威力。' },
+        ring_venom_spider: { name: '毒蛛之戒', type: 'ring', safe: 0, ac: 0, mDmg: 2, mp: 30, dropRate: 0.08, legendary: true, desc: '鑲嵌著阿勒尼亞毒囊的法系戒指。' },
+        silver_key: { name: '銀鑰匙', type: 'key_material', dropRate: 5.0, sellPrice: 200, desc: '說話之島地監 1F 掉落的古老鑰匙，持有100 支時點擊「使用」，可合成 1 支金鑰匙。' },
+        gold_key: { name: '金鑰匙', type: 'quest', sellPrice: 25000, desc: '開啟說話之島地監 2F 封印之門的鑰匙，開啟後將消耗 1 支。' },
+        staff_baphomet: { name: '巴風特魔杖', type: 'weapon', hands: 1, speed: 950, safe: 6, dice: '1d6', hit: 7, dmg: 5, dropRate: 0.05, legendary: true, classes: ['wizard'], desc: '蘊含巴風特邪惡力量的魔杖，攻擊命中時有 8% 機率施放【地裂術】攻擊目標（每 +2 武捲，發動率 +1%，上限 +5%）。' },
+        armor_baphomet: { name: '巴風特盔甲', type: 'armor', safe: 4, ac: -8, str: 1, poisonResist: 20, dropRate: 0.05, legendary: true, classes: ['knight'], desc: '惡魔巴風特穿戴的深色鎧甲，有不錯的防禦力，並提供毒抗。' },
+        belt_small_body: { name: '小型身體腰帶', type: 'belt', safe: 0, ac: 0, hp: 30, dropRate: 0.25, desc: '穿戴時可稍微強健體魄的腰帶。' },
+        belt_small_mind: { name: '小型精神腰帶', type: 'belt', safe: 0, ac: 0, mp: 30, dropRate: 0.25, desc: '穿戴時可稍微澄明精神的腰帶。' },
+        belt_small_soul: { name: '小型靈魂腰帶', type: 'belt', safe: 0, ac: 0, hp: 15, mp: 15, dropRate: 0.25, desc: '穿戴時可稍微壯大靈魂的腰帶。' },
+        wind_dragon_scale: { name: '風龍鱗', type: 'quest', dropRate: 0.05, sellPrice: 1500, desc: '風龍林德拜爾掉落的鱗片，可用於製作高等裝備。' },
+        belt_ancient_giant: { name: '古代巨人戒指', type: 'belt', safe: 0, ac: 0, str: 1, dmg: 2, dropRate: 0.05, legendary: true, desc: '古代巨人戴在手上的巨大戒指，尺寸對於冒險者而言，正好可作為腰帶使用。' },
+        belt_titan: { name: '泰坦皮帶', type: 'belt', safe: 0, ac: -5, mr: 10, hp: 75, mp: 75, dropRate: 0.04, legendary: true, classes: ['knight'], desc: '遠古巨人族遺留下的沉重腰帶，僅有強壯力大的騎士能夠負荷。' }
+    });
+
+    Object.assign(MAPS, {
+        talking_island: {
+            name: '說話之島周邊',
+            monsters: [
+                { id: 'ti_gnome_warrior', name: '侏儒戰士', level: 15, hp: 110, ac: -2, exp: 220, atkSpeed: 1900, dice: '2d6+2', hitBonus: 2, weight: 85, adena: [40, 85], drops: [{id:'helm_gnome', rate: 0.6}, {id:'shield_gnome', rate: 2}, {id:'gem_diamond', rate: 0.8}, {id:'stone_maphr', rate: 0.2}, {id:'potion_red', rate: 10}] },
+                { id: 'ti_harper_goblin', name: '哈柏哥布林', level: 17, hp: 140, ac: -3, exp: 270, atkSpeed: 1200, dice: '2d8+3', hitBonus: 2, weight: 82, adena: [50, 100], drops: [{id:'broadsword', rate: 1.5}, {id:'long_sword', rate: 1.2}, {id:'gem_emerald', rate: 0.8}, {id:'stone_saha', rate: 0.2}, {id:'potion_haste', rate: 1.5}] },
+                { id: 'ti_ice_werewolf', name: '冰原狼人', level: 20, hp: 210, ac: -5, exp: 360, atkSpeed: 1700, dice: '2d8+4', hitBonus: 3, isWerewolf: true, weight: 78, adena: [65, 130], drops: [{id:'studded_leather', rate: 2}, {id:'boots_long', rate: 0.5}, {id:'gem_sapphire', rate: 0.8}, {id:'stone_eva', rate: 0.2}, {id:'potion_orange', rate: 5}] },
+                { id: 'ti_stone_golem', name: '石頭高崙', level: 24, hp: 360, ac: -12, exp: 540, atkSpeed: 2500, dice: '3d8+6', hitBonus: 4, weight: 70, adena: [95, 185], drops: [{id:'gloves_stone', rate: 0.3}, {id:'gem_diamond', rate: 1.8}, {id:'gem_quality_diamond', rate: 0.35}, {id:'stone_maphr', rate: 0.4}, {id:'stone_paagrio', rate: 0.4}, {id:'stone_saha', rate: 0.4}, {id:'stone_eva', rate: 0.4}, {id:'scroll_armor', rate: 0.5}] }
+            ]
+        },
+        talking_island_forest: {
+            name: '說話之島密林',
+            monsters: [
+                { id: 'ti_gnome_swordman', name: '侏儒劍士', level: 32, hp: 460, ac: -16, exp: 980, atkSpeed: 1700, dice: '4d8+7', hitBonus: 7, weight: 74, adena: [170, 290], drops: [{id:'short_sword_gnome', rate: 1.5}, {id:'shield_gnome', rate: 2.5}, {id:'gauntlet_dark', rate: 0.12}, {id:'gem_quality_diamond', rate: 0.4}, {id:'potion_haste_strong', rate: 0.6}] },
+                { id: 'ti_gnome_archer', name: '侏儒弓手', level: 34, hp: 390, ac: -15, exp: 1050, atkSpeed: 1500, dice: '4d10+9', hitBonus: 10, ranged: true, weight: 72, adena: [180, 310], drops: [{id:'bow_hunter', rate: 0.8}, {id:'crossbow', rate: 0.4}, {id:'gauntlet_dark', rate: 0.15}, {id:'gem_quality_emerald', rate: 0.4}, {id:'potion_haste_strong', rate: 0.6}] },
+                { id: 'ti_gnome_mage', name: '侏儒法師', level: 35, hp: 340, ac: -14, mr: 45, exp: 1120, atkSpeed: 1900, dice: '3d8+6', hitBonus: 7, weight: 68, adena: [190, 330], magicProfile: { text: '侏儒法師念動咒文射出火箭', dice: '3d10+12', chance: 0.35 }, drops: [{id:'magic_staff', rate: 1.5}, {id:'book_fireball', rate: 0.6}, {id:'potion_blue', rate: 3}, {id:'gauntlet_dark', rate: 0.12}, {id:'gem_quality_ruby', rate: 0.4}] },
+                { id: 'ti_sinister_cerberus', name: '陰險的夏洛柏', level: 37, hp: 560, ac: -20, exp: 1300, atkSpeed: 1100, dice: '4d8+10', hitBonus: 9, weight: 66, adena: [210, 360], drops: [{id:'gauntlet_dark', rate: 0.18}, {id:'potion_haste_strong', rate: 2}, {id:'book_slow', rate: 0.4}, {id:'gem_emerald', rate: 2}] },
+                { id: 'ti_sinister_yangolian', name: '陰險的楊果里恩', level: 39, hp: 680, ac: -22, exp: 1500, atkSpeed: 1150, dice: '4d10+11', hitBonus: 10, weight: 62, adena: [230, 400], drops: [{id:'gauntlet_dark', rate: 0.2}, {id:'potion_haste_strong', rate: 2}, {id:'book_disease', rate: 0.3}, {id:'gem_quality_emerald', rate: 0.5}] },
+                { id: 'ti_aranea', name: '阿勒尼亞', level: 50, hp: 4800, ac: -48, mr: 65, exp: 3800, atkSpeed: 1400, dice: '6d10+16', hitBonus: 18, isBoss: true, weight: 8, adena: [950, 1800], drops: [{id:'gauntlet_dark', rate: 3.0}, {id:'ring_venom_spider', rate: 2.5}, {id:'scroll_weapon', rate: 2}, {id:'scroll_armor', rate: 3}, {id:'gem_high_emerald', rate: 0.8}, {id:'potion_haste_strong', rate: 10}] }
+            ]
+        },
+        talking_island_dungeon_1f: {
+            name: '說話之島地監1F',
+            monsters: [
+                { id: 'ti_zombie', name: '異變的人形殭屍', level: 15, hp: 110, ac: -2, exp: 220, atkSpeed: 1900, dice: '2d5+2', hitBonus: 2, isUndead: true, weight: 86, adena: [45, 95], drops: [{id:'silver_key', rate: 1.8}, {id:'book_vampire', rate: 0.4}, {id:'potion_red', rate: 12}] },
+                { id: 'ti_ghoul', name: '異變的食屍鬼', level: 17, hp: 150, ac: -4, exp: 270, atkSpeed: 1850, dice: '2d8+3', hitBonus: 2, isUndead: true, weight: 84, adena: [55, 110], drops: [{id:'silver_key', rate: 1.9}, {id:'dagger_mithril', rate: 0.5}, {id:'potion_orange', rate: 4}] },
+                { id: 'ti_skeleton', name: '異變的骷髏', level: 18, hp: 170, ac: -4, exp: 300, atkSpeed: 1800, dice: '2d8+3', hitBonus: 3, isUndead: true, weight: 82, adena: [60, 120], drops: [{id:'silver_key', rate: 2.0}, {id:'helm_skeleton', rate: 1}, {id:'armor_skeleton', rate: 1}, {id:'shield_skeleton', rate: 1}] },
+                { id: 'ti_spartoi', name: '異變的史巴托', level: 20, hp: 200, ac: -5, exp: 360, atkSpeed: 1800, dice: '3d6+4', hitBonus: 3, isUndead: true, weight: 80, adena: [70, 135], drops: [{id:'silver_key', rate: 2.1}, {id:'silver_sword', rate: 1}, {id:'book_detection', rate: 0.5}] },
+                { id: 'ti_skeleton_spear', name: '骷髏槍兵', level: 22, hp: 240, ac: -7, exp: 460, atkSpeed: 1700, dice: '3d8+4', hitBonus: 4, isUndead: true, weight: 76, adena: [85, 160], drops: [{id:'silver_key', rate: 2.2}, {id:'broad_spear', rate: 2}, {id:'scroll_armor', rate: 0.4}] },
+                { id: 'ti_skeleton_archer', name: '骷髏弓箭手', level: 23, hp: 220, ac: -6, exp: 490, atkSpeed: 1600, dice: '3d8+6', hitBonus: 6, isUndead: true, ranged: true, weight: 74, adena: [90, 170], drops: [{id:'silver_key', rate: 2.2}, {id:'bow_hunter', rate: 0.8}, {id:'potion_haste', rate: 2.5}] },
+                { id: 'ti_skeleton_axe', name: '骷髏斧手', level: 24, hp: 280, ac: -8, exp: 530, atkSpeed: 1900, dice: '3d10+5', hitBonus: 5, isUndead: true, weight: 72, adena: [100, 190], drops: [{id:'silver_key', rate: 2.5}, {id:'battle_axe', rate: 2}, {id:'scroll_weapon', rate: 0.3}] }
+            ]
+        },
+        talking_island_dungeon_2f: {
+            name: '說話之島地監2F',
+            monsters: [
+                { id: 'ti_baphomet_priest', name: '巴風特的祭司', level: 46, hp: 1100, ac: -35, mr: 65, exp: 2100, atkSpeed: 1700, dice: '5d10+12', hitBonus: 14, weight: 65, adena: [290, 480], magicProfile: { text: '巴風特的祭司詠唱邪咒衝擊你', dice: '4d10+14', chance: 0.32 }, drops: [{id:'potion_blue', rate: 3}, {id:'scroll_armor', rate: 0.7}, {id:'gem_quality_sapphire', rate: 0.6}] },
+                { id: 'ti_baphomet_fanatic', name: '巴風特的狂信者', level: 48, hp: 1300, ac: -38, mr: 50, exp: 2350, atkSpeed: 1500, dice: '6d10+14', hitBonus: 16, weight: 62, adena: [320, 530], drops: [{id:'potion_haste_strong', rate: 1.0}, {id:'scroll_weapon', rate: 0.5}, {id:'gem_quality_ruby', rate: 0.6}] },
+                { id: 'ti_baphomet_guard', name: '巴風特的親衛兵', level: 50, hp: 1550, ac: -42, mr: 55, exp: 2650, atkSpeed: 1550, dice: '6d12+15', hitBonus: 18, weight: 58, adena: [360, 600], drops: [{id:'armor_metal', rate: 0.8}, {id:'scroll_armor', rate: 0.8}, {id:'gem_quality_diamond', rate: 0.6}] },
+                { id: 'ti_baphomet', name: '巴風特', level: 60, hp: 11000, ac: -40, mr: 85, exp: 5800, atkSpeed: 1000, dice: '7d10+22', hitBonus: 24, isBoss: true, weight: 12, adena: [1400, 2600], drops: [{id:'staff_baphomet', rate: 2.0}, {id:'armor_baphomet', rate: 2.0}, {id:'scroll_weapon_blessed', rate: 0.35}, {id:'scroll_armor_blessed', rate: 0.35}, {id:'gem_high_diamond', rate: 1.0}, {id:'gem_high_ruby', rate: 1.0}] }
+            ]
+        },
+        twilight_mountain: {
+            name: '黃昏山脈',
+            monsters: [
+                { id: 'tm_giant', name: '巨人', level: 37, hp: 650, ac: -20, exp: 1350, atkSpeed: 2100, dice: '4d10+10', hitBonus: 8, weight: 74, adena: [220, 380], drops: [{id:'belt_small_body', rate: 0.25}, {id:'belt_small_mind', rate: 0.25}, {id:'belt_small_soul', rate: 0.25}, {id:'wind_dragon_scale', rate: 0.04}, {id:'gem_diamond', rate: 2}, {id:'potion_haste_strong', rate: 0.7}] },
+                { id: 'tm_club_giant', name: '持棍巨人', level: 40, hp: 820, ac: -24, exp: 1620, atkSpeed: 2000, dice: '5d10+12', hitBonus: 10, weight: 68, adena: [250, 430], drops: [{id:'belt_small_body', rate: 0.3}, {id:'belt_small_mind', rate: 0.3}, {id:'belt_small_soul', rate: 0.3}, {id:'wind_dragon_scale', rate: 0.04}, {id:'giant_axe', rate: 2}, {id:'potion_haste_strong', rate: 0.8}] },
+                { id: 'tm_rock_giant', name: '擲石巨人', level: 44, hp: 980, ac: -28, exp: 1880, atkSpeed: 1900, dice: '5d10+15', hitBonus: 12, ranged: true, weight: 62, adena: [280, 480], drops: [{id:'belt_small_body', rate: 0.35}, {id:'belt_small_mind', rate: 0.35}, {id:'belt_small_soul', rate: 0.35}, {id:'wind_dragon_scale', rate: 0.05}, {id:'scroll_armor', rate: 0.6}, {id:'potion_haste_strong', rate: 0.9}] }
+            ]
+        },
+        twilight_mountain_deep: {
+            name: '黃昏山脈深處',
+            monsters: [
+                { id: 'tm_giant_warrior', name: '巨人戰士', level: 48, hp: 1350, ac: -38, exp: 2350, atkSpeed: 1900, dice: '6d10+14', hitBonus: 15, weight: 68, adena: [340, 560], drops: [{id:'belt_small_body', rate: 0.45}, {id:'belt_small_mind', rate: 0.45}, {id:'belt_small_soul', rate: 0.45}, {id:'wind_dragon_scale', rate: 0.14}, {id:'scroll_weapon', rate: 0.5}, {id:'potion_haste_strong', rate: 1.1}] },
+                { id: 'tm_giant_elder', name: '巨人長者', level: 51, hp: 1650, ac: -42, mr: 50, exp: 2750, atkSpeed: 2000, dice: '6d10+16', hitBonus: 16, weight: 62, adena: [380, 620], drops: [{id:'belt_small_body', rate: 0.5}, {id:'belt_small_mind', rate: 0.5}, {id:'belt_small_soul', rate: 0.5}, {id:'wind_dragon_scale', rate: 0.16}, {id:'gem_quality_emerald', rate: 0.8}, {id:'potion_haste_strong', rate: 1.2}] },
+                { id: 'tm_giant_shaman', name: '巨人咒術師', level: 54, hp: 1450, ac: -38, mr: 70, exp: 2950, atkSpeed: 1850, dice: '5d10+14', hitBonus: 16, weight: 58, adena: [410, 680], magicProfile: { text: '巨人咒術師呼喚狂風', dice: '5d10+16', chance: 0.38 }, drops: [{id:'belt_small_body', rate: 0.45}, {id:'belt_small_mind', rate: 0.5}, {id:'belt_small_soul', rate: 0.45}, {id:'wind_dragon_scale', rate: 0.18}, {id:'book_tornado', rate: 0.2}, {id:'potion_haste_strong', rate: 1.2}] },
+                { id: 'twilight_ancient_giant', name: '古代巨人', level: 65, hp: 16000, ac: -72, mr: 75, exp: 7200, atkSpeed: 1800, dice: '8d12+26', hitBonus: 26, isBoss: true, weight: 8, adena: [1800, 3200], drops: [{id:'belt_ancient_giant', rate: 2.0}, {id:'belt_titan', rate: 1.5}, {id:'wind_dragon_scale', rate: 2.5}, {id:'scroll_weapon_blessed', rate: 0.3}, {id:'scroll_armor_blessed', rate: 0.4}, {id:'gem_high_diamond', rate: 1.2}, {id:'gem_high_emerald', rate: 1.0}] }
+            ]
+        }
+    });
+
+    ['ti_aranea', 'ti_baphomet', 'twilight_ancient_giant'].forEach(bossId => {
+        Object.values(MAPS).forEach(map => {
+            const m = map?.monsters?.find(x => x.id === bossId);
+            if (m && !m.drops.some(d => d.id === 'crystal_elf_soul_to_mind')) {
+                m.drops.push({ id: 'crystal_elf_soul_to_mind', rate: 0.01 });
+            }
+        });
+    });
+})();
+
 // === 🎖️【第一批 17 大初～中階徽章系列（LV.1～5）中央註冊】===
 (() => {
     const badgeSeriesSpecs = [
         { prefix: 'badge_werewolf', seriesName: '狼之徽章', seriesSummary: '強化額外傷害的徽章。', source: '狼人、萊肯', mobs: [['werewolf', 1.8], ['lycan', 1.8]], levels: [{ dmg: 1 }, { dmg: 2 }, { dmg: 3 }, { dmg: 4 }, { dmg: 5 }] },
         { prefix: 'badge_troll', seriesName: '肥之徽章', seriesSummary: '強化生命上限的徽章。', source: '食人妖精、食人妖精王', mobs: [['troll', 1.8], ['troll_king', 2.5]], levels: [{ maxHp: 30 }, { maxHp: 60 }, { maxHp: 90 }, { maxHp: 120 }, { maxHp: 150 }] },
-        { prefix: 'badge_skeleton', seriesName: '骷髏徽章', seriesSummary: '強化物理防禦的徽章。', source: '骷髏類怪物', mobs: [['skeleton', 1.8], ['skeleton_guard', 1.6], ['skeleton_marksman', 1.6], ['skeleton_fighter', 1.6], ['pirate_skeleton', 1.6], ['pirate_skeleton_soldier', 1.6]], levels: [{ ac: 4 }, { ac: 6 }, { ac: 8 }, { ac: 10 }, { ac: 12 }] },
+        { prefix: 'badge_skeleton', seriesName: '骷髏徽章', seriesSummary: '強化物理防禦的徽章。', source: '骷髏類怪物', mobs: [['skeleton', 1.8], ['skeleton_guard', 1.6], ['skeleton_marksman', 1.6], ['skeleton_fighter', 1.6], ['pirate_skeleton', 1.6], ['pirate_skeleton_soldier', 1.6], ['ti_skeleton', 1.8], ['ti_skeleton_spear', 1.6], ['ti_skeleton_archer', 1.6], ['ti_skeleton_axe', 1.6]], levels: [{ ac: 4 }, { ac: 6 }, { ac: 8 }, { ac: 10 }, { ac: 12 }] },
         { prefix: 'badge_elder', seriesName: '長者徽章', seriesSummary: '強化魔力上限與魔法傷害的徽章。', source: '長者', mobs: [['elder', 1.8]], levels: [{ maxMp: 20 }, { maxMp: 40, mDmg: 1 }, { maxMp: 60, mDmg: 1 }, { maxMp: 80, mDmg: 2 }, { maxMp: 100, mDmg: 2 }] },
         { prefix: 'badge_wyrm', seriesName: '飛龍徽章', seriesSummary: '強化魔力回復與智力的徽章。', source: '飛龍', mobs: [['wyrm', 2.0]], levels: [{ mpRegen: 1 }, { mpRegen: 2 }, { mpRegen: 3 }, { mpRegen: 4, int: 1 }, { mpRegen: 5, int: 2 }] },
         { prefix: 'badge_doro', seriesName: '多羅徽章', seriesSummary: '強化物理防禦、生命上限與體質的徽章。', source: '多羅', mobs: [['doro', 1.8]], levels: [{ ac: 1, maxHp: 10 }, { ac: 2, maxHp: 15 }, { ac: 3, maxHp: 20 }, { ac: 4, maxHp: 25 }, { ac: 5, maxHp: 30, con: 1 }] },
-        { prefix: 'badge_golem', seriesName: '高崙徽章', seriesSummary: '強化傷害減免與生命上限的徽章。', source: '鋼鐵高崙、熔岩高崙', mobs: [['iron_golem', 1.6], ['lava_golem', 1.6]], levels: [{ dr: 1 }, { dr: 1 }, { dr: 2 }, { dr: 2, maxHp: 50 }, { dr: 3, maxHp: 100 }] },
+       { prefix: 'badge_golem', seriesName: '高崙徽章', seriesSummary: '強化傷害減免與生命上限的徽章。', source: '高崙系怪物', mobs: [['ti_stone_golem', 1.2], ['iron_golem', 1.6], ['lava_golem', 1.6]], levels: [{ dr: 1 }, { dr: 1 }, { dr: 2 }, { dr: 2, maxHp: 50 }, { dr: 3, maxHp: 100 }] },
         { prefix: 'badge_succubus', seriesName: '魅魔徽章', seriesSummary: '強化法術傷害輸出、精神與智力的徽章。', source: '魅魔系怪物', mobs: [['toi_1_succubus', 1.8], ['toi_7_succubus_queen', 1.8], ], levels: [{ magicDmgPct: 0.02 }, { magicDmgPct: 0.03 }, { magicDmgPct: 0.04 }, { magicDmgPct: 0.05, wis: 1 }, { magicDmgPct: 0.06, wis: 1, int: 1 }] },
-        { prefix: 'badge_spider', seriesName: '蜘蛛徽章', seriesSummary: '加快索敵與經驗值獲取的徽章（第二顆的加快索敵效果減半）。', source: '夏洛伯、楊果里恩、恐怖的巨蜘蛛', mobs: [['cerberus', 1.8], ['yangolian', 1.8], ['toi_2_spider', 2.0]], levels: [{ searchSpeedBonus: 0.10 }, { searchSpeedBonus: 0.15 }, { searchSpeedBonus: 0.20 }, { searchSpeedBonus: 0.25, expBonus: 0.01 }, { searchSpeedBonus: 0.30, expBonus: 0.02 }] },
+        { prefix: 'badge_spider', seriesName: '蜘蛛徽章', seriesSummary: '加快索敵與經驗值獲取的徽章（第二顆的加快索敵效果減半）。', source: '蜘蛛系怪物', mobs: [['cerberus', 1.8], ['yangolian', 1.8], ['ti_sinister_cerberus', 1.8], ['ti_sinister_yangolian', 1.8], ['ti_aranea', 3.5], ['toi_2_spider', 2.0]], levels: [{ searchSpeedBonus: 0.10 }, { searchSpeedBonus: 0.15 }, { searchSpeedBonus: 0.20 }, { searchSpeedBonus: 0.25, expBonus: 0.01 }, { searchSpeedBonus: 0.30, expBonus: 0.02 }] },
         { prefix: 'badge_mambo', seriesName: '曼波兔徽章', seriesSummary: '強化掉寶機率的徽章。', source: '曼波兔手下、曼波王', mobs: [['mambo_rabbit_minion', 1.6], ['mambo_king', 3.0]], levels: [{ dropRate: 0.05 }, { dropRate: 0.10 }, { dropRate: 0.15 }, { dropRate: 0.20 }, { dropRate: 0.25 }] },
         { prefix: 'badge_ancient', seriesName: '古代徽章', seriesSummary: '加快經驗值獲取的徽章。', source: '遺忘之島怪物', mobs: [['harpy_queen', 2.5], ['arian_king', 2.5], ['wyrm_king', 2.5], ['ogre_king_fi', 2.5], ['great_minotaur', 2.5], ['ancient_guardian', 3.0]], levels: [{ expBonus: 0.02 }, { expBonus: 0.04 }, { expBonus: 0.06 }, { expBonus: 0.08 }, { expBonus: 0.10 }] },
         { prefix: 'badge_orc_archer', seriesName: '妖魔弓箭手徽章', seriesSummary: '強化額外命中的徽章。', source: '妖魔弓箭手', mobs: [['orc_archer', 1.8]], levels: [{ hit: 2 }, { hit: 3 }, { hit: 4 }, { hit: 5 }, { hit: 6 }] },
@@ -2864,7 +2969,7 @@ const DICKLE_WATER_WIZARD_DROP_TUNE_090 = (() => {
         { prefix: 'badge_elmor_mage', seriesName: '艾爾摩法師徽章', seriesSummary: '強化智力與魔力回復的徽章。', source: '艾爾摩法師', mobs: [['oren_elmor_mage', 1.6]], levels: [{ int: 1 }, { int: 1, mpRegen: 1 }, { int: 2, mpRegen: 1 }, { int: 2, mpRegen: 2 }, { int: 3, mpRegen: 2 }] },
         { prefix: 'badge_ogre', seriesName: '歐吉徽章', seriesSummary: '強化力量與額外傷害的徽章。', source: '歐吉', mobs: [['ogre', 1.6]], levels: [{ str: 1 }, { str: 1, dmg: 1 }, { str: 2, dmg: 1 }, { str: 2, dmg: 2 }, { str: 3, dmg: 2 }] },
         { prefix: 'badge_dark_elf', seriesName: '黑暗精靈徽章', seriesSummary: '強化敏捷與額外傷害的徽章。', source: '黑暗精靈', mobs: [['dark_elf_monster', 1.6]], levels: [{ dex: 1 }, { dex: 1, dmg: 1 }, { dex: 2, dmg: 1 }, { dex: 2, dmg: 2 }, { dex: 3, dmg: 2 }] },
-        { prefix: 'badge_arian', seriesName: '亞力安徽章', seriesSummary:  '命中時機率召喚亞力安虛影暈眩目標（發動後您與隊友共用冷卻15秒）。', source: '亞力安', mobs: [['arian', 1.8]], levels: [{ stunChance: 0.10 }, { stunChance: 0.15 }, { stunChance: 0.20 }, { stunChance: 0.25 }, { stunChance: 0.30 }] }
+        { prefix: 'badge_arian', seriesName: '亞力安徽章', seriesSummary:  '命中時機率召喚亞力安虛影暈眩目標（發動後，您與隊友共用冷卻15秒）。', source: '亞力安', mobs: [['arian', 1.8]], levels: [{ stunChance: 0.10 }, { stunChance: 0.15 }, { stunChance: 0.20 }, { stunChance: 0.25 }, { stunChance: 0.30 }] }
     ];
     const sellPrices = [500, 100, 1500, 2000, 2500];
     badgeSeriesSpecs.forEach(spec => {
@@ -2889,6 +2994,32 @@ const DICKLE_WATER_WIZARD_DROP_TUNE_090 = (() => {
     });
 })();
 
+// === 🧪【強力加速藥水掉落派發：中階野外一般怪 & 蜘蛛系列 2%】===
+(() => {
+    const fieldStrongHasteRates = {
+        giran_outskirts: 0.6,
+        dragon_valley: 0.8,
+        heine_lake: 0.9,
+        pirate_island: 1.0,
+        oren_field: 1.2,
+        fire_dragon_cave: 1.5
+    };
+    Object.entries(fieldStrongHasteRates).forEach(([mapId, rate]) => {
+        const map = MAPS[mapId];
+        if (!map || !Array.isArray(map.monsters)) return;
+        map.monsters.forEach(m => {
+            if (!m || m.isBoss) return;
+            m.drops = m.drops || [];
+            if (!m.drops.some(d => d.id === 'potion_haste_strong')) {
+                m.drops.push({ id: 'potion_haste_strong', rate });
+            }
+        });
+    });
+    ['cerberus', 'yangolian', 'toi_2_spider'].forEach(spiderId => {
+        addDropGlobally(spiderId, 'potion_haste_strong', 2);
+    });
+})();
+
 const LEVEL_BONUS_STAT_CAP = 35;
 const BACKGROUND_CATCHUP_MIN_SECONDS = 10;
 const BACKGROUND_CATCHUP_MAX_SECONDS = 12 * 60 * 60;
@@ -2905,7 +3036,7 @@ const game = {
         companions: {}, activeCompanion: null, companionSeq: 0,
         adventure: { obtainedItems: {}, mapStats: {}, achievements: {} },
         buybackItems: [], buybackSeq: 0,
-        settings: { autoHpThreshold: 5, autoHpType: 'potion_red', autoBuyHp: false, autoPetHpThreshold: 30, autoPetHpType: 'potion_red', autoBuyMp: false, autoBuyWis: false, autoBuyHaste: false, autoBuySecondHaste: false, autoAttack: 'none', autoAttackMpThreshold: 0, autoBuffs: [], autoHealSpell: 'none', autoHealThreshold: 50, autoMpSkill: 'none', autoMpSkillThreshold: 20 },
+        settings: { autoHpThreshold: 5, autoHpType: 'potion_red', autoBuyHp: false, autoPetHpThreshold: 30, autoPetHpType: 'potion_red', autoBuyMp: false, autoBuyWis: false, autoBuyHaste: false, autoHasteType: 'potion_haste', autoBuySecondHaste: false, autoAttack: 'none', autoAttackMpThreshold: 0, autoBuffs: [], autoHealSpell: 'none', autoHealThreshold: 50, autoMpSkill: 'none', autoMpSkillThreshold: 20 },
         currentMap: 'hidden_valley', targetMonster: null,
         battleLoop: null, monsterLoop: null, magicLoop: null, petLoop: null, companionLoop: null, regenLoop: null, tickLoop: null, mapChangeLoop: null,
         potionCooldown: 0, petPotionCooldown: 0, autoHealCd: 0, autoMpSkillCd: 0, enchantTargetKey: null, zombieTick: 0, monsterSpecialTick: 0, antarasDeadUntil: 0, hiddenValleyArubaDefeated: false, hiddenValleyArubaSummoned: false, hiddenValleyReturnPassKills: 0, hasMetDGod: false, isRebornInfant: false, dGodEncounterPhase: 0,
@@ -3316,6 +3447,7 @@ const game = {
                 if(!this.state.settings.autoHealSpell) this.state.settings.autoHealSpell = 'none';
                 this.state.settings.autoMpSkillThreshold = parseInt(this.state.settings.autoMpSkillThreshold) || 20;
                 if(!this.state.settings.autoMpSkill) this.state.settings.autoMpSkill = 'none';
+                this.state.settings.autoHasteType = this.state.settings.autoHasteType === 'potion_haste_strong' ? 'potion_haste_strong' : 'potion_haste';
                 this.state.settings.autoBuySecondHaste = !!this.state.settings.autoBuySecondHaste;
 
                 this.state.buffs = {}; 
@@ -4391,7 +4523,7 @@ else if (type === 'skill-wizard') color = 'c-skill-wizard';
             cloak: '斗篷', gloves: '手套', shield: '盾牌', amulet: '項鍊', earring: '耳環', ring: '戒指',
             belt: '腰帶', quiver: '箭桶', book: '技能書', potion_hp: '藥水', potion_buff: '藥水',
             scroll: '卷軸', gem: '寶石', quest: '材料', pet_weapon: '寵物武器', pet_armor: '寵物防具',
-            pet_scroll: '寵物卷軸', pet_fruit: '寵物道具'
+            pet_scroll: '寵物卷軸', pet_fruit: '寵物道具', key_material: '鑰匙材料'
         };
         return labels[def?.type] || '物品';
     },
@@ -6214,7 +6346,13 @@ else if (type === 'skill-wizard') color = 'c-skill-wizard';
         let sets = this.getSetBonuses();
         let cls = this.getClassDef();
         let classDmg = cls.meleeDmgBonusEvery && weaponClass === 'melee' ? Math.floor(this.state.level / cls.meleeDmgBonusEvery) : 0;
-        if (weaponClass === 'bow') return Math.floor(dexBonus * 1.5) + wpnDmg + sets.dmg + startBonus.bowDmg + (this.getEquippedBadgeBonuses?.().bowDmg || 0);
+        let gearBowDmg = 0;
+        for (let slot in this.state.equipment) {
+            if (slot.startsWith('badge')) continue;
+            let itemKey = this.state.equipment[slot];
+            if (itemKey && this.state.inventory[itemKey]) gearBowDmg += ITEMS[this.state.inventory[itemKey].itemId]?.bowDmg || 0;
+        }
+        if (weaponClass === 'bow') return Math.floor(dexBonus * 1.5) + wpnDmg + sets.dmg + startBonus.bowDmg + gearBowDmg + (this.getEquippedBadgeBonuses?.().bowDmg || 0);
         if (this.state.classId === 'dark_elf' && ['claw','dual_blade'].includes(weaponClass)) return strBonus + wpnDmg + sets.dmg + 2 + startBonus.meleeDmg;
         return strBonus + wpnDmg + sets.dmg + classDmg + startBonus.meleeDmg;
     },
@@ -6230,15 +6368,13 @@ else if (type === 'skill-wizard') color = 'c-skill-wizard';
         else if(int<=19) m=4; 
         else m=6 + Math.floor((int - 20) / 2);
         
-        let wKey = this.state.equipment.weapon;
-        if(wKey && this.state.inventory[wKey]) {
-            let item = this.state.inventory[wKey];
-            if(ITEMS[item.itemId] && ITEMS[item.itemId].mDmg) m += ITEMS[item.itemId].mDmg;
-        }
-        let armorKey = this.state.equipment.armor;
-        if (armorKey && this.state.inventory[armorKey]) {
-            let item = this.state.inventory[armorKey];
-            if(ITEMS[item.itemId] && ITEMS[item.itemId].mDmg) m += ITEMS[item.itemId].mDmg;
+        for (let slot in this.state.equipment) {
+            if (slot.startsWith('badge')) continue;
+            let itemKey = this.state.equipment[slot];
+            if (itemKey && this.state.inventory[itemKey]) {
+                let def = ITEMS[this.state.inventory[itemKey].itemId];
+                if (def && def.mDmg) m += def.mDmg;
+            }
         }
         if (this.state.buffs.potion_wisdom) m += 2;
         if (this.state.buffs.pet_blessing) m += 3;
@@ -6585,7 +6721,8 @@ else if (type === 'skill-wizard') color = 'c-skill-wizard';
         if(this.state.buffs.pet_blessing) buffHtml += '<span class="c-info mr-2">[寵物祝福]</span>';
         if(this.state.buffs.potion_blue) buffHtml += '<span class="c-potion-blue mr-2">[藍色藥水]</span>';
         if(this.state.buffs.potion_wisdom) buffHtml += '<span class="c-potion-purple mr-2">[慎重藥水]</span>';
-        if(this.state.buffs.potion_haste) buffHtml += '<span class="c-potion-purple mr-2">[加速藥水]</span>';
+        if(this.state.buffs.potion_haste) buffHtml += '<span class="c-potion-haste mr-2">[加速藥水]</span>';
+        if(this.state.buffs.potion_haste_strong) buffHtml += '<span class="c-over-1 mr-2">[強力加速藥水]</span>';
         if(this.state.buffs.second_haste) buffHtml += '<span class="c-potion-purple mr-2">[二段加速]</span>';
         if(this.state.buffs.player_weapon_break) buffHtml += '<span class="c-err mr-2">[武器受損]</span>';
         if(this.state.buffs.poison_storm) buffHtml += '<span class="c-err mr-2">[毒氣風暴]</span>';
@@ -6593,6 +6730,9 @@ else if (type === 'skill-wizard') color = 'c-skill-wizard';
         if(this.state.buffs.frozen) buffHtml += '<span class="c-info mr-2">[凍結]</span>';
         if(this.state.buffs.heal_erosion) buffHtml += '<span class="c-err mr-2">[治癒侵蝕]</span>';
         if(this.state.buffs.stun) buffHtml += '<span class="c-err mr-2">[衝暈]</span>';
+        if(this.state.buffs.aranea_poison) buffHtml += '<span class="c-err mr-2">[劇毒噴吐]</span>';
+        if(this.state.buffs.aranea_web) buffHtml += '<span class="c-err mr-2">[天羅地網]</span>';
+        if(this.state.buffs.giant_slow) buffHtml += '<span class="c-err mr-2">[巨人壓殺]</span>';
         if(this.state.buffs.soul_ascension) buffHtml += '<span class="c-skill-wizard mr-2">[靈魂昇華]</span>';
         document.getElementById('ui-buffs').innerHTML = buffHtml || '無附加狀態';
         this.renderPetStatus();
@@ -6608,7 +6748,7 @@ else if (type === 'skill-wizard') color = 'c-skill-wizard';
         if (item.isBlessed || def.isBlessed) return 'c-blessed';
         // 👑神秘 D 神神器雖然是傳說級，但字體強制享有祝福金光！
         if (item.itemId && item.itemId.startsWith('d_god_')) return 'c-blessed';
-        if (item.itemId === 'potion_rebirth' || def.type === 'rebirth') return 'text-green-400 font-bold';
+        if (item.itemId === 'potion_rebirth' || def.type === 'rebirth') return 'c-blessed';
         if (def.legendary && Number(item.enchant) < 4) return 'c-legendary';
         if (def.type === 'pet_weapon') return def.petMDmg ? 'c-magic' : 'c-warn';
         if (def.type === 'pet_armor') return 'c-info';
@@ -6622,10 +6762,14 @@ else if (type === 'skill-wizard') color = 'c-skill-wizard';
             if (item.itemId === 'potion_orange') return 'c-potion-orange';
             if (item.itemId === 'potion_clear') return 'c-potion-white';
         }
+        if (item.itemId === 'gold_key') return 'c-blessed';
         if (item.itemId === 'potion_blue') return 'c-potion-blue';
         if (item.itemId === 'potion_wisdom') return 'c-potion-purple';
-        if (item.itemId === 'potion_haste') return 'c-potion-purple';
-        if (item.itemId === 'potion_courage' || item.itemId === 'elven_wafer') return 'c-potion-purple';
+        if (item.itemId === 'potion_haste') return 'c-potion-haste';
+        if (item.itemId === 'potion_haste_strong') return 'c-over-1';
+        if (item.itemId === 'potion_courage') return 'c-potion-purple';
+        if (item.itemId === 'elven_wafer') return 'c-potion-wafer';
+        if (item.itemId === 'honor_coin') return 'c-potion-coin';
         
         let isEquip = ['weapon','helmet','tshirt','armor','shield','cloak','boots','leggings','gloves','amulet','earring','belt','ring','quiver'].includes(def.type);
         if (isEquip) {
@@ -6682,6 +6826,10 @@ else if (type === 'skill-wizard') color = 'c-skill-wizard';
         else if(def.type === 'stat_reset') typeName = '回憶道具';
         else if(def.type === 'elixir') typeName = '萬能藥';
         else if(def.type === 'rebirth') typeName = '轉生藥水';
+        else if(def.type === 'potion_hp') typeName = '治癒型藥水';
+        else if(def.type === 'potion_mp') typeName = '魔力恢復藥水';
+        else if(def.type === 'potion_buff') typeName = '輔助型道具';
+        else if(def.type === 'key_material') typeName = '鑰匙材料';
         
         if (typeName) html += `<div class="c-sys mb-2">[${typeName}]</div>`;
 
@@ -6752,6 +6900,11 @@ else if (type === 'skill-wizard') color = 'c-skill-wizard';
         if (detailBonus.mp) html += `<div>最大 MP: <span class="text-white">+${detailBonus.mp}</span></div>`;
         if (detailBonus.hpRegen) html += `<div>體力恢復: <span class="text-white">+${detailBonus.hpRegen}</span></div>`;
         if (detailBonus.mpRegen) html += `<div>魔力恢復: <span class="text-white">+${detailBonus.mpRegen}</span></div>`;
+        if (def.earthResist) html += `<div>地抗: <span class="text-amber-300">+${def.earthResist}%</span></div>`;
+        if (def.waterResist) html += `<div>水抗: <span class="text-sky-300">+${def.waterResist}%</span></div>`;
+        if (def.fireResist) html += `<div>火抗: <span class="text-red-400">+${def.fireResist}%</span></div>`;
+        if (def.windResist) html += `<div>風抗: <span class="text-emerald-300">+${def.windResist}%</span></div>`;
+        if (def.poisonResist) html += `<div>毒抗: <span class="text-purple-300">+${def.poisonResist}%</span></div>`;
         
         if (def.desc) html += `<div class="c-warn mt-3 text-base">${def.desc}</div>`;
         
@@ -6804,6 +6957,17 @@ else if (type === 'skill-wizard') color = 'c-skill-wizard';
             this.renderCompanions();
             this.updateUI();
         }
+    },
+    
+    setInventoryFilter: function(val) {
+        this.inventoryFilter = val || '';
+        this.renderInventory();
+    },
+    clearInventoryFilter: function() {
+        this.inventoryFilter = '';
+        const inp = document.getElementById('inv-search-input');
+        if (inp) inp.value = '';
+        this.renderInventory();
     },
     
     renderInventory: function() {
@@ -6869,6 +7033,8 @@ else if (type === 'skill-wizard') color = 'c-skill-wizard';
         if(itemKeys.length === 0) { invList.innerHTML = '<div class="c-sys italic p-2 text-sm">背包是空的。</div>'; return; }
 
         itemKeys.sort((a,b) => compareItems(a, b, this.state.inventory));
+        const invQuery = this.normalizeSearchText ? this.normalizeSearchText(this.inventoryFilter || '') : String(this.inventoryFilter || '').trim().toLowerCase();
+        let renderedInvCount = 0;
 
         itemKeys.forEach(key => {
             let item = this.state.inventory[key];
@@ -6886,6 +7052,12 @@ else if (type === 'skill-wizard') color = 'c-skill-wizard';
             if(displayCount <= 0) return;
 
             let displayName = this.getDisplayName(item, def);
+            if (invQuery) {
+                const matchTarget = `${displayName} ${def.name || ''}`;
+                const matched = this.matchesSearchKeyword ? this.matchesSearchKeyword(matchTarget, invQuery) : matchTarget.toLowerCase().includes(invQuery);
+                if (!matched) return;
+            }
+            renderedInvCount++;
             let qty = displayCount > 1 ? ` <span class="c-sys">x${displayCount}</span>` : '';
             let actions = '';
             
@@ -6911,6 +7083,7 @@ else if (type === 'skill-wizard') color = 'c-skill-wizard';
                 actions += `<button class="btn-ui c-success border-green-800" onclick="game.learnSpell('${key}')">學習</button> `;
                 if (this.getActiveCompanion && this.getActiveCompanion()) actions += `<button class="btn-ui c-info border-blue-800" onclick="game.teachActiveCompanion('${key}')">隊友學習</button> `;
             } else if(def.type.startsWith('potion')) {
+                actions += `<button class="btn-ui border-blue-700 text-blue-300" onclick="game.showItemDetail('${key}')">詳細</button> `;
                 actions += `<button class="btn-ui c-info border-blue-800" onclick="game.usePotion('${key}')">使用</button> `;
             } else if(def.type === 'stat_reset') {
                 actions += `<button class="btn-ui border-blue-700 text-blue-300" onclick="game.showItemDetail('${key}')">詳細</button> `;
@@ -6936,6 +7109,9 @@ else if (type === 'skill-wizard') color = 'c-skill-wizard';
                 actions += `<button class="btn-ui border-blue-700 text-blue-300" onclick="game.showItemDetail('${key}')">詳細</button> `;
             } else if(def.type === 'gem') {
                 actions += `<button class="btn-ui border-blue-700 text-blue-300" onclick="game.showItemDetail('${key}')">詳細</button> `;
+            } else if (def.type === 'key_material') {
+                actions += `<button class="btn-ui border-blue-700 text-blue-300" onclick="game.showItemDetail('${key}')">詳細</button> `;
+                actions += `<button class="btn-ui c-success border-green-800" onclick="game.useSilverKey('${key}')">使用</button> `;
             } else if (def.type === 'quest') {
                 actions += `<button class="btn-ui border-blue-700 text-blue-300" onclick="game.showItemDetail('${key}')">詳細</button> `;
                 if (['kalip_weapon_fragment','kalip_tempered_steel','kalip_high_weapon_fragment','kalip_sealed_weapon_core'].includes(item.itemId)) {
@@ -6957,8 +7133,8 @@ else if (type === 'skill-wizard') color = 'c-skill-wizard';
             } else if (def.type === 'gem' && def.sellPrice) {
                 canSell = true;
                 sellPrice = def.sellPrice;
-            } else if (def.type === 'quest') {
-                sellPrice = this.getQuestSellPrice(item, def);
+            } else if (def.type === 'quest' || def.type === 'key_material') {
+                sellPrice = def.sellPrice || this.getQuestSellPrice(item, def);
                 canSell = sellPrice > 0;
             }
 
@@ -6975,6 +7151,9 @@ else if (type === 'skill-wizard') color = 'c-skill-wizard';
             </div>`;
             invList.insertAdjacentHTML('beforeend', html);
         });
+        if (invQuery && renderedInvCount === 0) {
+            invList.innerHTML = '<div class="c-sys italic p-2 text-sm">沒有符合搜尋條件的道具。</div>';
+        }
     },
     
     // 讀取單枚徽章實例的完整屬性加成（ac 正數代表減防變強）
@@ -8318,20 +8497,25 @@ else if (type === 'skill-wizard') color = 'c-skill-wizard';
             if (this.state.buffs.heal_erosion) h = Math.floor(h / 2);
             
             this.state.hp = Math.min(this.state.maxHp, this.state.hp + h);
-            this.logCombat(`使用了 ${def.name}。恢復了 ${h} 點體力。`, 'hit');
+            this.logCombat(`使用 ${def.name}。恢復了 ${h} 點體力。`, 'hit');
         } else if(def.type === 'potion_mp') {
             this.state.buffs.potion_blue = def.duration;
-            this.logCombat(`使用了 藍色藥水。魔力回復速度提升。`, 'hit');
+            this.logCombat(`使用 藍色藥水，魔力回復速度提升。`, 'hit');
         } else if(def.type === 'potion_buff') {
             if (item.itemId === 'potion_wisdom') {
                 this.state.buffs.potion_wisdom = def.duration;
-                this.logCombat(`使用了 慎重藥水。魔攻與魔力回復量提升。`, 'hit');
-            } else if (item.itemId === 'potion_haste') {
+                this.logCombat(`使用 慎重藥水，魔攻與魔力回復量提升。`, 'hit');
+           } else if (item.itemId === 'potion_haste') {
+                delete this.state.buffs.potion_haste_strong;
                 this.state.buffs.potion_haste = def.duration;
                 this.logCombat(`使用了 加速藥水。攻擊速度提升。`, 'hit');
-            } else if (item.itemId === 'potion_courage' || item.itemId === 'elven_wafer') {
+            } else if (item.itemId === 'potion_haste_strong') {
+                delete this.state.buffs.potion_haste;
+                this.state.buffs.potion_haste_strong = def.duration;
+                this.logCombat(`使用了 強力加速藥水。攻擊速度大幅提升。`, 'hit');
+            } else if (item.itemId === 'potion_courage' || item.itemId === 'elven_wafer' || item.itemId === 'honor_coin') {
                 this.state.buffs.second_haste = def.duration;
-                this.logCombat(`使用了 ${def.name}。二段加速啟動。`, 'hit');
+                this.logCombat(`使用 ${def.name}，獲得二段加速。`, 'hit');
             } else if (def.buffId) {
                 this.state.buffs[def.buffId] = def.duration;
                 this.logCombat(`使用了 ${def.name}。`, 'hit');
@@ -8339,6 +8523,75 @@ else if (type === 'skill-wizard') color = 'c-skill-wizard';
         }
         this.updateUI();
     },
+    
+    useSilverKey: function(itemKey) {
+        const count = this.getItemCount('silver_key');
+        if (count < 100) {
+            this.showBadgeNoticeModal('銀鑰匙不足', `需要 100 支銀鑰匙才可合成 1 支【金鑰匙】（目前持有：${count} / 100）。`);
+            return;
+        }
+        const maxCraft = Math.floor(count / 100);
+        if (count < 200) {
+            this.removeItemById('silver_key', 100);
+            this.addInventory('gold_key', 1, 0, false);
+            this.logSystem('使用 100 支銀鑰匙，合成了 1 支【金鑰匙】！', 'blessed');
+            this.renderInventory();
+            this.updateUI();
+            return;
+        }
+        const existing = document.getElementById('silver-key-craft-modal');
+        if (existing) existing.remove();
+        let craftQty = maxCraft;
+        const modal = document.createElement('div');
+        modal.id = 'silver-key-craft-modal';
+        modal.className = 'fixed inset-0 z-50 flex items-center justify-center bg-black/75 px-4';
+        modal.onclick = (e) => { if (e.target === modal) modal.remove(); };
+        modal.innerHTML = `
+            <div class="bg-gray-900 border-2 border-yellow-500/80 rounded-xl max-w-sm w-full p-5 shadow-2xl space-y-4 text-center" onclick="event.stopPropagation()">
+                <div class="flex items-center justify-between border-b border-gray-700 pb-2.5">
+                    <span class="text-lg font-bold text-yellow-300">🔑 合成金鑰匙</span>
+                    <button type="button" class="text-gray-300 hover:text-white text-lg font-bold px-2" id="sk-close">✕</button>
+                </div>
+                <div class="text-sm text-gray-200 leading-relaxed">
+                    目前持有 <span class="text-white font-bold">${count}</span> 支銀鑰匙，最多可合成 <span class="text-yellow-300 font-bold">${maxCraft}</span> 支金鑰匙。
+                </div>
+                <div class="flex items-center justify-center gap-4 bg-black/40 border border-gray-800 rounded-lg py-3">
+                    <button type="button" id="sk-minus" class="btn-ui !px-3.5 !py-1 text-base font-bold border-gray-600">-</button>
+                    <span id="sk-qty" class="text-xl font-bold text-yellow-300 min-w-[3rem]">${craftQty}</span>
+                    <button type="button" id="sk-plus" class="btn-ui !px-3.5 !py-1 text-base font-bold border-gray-600">+</button>
+                </div>
+                <div id="sk-cost-tip" class="text-xs text-gray-300">將消耗 ${craftQty * 100} 支銀鑰匙</div>
+                <div class="flex justify-end gap-2.5 pt-1">
+                    <button type="button" id="sk-cancel" class="btn-ui border-gray-600 text-gray-200 !px-4 !py-1.5 text-sm">取消</button>
+                    <button type="button" id="sk-confirm" class="btn-ui border-yellow-500 bg-yellow-950/60 text-yellow-200 !px-5 !py-1.5 text-sm font-bold">確定合成</button>
+                </div>
+            </div>
+        `;
+        document.body.appendChild(modal);
+        const qtyEl = modal.querySelector('#sk-qty');
+        const tipEl = modal.querySelector('#sk-cost-tip');
+        const syncQty = () => {
+            qtyEl.innerText = craftQty;
+            tipEl.innerText = `將消耗 ${craftQty * 100} 支銀鑰匙`;
+        };
+        modal.querySelector('#sk-minus').onclick = () => { if (craftQty > 1) { craftQty--; syncQty(); } };
+        modal.querySelector('#sk-plus').onclick = () => { if (craftQty < maxCraft) { craftQty++; syncQty(); } };
+        modal.querySelector('#sk-close').onclick = () => modal.remove();
+        modal.querySelector('#sk-cancel').onclick = () => modal.remove();
+        modal.querySelector('#sk-confirm').onclick = () => {
+            const latestCount = this.getItemCount('silver_key');
+            const finalQty = Math.min(craftQty, Math.floor(latestCount / 100));
+            if (finalQty > 0) {
+                this.removeItemById('silver_key', finalQty * 100);
+                this.addInventory('gold_key', finalQty, 0, false);
+                this.logSystem(`使用 ${finalQty * 100} 支銀鑰匙，合成了 ${finalQty} 支【金鑰匙】！`, 'blessed');
+                this.renderInventory();
+                this.updateUI();
+            }
+            modal.remove();
+        };
+    },
+    
     useMemoryCandle: function(itemKey) {
         const item = this.state.inventory[itemKey];
         const def = item && ITEMS[item.itemId];
@@ -9785,7 +10038,7 @@ else if (type === 'skill-wizard') color = 'c-skill-wizard';
         this.renderShopBulkBuy();
     },
     getShopBulkItems: function() {
-        return ['potion_red','potion_orange','potion_clear','potion_blue','potion_wisdom','potion_haste','potion_courage','elven_wafer','scroll_pet_resurrection','scroll_pet_resurrection_blessed','scroll_weapon','scroll_armor'].filter(id => ITEMS[id]?.price);
+        return ['potion_red','potion_orange','potion_clear','potion_blue','potion_wisdom','potion_haste','potion_haste_strong','potion_courage','elven_wafer','honor_coin','scroll_pet_resurrection','scroll_pet_resurrection_blessed','scroll_weapon','scroll_armor'].filter(id => ITEMS[id]?.price);
     },
     renderShopBulkBuy: function() {
         const select = document.getElementById('shop-bulk-item');
@@ -10590,8 +10843,12 @@ else if (type === 'skill-wizard') color = 'c-skill-wizard';
         else { mpSkillSel.value = 'none'; this.state.settings.autoMpSkill = 'none'; }
         
         document.getElementById('ui-max-spell-lv').innerText = getChineseNumber(Math.max(1, Math.max(...this.getAvailableSpells().map(id => SPELLS[id].level))));
-        let hasteChk = document.getElementById('cfg-auto-haste');
+       let hasteChk = document.getElementById('cfg-auto-haste');
         if (hasteChk) hasteChk.checked = !!this.state.settings.autoBuyHaste;
+        let hasteTypeSel = document.getElementById('cfg-auto-haste-type');
+        if (hasteTypeSel) hasteTypeSel.value = this.state.settings.autoHasteType === 'potion_haste_strong' ? 'potion_haste_strong' : 'potion_haste';
+        let secondHasteRow = document.getElementById('cfg-second-haste-row');
+        if (secondHasteRow) secondHasteRow.classList.toggle('hidden', this.state.classId === 'wizard');
         let secondHasteChk = document.getElementById('cfg-auto-second-haste');
         if (secondHasteChk) secondHasteChk.checked = !!this.state.settings.autoBuySecondHaste;
         let petHpTh = document.getElementById('cfg-pet-hp-threshold');
@@ -10610,6 +10867,10 @@ else if (type === 'skill-wizard') color = 'c-skill-wizard';
         this.state.settings.autoBuyMp = document.getElementById('cfg-auto-mp').checked;
         this.state.settings.autoBuyWis = document.getElementById('cfg-auto-wis').checked;
         this.state.settings.autoBuyHaste = document.getElementById('cfg-auto-haste').checked;
+        let hasteTypeSel = document.getElementById('cfg-auto-haste-type');
+        if (hasteTypeSel) this.state.settings.autoHasteType = hasteTypeSel.value === 'potion_haste_strong' ? 'potion_haste_strong' : 'potion_haste';
+        let secondHasteChk = document.getElementById('cfg-auto-second-haste');
+        if (secondHasteChk) this.state.settings.autoBuySecondHaste = secondHasteChk.checked;
         this.state.settings.autoBuySecondHaste = document.getElementById('cfg-auto-second-haste').checked;
         this.state.settings.autoAttack = document.getElementById('cfg-auto-attack').value;
         this.state.settings.autoHealThreshold = parseInt(document.getElementById('cfg-heal-threshold').value) || 50;
@@ -11517,6 +11778,18 @@ else if (type === 'skill-wizard') color = 'c-skill-wizard';
             this.state.mapChangeLoop = setTimeout(() => { if(this.state.isPlaying && this.state.currentMap === 'antaras_lair') this.spawnMonster(); }, 5000);
             return;
         }
+        if (mapId === 'talking_island_dungeon_2f' && this.state.currentMap !== 'talking_island_dungeon_2f') {
+            if (this.getItemCount('gold_key') < 1) {
+                let mapSel = document.getElementById('map-select');
+                if (mapSel) mapSel.value = this.state.currentMap;
+                this.showBadgeNoticeModal('說話之島地監 2F 的入口被魔力封鎖，需要使用【金鑰匙】方可進入！');
+                this.logSystem('進入說話之島地監 2F 失敗：需要 1 支金鑰匙。', 'danger');
+                return;
+            }
+            this.removeItemById('gold_key', 1);
+            this.logSystem('使用 1 支【金鑰匙】，暫時解除說話之島地監 2F 的入口封印。', 'reward');
+            this.renderInventory();
+        }
         if (!this.isTowerMapUnlocked(mapId)) {
             let mapSel = document.getElementById('map-select');
             if (mapSel) mapSel.value = this.state.currentMap;
@@ -11953,6 +12226,11 @@ else if (type === 'skill-wizard') color = 'c-skill-wizard';
         else if(roll === 20) { isHit = true; isCrit = true; }
         else if(roll + this.getMeleeHit() + (this.state.buffs.de_armor_break && isDarkElfBossMelee ? 15 : 0) + (this.state.level - this.state.targetMonster.level) >= 10 - tAc) isHit = true;
         if(!isHit && roll !== 1 && Math.random() < 0.25) isGraze = true;
+        if((isHit || isGraze) && this.state.buffs.aranea_web > 0 && Math.random() < 0.25) {
+            isHit = false; isGraze = false; isCrit = false;
+            this.logCombat(`【天羅地網】黏稠的蛛絲纏住身軀，導致你攻擊失手！`, 'danger');
+            return;
+        }
         if(isHit && this.state.classId === 'dark_elf' && ['claw','dual_blade'].includes(weaponClass) && Math.random() < (0.12 + deBackwaterRank * 0.04)) isCrit = true;
         
         if(isHit || isGraze) {
@@ -12076,6 +12354,19 @@ else if (type === 'skill-wizard') color = 'c-skill-wizard';
                     let finalDmg = this.calcMagicDmgToMonster(rollDice(sp.dice) + (sp.baseDmg || 0) + this.getMagicDmg() + intBonusDmg);
                     this.logCombat(`精銳黑騎士隊長之劍發動了 地裂術，造成 ${finalDmg} 點傷害。`, 'magic');
                     this.state.targetMonster.hp -= finalDmg;
+                }
+            }
+
+            // 巴風特魔杖
+            if (wpn && wpn.itemId === 'staff_baphomet') {
+                let baphoChance = 8 + Math.min(5, Math.floor((Number(wpn.enchant) || 0) / 2));
+                if (Math.random() * 100 < baphoChance) {
+                    let sp = SPELLS['earth'];
+                    if (sp) {
+                        let finalDmg = this.calcMagicDmgToMonster(rollDice(sp.dice) + (sp.baseDmg || 0) + this.getMagicDmg());
+                        this.logCombat(`巴風特魔杖發動了 地裂術，造成 ${finalDmg} 點傷害。`, 'magic');
+                        this.state.targetMonster.hp -= finalDmg;
+                    }
                 }
             }
         } else this.logCombat(weaponClass === 'bow' ? `你的箭矢被 ${this.state.targetMonster.name} 閃過。` : `你的攻擊未命中 ${this.state.targetMonster.name}。`);
@@ -12524,6 +12815,20 @@ else if (type === 'skill-wizard') color = 'c-skill-wizard';
                     this.logCombat(`❄️ ${m.name} 施展寒冰箭，對你造成 ${dmg} 點魔法傷害！`, 'danger');
                     this.checkPlayerDeath();
                 }
+            } else {
+                const roll = rollDice('1d20');
+                const hit = roll === 20 || (roll !== 1 && roll + (m.hitBonus || 8) + ((m.level || 30) - this.state.level) >= 10 - this.getAC());
+                if (hit && Math.random() * 100 > this.getER()) {
+                    const parts = String(m.dice || '3d8+6').split('+');
+                    const raw = Math.floor((rollDice(parts[0]) + (parts[1] ? parseInt(parts[1]) : 0)) * dmgMult);
+                    let dmg = Math.max(1, raw - this.getDamageReduction());
+                    if (this.state.buffs.immune_to_harm) dmg = Math.max(1, Math.floor(dmg * 0.7));
+                    this.state.hp -= dmg;
+                    this.logCombat(`${m.name} 咬傷了你，造成 ${dmg} 點傷害！`, 'danger');
+                    this.checkPlayerDeath();
+                } else {
+                    this.logCombat(`${m.name} 的攻擊被你閃避！`);
+                }
             }
         });
         return needUpdate;
@@ -12853,7 +13158,7 @@ if(Math.random()*100 <= this.getER()) {
     },
 
     getNextEncounterDelayMs: function() {
-        const baseMs = this.state.currentMap === 'hidden_valley' ? 1000 : (1200 + Math.random() * 300);
+        const baseMs = this.state.currentMap === 'hidden_valley' ? 1000 : (1000 + Math.random() * 200);
         const pSpeed = this.getEquippedBadgeBonuses?.().searchSpeedBonus || 0;
         const activeComp = (this.state.level >= 30 && this.getActiveCompanion) ? this.getActiveCompanion() : null;
         const cSpeed = activeComp ? (this.getCompanionBadgeBonuses?.(activeComp)?.searchSpeedBonus || 0) : 0;
@@ -12999,6 +13304,14 @@ if(Math.random()*100 <= this.getER()) {
         
         if (m.id === 'antaras') this.state.antarasDeadUntil = Date.now() + 600000;
         if (m.id === 'hv_cursed_aruba') this.state.hiddenValleyArubaDefeated = true;
+        let baphometReturn = false;
+        if (m.id === 'ti_baphomet' && this.state.currentMap === 'talking_island_dungeon_2f') {
+            baphometReturn = true;
+            this.state.currentMap = 'talking_island_dungeon_1f';
+            let mapSel = document.getElementById('map-select');
+            if (mapSel) mapSel.value = 'talking_island_dungeon_1f';
+            this.logSystem('擊敗巴風特後，遠古的傳送魔法將你送回了說話之島地監 1F。', 'info');
+        }
         let towerUnlockAfter = this.getUnlockedTowerFloor();
         if (towerUnlockAfter > towerUnlockBefore) {
             this.renderMapSelect();
@@ -13066,6 +13379,12 @@ if(Math.random()*100 <= this.getER()) {
         this.state.mp = this.state.maxMp;
         if (this.state.currentMap === 'hidden_valley') this.logSystem(`你在隱藏之谷死亡了，不會失去經驗值。`, 'danger');
         else this.logSystem(`你死亡了！失去經驗值。`, 'danger');
+        if (this.state.currentMap === 'talking_island_dungeon_2f') {
+            this.state.currentMap = 'talking_island_dungeon_1f';
+            let mapSel = document.getElementById('map-select');
+            if (mapSel) mapSel.value = 'talking_island_dungeon_1f';
+            this.logSystem('你已在說話之島地監 1F 復活。', 'info');
+        }
         this.updateUI();
         
         document.getElementById('target-name').innerText = '尋找目標中...';
@@ -13169,13 +13488,20 @@ if(Math.random()*100 <= this.getER()) {
         let wKey = this.state.equipment.weapon;
         let speed = (wKey && this.state.inventory[wKey]) ? (ITEMS[this.state.inventory[wKey].itemId]?.speed || 1200) : 1200;
         let reduction = 0;
-        if (this.state.buffs.haste || this.state.buffs.potion_haste || this.state.currentMap === 'hidden_valley') reduction += 0.2;
-        if (this.state.buffs.second_haste) reduction += 0.15;
-        if (this.state.buffs.greater_haste) reduction += 0.3;
-        if (this.state.buffs.elf_dance_of_fire && this.isElfMeleeWeaponStyle()) reduction += 0.15;
+        let haste1 = 0;
+        if (this.state.buffs.potion_haste_strong) haste1 = 0.25;
+        else if (this.state.buffs.haste || this.state.buffs.potion_haste || this.state.currentMap === 'hidden_valley') haste1 = 0.20;
+        reduction += haste1;
+        if (this.state.buffs.second_haste) {
+            if (this.state.classId === 'knight') reduction += 0.20;
+            else if (this.state.classId === 'elf' || this.state.classId === 'dark_elf') reduction += 0.15;
+        }
+        if (this.state.classId === 'wizard' && this.state.buffs.greater_haste) reduction += 0.20;
+        if (this.state.classId === 'elf' && this.state.buffs.elf_dance_of_fire && this.isElfMeleeWeaponStyle()) reduction += 0.10;
         reduction += (this.getEquippedBadgeBonuses?.().atkSpeedBonus || 0);
-        reduction = Math.min(0.80, reduction);
-        return Math.max(150, Math.round(speed * (1 - reduction)));
+        if (this.state.buffs.giant_slow > 0) reduction -= 0.20;
+        reduction = Math.min(0.75, reduction);
+        return Math.max(250, Math.round(speed * (1 - reduction)));
     },
 
     getBackgroundAttackSpeedSeconds: function() {
@@ -13216,7 +13542,7 @@ if(Math.random()*100 <= this.getER()) {
         const pSpeed = this.getEquippedBadgeBonuses?.().searchSpeedBonus || 0;
         const activeCompBg = (this.state.level >= 30 && this.getActiveCompanion) ? this.getActiveCompanion() : null;
         const cSpeed = activeCompBg ? (this.getCompanionBadgeBonuses?.(activeCompBg)?.searchSpeedBonus || 0) : 0;
-        const baseSearchSec = this.state.currentMap === 'hidden_valley' ? 1.0 : 1.35;
+        const baseSearchSec = this.state.currentMap === 'hidden_valley' ? 1.0 : 1.10;
         const totalReduce = Math.min(0.60, Math.max(pSpeed, cSpeed) + Math.min(pSpeed, cSpeed) * 0.5);
 　　    const searchSec = Math.max(0.5, baseSearchSec * (1 - totalReduce));
    return Math.max(2.5, Math.min(90, avgHp / Math.max(1, dps) + searchSec));
@@ -13599,6 +13925,7 @@ if(Math.random()*100 <= this.getER()) {
                         if (key === 'potion_blue') bName = '魔力藥水';
                         if (key === 'potion_wisdom') bName = '慎重藥水';
                         if (key === 'potion_haste') bName = '加速藥水';
+                        if (key === 'potion_haste_strong') bName = '強力加速藥水';
                         if (key === 'second_haste') bName = '二段加速';
                         if (key === 'player_weapon_break') bName = '武器受損';
                         if (key === 'poison_storm') bName = '毒氣風暴';
@@ -13606,6 +13933,9 @@ if(Math.random()*100 <= this.getER()) {
                         if (key === 'frozen') bName = '凍結';
                         if (key === 'heal_erosion') bName = '治癒侵蝕';
                         if (key === 'stun') bName = '衝暈';
+                        if (key === 'aranea_poison') bName = '劇毒噴吐';
+                        if (key === 'aranea_web') bName = '天羅地網';
+                        if (key === 'giant_slow') bName = '巨人壓殺';
                         if (['stun', 'frozen', 'petrified'].includes(key)) {
                             this.grantPlayerCcImmunity(6);
                         }
@@ -13636,6 +13966,95 @@ if(Math.random()*100 <= this.getER()) {
                 let tm = this.state.targetMonster;
                 let tmId = tm.id;
                 if (this.applyTowerBossSpecialTick(tm, st)) needUpdate = true;
+                if (tmId === 'ti_aranea' && !(tm.debuffs?.sleep > 0) && !(tm.stunUntil && Date.now() < tm.stunUntil)) {
+                    if (st % 9 === 0) {
+                        const resists = this.getElementalResists ? this.getElementalResists() : { poison: 0 };
+                        const poisonMult = Math.max(0.1, 1 - (resists.poison || 0) / 100);
+                        const dmg = this.takeMagicDmg(Math.floor((rollDice('4d10') + 150) * poisonMult));
+                        this.state.buffs.aranea_poison = 5;
+                        this.logCombat(`🕷️【劇毒噴吐】阿勒尼亞猛烈噴出毒液，造成 ${dmg} 點毒屬性傷害，並使你陷入中毒５秒！`, 'danger');
+                        needUpdate = true; this.checkPlayerDeath();
+                    }
+                    if (st % 14 === 0) {
+                        const baseWeb = rollDice('4d8') + 150;
+                        const pDmg = this.takeMagicDmg(baseWeb);
+                        let msg = `🕸️【天羅地網】阿勒尼亞撒出大片蛛網，對你造成 ${pDmg} 點魔法傷害`;
+                        const comp = (this.state.level >= 30 && this.getActiveCompanion) ? this.getActiveCompanion() : null;
+                        if (comp && comp.hp > 0) {
+                            const cDmg = this.takeCompanionMagicDmg(comp, Math.floor(baseWeb * 0.85));
+                            comp.buffs = comp.buffs || {};
+                            comp.buffs.aranea_web = 7;
+                            msg += `、隊友 ${comp.name} 承受 ${cDmg} 點`;
+                        }
+                        const petId = this.state.activePet;
+                        if (petId && this.isPetAlive && this.isPetAlive(petId)) {
+                            const petDmg = this.takePetMagicDmg(petId, Math.floor(baseWeb * 0.75));
+                            msg += `、寵物承受 ${petDmg} 點`;
+                        }
+                        this.state.buffs.aranea_web = 7;
+                        this.logCombat(msg + '，並使我方 7 秒內有 25% 攻擊失手！', 'danger');
+                        needUpdate = true; this.checkPlayerDeath();
+                    }
+                    if (st % 18 === 0 && (this.state.battleMinions || []).filter(x => x && x.hp > 0).length < 2) {
+                        const isYang = Math.random() < 0.5;
+                        this.spawnBattleMinion(isYang ? {
+                            id: 'ti_sinister_yangolian', name: '陰險的楊果里恩', level: 39, hp: 680, ac: -22, exp: 450, atkSpeed: 1300, dice: '4d10+11', hitBonus: 10, adena: [80, 150]
+                        } : {
+                            id: 'ti_sinister_cerberus', name: '陰險的夏洛柏', level: 37, hp: 560, ac: -20, exp: 390, atkSpeed: 1200, dice: '4d8+10', hitBonus: 9, adena: [70, 130]
+                        });
+                        this.logCombat(`🕷️ 阿勒尼亞發出嘶鳴，召喚【${isYang ? '陰險的楊果里恩' : '陰險的夏洛柏'}】助戰！`, 'danger');
+                    }
+                }
+                if (tmId === 'ti_baphomet' && st % 8 === 0 && !(tm.debuffs?.sleep > 0) && !(tm.stunUntil && Date.now() < tm.stunUntil)) {
+                    const resists = this.getElementalResists ? this.getElementalResists() : { earth: 0 };
+                    const earthMult = Math.max(0.1, 1 - (resists.earth || 0) / 100);
+                    const baseEarth = Math.floor((rollDice('6d10') + 200) * earthMult);
+                    const pDmg = this.takeMagicDmg(baseEarth);
+                    let msg = `🐏 巴風特揮舞魔杖對我方全體施放【地裂術】，對你造成 ${pDmg} 點地屬性魔法傷害`;
+                    const comp = (this.state.level >= 30 && this.getActiveCompanion) ? this.getActiveCompanion() : null;
+                    if (comp && comp.hp > 0) {
+                        const cDmg = this.takeCompanionMagicDmg(comp, Math.floor(baseEarth * 0.85));
+                        msg += `、隊友 ${comp.name} 承受 ${cDmg} 點`;
+                    }
+                    const petId = this.state.activePet;
+                    if (petId && this.isPetAlive && this.isPetAlive(petId)) {
+                        const petDmg = this.takePetMagicDmg(petId, Math.floor(baseEarth * 0.75));
+                        msg += `、寵物承受 ${petDmg} 點`;
+                    }
+                    this.logCombat(msg + '！', 'danger');
+                    needUpdate = true; this.checkPlayerDeath();
+                }
+                if (tmId === 'twilight_ancient_giant' && !(tm.debuffs?.sleep > 0) && !(tm.stunUntil && Date.now() < tm.stunUntil)) {
+                    if (st % 10 === 0) {
+                        const resists = this.getElementalResists ? this.getElementalResists() : { wind: 0 };
+                        const windMult = Math.max(0.1, 1 - (resists.wind || 0) / 100);
+                        const baseWind = Math.floor((rollDice('7d10') + 350) * windMult);
+                        const pDmg = this.takeMagicDmg(baseWind);
+                        let msg = `🌪️ 古代巨人以恐怖怪力揮擊，猛烈的風壓對你造成 ${pDmg} 點風屬性魔法傷害`;
+                        const comp = (this.state.level >= 30 && this.getActiveCompanion) ? this.getActiveCompanion() : null;
+                        if (comp && comp.hp > 0) {
+                            const cDmg = this.takeCompanionMagicDmg(comp, Math.floor(baseWind * 0.85));
+                            msg += `、隊友 ${comp.name} 承受 ${cDmg} 點`;
+                        }
+                        const petId = this.state.activePet;
+                        if (petId && this.isPetAlive && this.isPetAlive(petId)) {
+                            const petDmg = this.takePetMagicDmg(petId, Math.floor(baseWind * 0.75));
+                            msg += `、寵物承受 ${petDmg} 點`;
+                        }
+                        this.logCombat(msg + '！', 'danger');
+                        needUpdate = true; this.checkPlayerDeath();
+                    }
+                    if (st % 15 === 0) {
+                        this.state.buffs.giant_slow = 6;
+                        const comp = (this.state.level >= 30 && this.getActiveCompanion) ? this.getActiveCompanion() : null;
+                        if (comp && comp.hp > 0) {
+                            comp.buffs = comp.buffs || {};
+                            comp.buffs.giant_slow = 6;
+                        }
+                        this.logCombat(`💥 古代巨人猛擊地面，劇烈的震盪使我方全體攻速暫時降低 50%（持續 6 秒）！`, 'danger');
+                        needUpdate = true;
+                    }
+                }
                 if (tmId === 'ice_queen' && st % 8 === 0) {
                     this.logCombat(`冰之女王在你腳下立起冰錐圍籬，寒氣封住退路！`, 'danger');
                     this.takeMagicDmg(rollDice('6d10') + 24); needUpdate = true; this.checkPlayerDeath();
@@ -13766,6 +14185,14 @@ if(Math.random()*100 <= this.getER()) {
                 }
             }
             
+            
+            if (this.state.buffs.aranea_poison > 0) {
+                const resists = this.getElementalResists ? this.getElementalResists() : { poison: 0 };
+                const poisonTick = Math.max(4, Math.floor(Math.max(12, this.state.maxHp * 0.012) * Math.max(0.1, 1 - (resists.poison || 0) / 100)));
+                this.state.hp -= poisonTick;
+                this.logCombat(`阿勒尼亞殘留的毒液使你損失 ${poisonTick} 點體力。`, 'danger');
+                needUpdate = true; this.checkPlayerDeath();
+            }
             if (this.state.buffs.poison_storm > 0 && this.state.buffs.poison_storm % 3 === 0) {
                 this.logCombat(`你受到毒氣風暴的侵蝕，損失了 ${this.takeMagicDmg(100)} 點體力。`, 'danger');
                 needUpdate = true; this.checkPlayerDeath();
@@ -13926,36 +14353,22 @@ if(Math.random()*100 <= this.getER()) {
                     }
                 }
 
-                if (this.state.settings.autoBuyHaste && (!this.state.buffs.potion_haste || this.state.buffs.potion_haste <= 0)) {
-                    let hastePotKey = Object.keys(this.state.inventory).find(k => this.state.inventory[k].itemId === 'potion_haste');
-                    if (!hastePotKey || this.state.inventory[hastePotKey].count <= 0) {
-                        let hastePrice = this.getShopPrice(ITEMS.potion_haste.price);
-                        if (this.state.adena >= hastePrice) {
-                            this.state.adena -= hastePrice;
-                            this.addInventory('potion_haste', 1, 0, false);
-                            hastePotKey = Object.keys(this.state.inventory).find(k => this.state.inventory[k].itemId === 'potion_haste');
-                            this.logSystem(`自動購買了 1 瓶 加速藥水。`);
-                        }
-                    }
-                    if (hastePotKey && this.state.inventory[hastePotKey].count > 0) {
-                        this.usePotion(hastePotKey);
-                    }
-                }
-                if (this.state.settings.autoBuySecondHaste && (!this.state.buffs.second_haste || this.state.buffs.second_haste <= 0)) {
-                    let secondHasteId = this.state.classId === 'knight' ? 'potion_courage' : (['elf','dark_elf'].includes(this.state.classId) ? 'elven_wafer' : null);
-                    if (secondHasteId) {
-                        let secondHasteKey = Object.keys(this.state.inventory).find(k => this.state.inventory[k].itemId === secondHasteId);
-                        if (!secondHasteKey || this.state.inventory[secondHasteKey].count <= 0) {
-                            let secondHastePrice = this.getShopPrice(ITEMS[secondHasteId].price);
-                            if (this.state.adena >= secondHastePrice) {
-                                this.state.adena -= secondHastePrice;
-                                this.addInventory(secondHasteId, 1, 0, false);
-                                secondHasteKey = Object.keys(this.state.inventory).find(k => this.state.inventory[k].itemId === secondHasteId);
-                                this.logSystem(`自動購買了 1 個 ${ITEMS[secondHasteId].name}。`);
+                if (this.state.settings.autoBuyHaste) {
+                    let hasteId = this.state.settings.autoHasteType === 'potion_haste_strong' ? 'potion_haste_strong' : 'potion_haste';
+                    let hasActiveHaste = (this.state.buffs[hasteId] > 0) || (hasteId === 'potion_haste' && this.state.buffs.potion_haste_strong > 0);
+                    if (!hasActiveHaste) {
+                        let hastePotKey = Object.keys(this.state.inventory).find(k => this.state.inventory[k].itemId === hasteId);
+                        if (!hastePotKey || this.state.inventory[hastePotKey].count <= 0) {
+                            let hastePrice = this.getShopPrice(ITEMS[hasteId].price);
+                            if (this.state.adena >= hastePrice) {
+                                this.state.adena -= hastePrice;
+                                this.addInventory(hasteId, 1, 0, false);
+                                hastePotKey = Object.keys(this.state.inventory).find(k => this.state.inventory[k].itemId === hasteId);
+                                this.logSystem(`自動購買了 1 瓶 ${ITEMS[hasteId].name}。`);
                             }
                         }
-                        if (secondHasteKey && this.state.inventory[secondHasteKey].count > 0) {
-                            this.usePotion(secondHasteKey);
+                        if (hastePotKey && this.state.inventory[hastePotKey].count > 0) {
+                            this.usePotion(hastePotKey);
                         }
                     }
                 }
@@ -14052,6 +14465,7 @@ const COMPANION_DEFAULT_CONSUMABLE_SETTINGS = {
     autoBuyMp: false,
     autoBuyWis: false,
     autoBuyHaste: false,
+    autoHasteType: 'potion_haste',
     autoBuySecondHaste: false
 };
 const COMPANION_NAMES = ['艾德里克','賽德里克','羅蘭','加雷斯','崔斯坦','艾德溫','波林','達里安','路坎','哈德里安','奧斯溫','帕西瓦爾','羅德里克','亞拉里克','科溫','席恩','巴德里克','艾爾德里克','梅瑞克','羅文','瑟蕾娜','萊拉','艾蕾娜','米菈','伊索德','艾莉亞','瑟琳','莉安儂','瑟莉亞','瑪麗安','伊蓮','泰莎','娜蒂亞','薇薇安','伊芙琳','達芙妮','芙蕾雅','布莉娜','卡菈','艾芙琳'];
@@ -14269,6 +14683,9 @@ Object.assign(game, {
             potion_blue: '藍水',
             potion_wisdom: '慎重',
             potion_haste: '加速',
+            potion_haste_strong: '強力加速',
+            aranea_web: '天羅地網',
+            giant_slow: '巨人壓殺',
             second_haste: '二段加速'
         };
         return Object.keys(c.buffs)
@@ -14434,9 +14851,9 @@ getCompanionElementalResists: function(c) {
             }
             return optionsHtml + list.map(p => `<option value="${p.id}" ${selectedId === p.id ? 'selected' : ''}>${p.name}</option>`).join('');
         };
-        const secondHasteName = c.classId === 'knight' ? '勇氣藥水' : (['elf','dark_elf'].includes(c.classId) ? '精靈餅乾' : '無職業可用道具');
+        const secondHasteName = c.classId === 'knight' ? '勇氣藥水' : (c.classId === 'elf' ? '精靈餅乾' : (c.classId === 'dark_elf' ? '名譽貨幣' : '無職業可用道具'));
 
-       const th1 = settings.autoHpThreshold1 ?? settings.autoHpThreshold ?? 80;
+        const th1 = settings.autoHpThreshold1 ?? settings.autoHpThreshold ?? 80;
         const type1 = settings.autoHpType1 ?? settings.autoHpType ?? 'potion_red';
         
         let rawTh2 = parseInt(settings.autoHpThreshold2);
@@ -14525,43 +14942,52 @@ getCompanionElementalResists: function(c) {
                         </div>
                     </div>
 
-                    <!-- 三階段階梯式自動補給設定 (直式排列) -->
+                    <!-- 隊友自動喝水與消耗品使用設定 (左右並排) -->
                     <div class="bg-black/40 border border-gray-800/80 rounded px-3 py-2.5 space-y-2">
-                        <span class="text-emerald-400 font-bold block">【階梯喝水與補給策略】</span>
-                        <div class="space-y-1.5 pb-2 border-b border-gray-800">
-                            <!-- 第 1 階 -->
-                            <div class="flex flex-wrap items-center gap-2 text-gray-200">
-                                <span>血量低於</span>
-                                <input type="number" min="1" max="100" value="${th1}" class="w-14 bg-black border border-gray-600 text-center text-white py-1 rounded text-xs focus:border-yellow-500" onchange="game.setCompanionConsumableSetting('${c.id}','autoHpThreshold1', this.value); game.setCompanionConsumableSetting('${c.id}','autoHpThreshold', this.value);">
-                                <span>% 時，使用</span>
-                                <select class="bg-black border border-gray-600 text-white py-1 px-2 rounded text-xs min-w-[140px] focus:border-yellow-500" onchange="game.setCompanionConsumableSetting('${c.id}','autoHpType1', this.value); game.setCompanionConsumableSetting('${c.id}','autoHpType', this.value);">${buildPotionOptions(type1)}</select>
+                        <span class="text-emerald-400 font-bold block">【隊友自動喝水與消耗品使用設定】</span>
+                        <div class="grid grid-cols-1 xl:grid-cols-2 gap-3 pt-1">
+                            <!-- 左欄：階梯喝血水 -->
+                            <div class="space-y-1.5 pb-2 xl:pb-0 xl:pr-3 border-b xl:border-b-0 xl:border-r border-gray-800">
+                                <!-- 第 1 階 -->
+                                <div class="flex flex-wrap items-center gap-2 text-gray-200">
+                                    <span>血量低於</span>
+                                    <input type="number" min="1" max="100" value="${th1}" class="w-14 bg-black border border-gray-600 text-center text-white py-1 rounded text-xs focus:border-yellow-500" onchange="game.setCompanionConsumableSetting('${c.id}','autoHpThreshold1', this.value); game.setCompanionConsumableSetting('${c.id}','autoHpThreshold', this.value);">
+                                    <span>% 時，使用</span>
+                                    <select class="bg-black border border-gray-600 text-white py-1 px-2 rounded text-xs min-w-[130px] focus:border-yellow-500" onchange="game.setCompanionConsumableSetting('${c.id}','autoHpType1', this.value); game.setCompanionConsumableSetting('${c.id}','autoHpType', this.value);">${buildPotionOptions(type1)}</select>
+                                </div>
+                                <!-- 第 2 階 -->
+                                <div class="flex flex-wrap items-center gap-2 text-gray-200">
+                                    <span>血量低於</span>
+                                    <input type="number" min="1" max="100" value="${th2}" class="w-14 bg-black border border-gray-600 text-center text-white py-1 rounded text-xs focus:border-yellow-500" onchange="game.setCompanionConsumableSetting('${c.id}','autoHpThreshold2', this.value)">
+                                    <span>% 時，使用</span>
+                                    <select class="bg-black border border-gray-600 text-white py-1 px-2 rounded text-xs min-w-[130px] focus:border-yellow-500" onchange="game.setCompanionConsumableSetting('${c.id}','autoHpType2', this.value)">${buildPotionOptions(type2, true)}</select>
+                                </div>
+                                <!-- 第 3 階 -->
+                                <div class="flex flex-wrap items-center gap-2 text-gray-200">
+                                    <span>血量低於</span>
+                                    <input type="number" min="1" max="100" value="${th3}" class="w-14 bg-black border border-gray-600 text-center text-white py-1 rounded text-xs focus:border-yellow-500" onchange="game.setCompanionConsumableSetting('${c.id}','autoHpThreshold3', this.value)">
+                                    <span>% 時，使用</span>
+                                    <select class="bg-black border border-gray-600 text-white py-1 px-2 rounded text-xs min-w-[130px] focus:border-yellow-500" onchange="game.setCompanionConsumableSetting('${c.id}','autoHpType3', this.value)">${buildPotionOptions(type3, true)}</select>
+                                </div>
                             </div>
-                            <!-- 第 2 階 -->
-                            <div class="flex flex-wrap items-center gap-2 text-gray-200">
-                                <span>血量低於</span>
-                                <input type="number" min="1" max="100" value="${th2}" class="w-14 bg-black border border-gray-600 text-center text-white py-1 rounded text-xs focus:border-yellow-500" onchange="game.setCompanionConsumableSetting('${c.id}','autoHpThreshold2', this.value)">
-                                <span>% 時，使用</span>
-                                <select class="bg-black border border-gray-600 text-white py-1 px-2 rounded text-xs min-w-[140px] focus:border-yellow-500" onchange="game.setCompanionConsumableSetting('${c.id}','autoHpType2', this.value)">${buildPotionOptions(type2, true)}</select>
-                            </div>
-                            <!-- 第 3 階 -->
-                            <div class="flex flex-wrap items-center gap-2 text-gray-200">
-                                <span>血量低於</span>
-                                <input type="number" min="1" max="100" value="${th3}" class="w-14 bg-black border border-gray-600 text-center text-white py-1 rounded text-xs focus:border-yellow-500" onchange="game.setCompanionConsumableSetting('${c.id}','autoHpThreshold3', this.value)">
-                                <span>% 時，使用</span>
-                                <select class="bg-black border border-gray-600 text-white py-1 px-2 rounded text-xs min-w-[140px] focus:border-yellow-500" onchange="game.setCompanionConsumableSetting('${c.id}','autoHpType3', this.value)">${buildPotionOptions(type3, true)}</select>
-                            </div>
-                        </div>
 
-                        <!-- 藥水補買勾選列 -->
-                        <div class="flex flex-wrap items-center gap-3.5 pt-1 text-gray-300">
-                            <label class="cursor-pointer hover:text-white flex items-center gap-1.5"><input type="checkbox" class="w-4 h-4 rounded" ${settings.autoBuyHp ? 'checked' : ''} onchange="game.setCompanionConsumableSetting('${c.id}','autoBuyHp', this.checked)"> <span>補買血水</span></label>
-                            <label class="cursor-pointer hover:text-white flex items-center gap-1.5"><input type="checkbox" class="w-4 h-4 rounded" ${settings.autoBuyMp ? 'checked' : ''} onchange="game.setCompanionConsumableSetting('${c.id}','autoBuyMp', this.checked)"> <span>藍水</span></label>
-                            <label class="cursor-pointer hover:text-white flex items-center gap-1.5"><input type="checkbox" class="w-4 h-4 rounded" ${settings.autoBuyWis ? 'checked' : ''} onchange="game.setCompanionConsumableSetting('${c.id}','autoBuyWis', this.checked)"> <span>慎重</span></label>
-                            <label class="cursor-pointer hover:text-white flex items-center gap-1.5"><input type="checkbox" class="w-4 h-4 rounded" ${settings.autoBuyHaste ? 'checked' : ''} onchange="game.setCompanionConsumableSetting('${c.id}','autoBuyHaste', this.checked)"> <span>加速</span></label>
-                            <label class="cursor-pointer hover:text-white flex items-center gap-1.5" title="${secondHasteName}"><input type="checkbox" class="w-4 h-4 rounded" ${settings.autoBuySecondHaste ? 'checked' : ''} ${secondHasteName.startsWith('無') ? 'disabled' : ''} onchange="game.setCompanionConsumableSetting('${c.id}','autoBuySecondHaste', this.checked)"> <span>二段加速</span></label>
+                            <!-- 右欄：自動購買與消耗品 -->
+                            <div class="space-y-1.5 text-gray-200 flex flex-col justify-center">
+                                <label class="cursor-pointer hover:text-white flex items-center gap-1.5"><input type="checkbox" class="w-4 h-4 rounded" ${settings.autoBuyHp ? 'checked' : ''} onchange="game.setCompanionConsumableSetting('${c.id}','autoBuyHp', this.checked)"> <span>自動補買治癒型藥水(x100)</span></label>
+                                <label class="cursor-pointer hover:text-white flex items-center gap-1.5"><input type="checkbox" class="w-4 h-4 rounded" ${settings.autoBuyMp ? 'checked' : ''} onchange="game.setCompanionConsumableSetting('${c.id}','autoBuyMp', this.checked)"> <span>自動購買並使用藍色藥水(x1)</span></label>
+                                <label class="cursor-pointer hover:text-white flex items-center gap-1.5"><input type="checkbox" class="w-4 h-4 rounded" ${settings.autoBuyWis ? 'checked' : ''} onchange="game.setCompanionConsumableSetting('${c.id}','autoBuyWis', this.checked)"> <span>自動購買並使用慎重藥水(x1)</span></label>
+                                <div class="flex flex-wrap items-center gap-1.5">
+                                    <label class="cursor-pointer hover:text-white flex items-center gap-1.5"><input type="checkbox" class="w-4 h-4 rounded" ${settings.autoBuyHaste ? 'checked' : ''} onchange="game.setCompanionConsumableSetting('${c.id}','autoBuyHaste', this.checked)"> <span>自動購買並使用</span></label>
+                                    <select class="bg-black border border-gray-600 text-white py-0.5 px-1.5 rounded text-xs focus:border-yellow-500" onchange="game.setCompanionConsumableSetting('${c.id}','autoHasteType', this.value)">
+                                        <option value="potion_haste" ${settings.autoHasteType !== 'potion_haste_strong' ? 'selected' : ''}>加速藥水 (攻速+20%)</option>
+                                        <option value="potion_haste_strong" ${settings.autoHasteType === 'potion_haste_strong' ? 'selected' : ''}>強力加速藥水 (攻速+25%)</option>
+                                    </select>
+                                    <span>(x1)</span>
+                                </div>
+                                ${c.classId !== 'wizard' ? `<label class="cursor-pointer hover:text-white flex items-center gap-1.5" title="${secondHasteName}"><input type="checkbox" class="w-4 h-4 rounded" ${settings.autoBuySecondHaste ? 'checked' : ''} onchange="game.setCompanionConsumableSetting('${c.id}','autoBuySecondHaste', this.checked)"> <span>自動購買並使用二段加速道具(x1)</span></label>` : ''}
+                            </div>
                         </div>
                     </div>
-                </div>
             </div>`;
     },
     getActiveCompanion: function() {
@@ -15161,6 +15587,8 @@ getCompanionElementalResists: function(c) {
             settings[key] = Math.max(1, Math.min(100, parseInt(value) || 0));
         } else if (['autoHpType', 'autoHpType1', 'autoHpType2', 'autoHpType3'].includes(key)) {
             settings[key] = value;
+        } else if (key === 'autoHasteType') {
+            settings.autoHasteType = value === 'potion_haste_strong' ? 'potion_haste_strong' : 'potion_haste';
         } else {
             settings[key] = !!value;
         }
@@ -15213,8 +15641,9 @@ getCompanionElementalResists: function(c) {
             c.buffs = c.buffs && typeof c.buffs === 'object' ? c.buffs : {};
             if (item.itemId === 'potion_blue') c.buffs.potion_blue = def.duration || 600;
             else if (item.itemId === 'potion_wisdom') c.buffs.potion_wisdom = def.duration || 300;
-            else if (item.itemId === 'potion_haste') c.buffs.potion_haste = def.duration || 1200;
-            else if (item.itemId === 'potion_courage' || item.itemId === 'elven_wafer') c.buffs.second_haste = def.duration || 600;
+            else if (item.itemId === 'potion_haste') { delete c.buffs.potion_haste_strong; c.buffs.potion_haste = def.duration || 1200; }
+            else if (item.itemId === 'potion_haste_strong') { delete c.buffs.potion_haste; c.buffs.potion_haste_strong = def.duration || 1200; }
+            else if (item.itemId === 'potion_courage' || item.itemId === 'elven_wafer' || item.itemId === 'honor_coin') c.buffs.second_haste = def.duration || 600;
             else if (def.buffId) c.buffs[def.buffId] = def.duration || 300;
             this.logCombat(`${c.name} 使用了 ${def.name}。`, 'success');
             return true;
@@ -15283,16 +15712,18 @@ getCompanionElementalResists: function(c) {
         }
 
         // 維持輔助藥水施放邏輯
+        const hasteItemId = settings.autoHasteType === 'potion_haste_strong' ? 'potion_haste_strong' : 'potion_haste';
         const buffQueue = [
             { enabled: settings.autoBuyMp, itemId: 'potion_blue', buffId: 'potion_blue' },
             { enabled: settings.autoBuyWis, itemId: 'potion_wisdom', buffId: 'potion_wisdom' },
-            { enabled: settings.autoBuyHaste, itemId: 'potion_haste', buffId: 'potion_haste' }
+            { enabled: settings.autoBuyHaste, itemId: hasteItemId, buffId: hasteItemId }
         ];
-        const secondHasteId = c.classId === 'knight' ? 'potion_courage' : (['elf','dark_elf'].includes(c.classId) ? 'elven_wafer' : null);
+        const secondHasteId = c.classId === 'knight' ? 'potion_courage' : (c.classId === 'elf' ? 'elven_wafer' : (c.classId === 'dark_elf' ? 'honor_coin' : null));
         if (secondHasteId) buffQueue.push({ enabled: settings.autoBuySecondHaste, itemId: secondHasteId, buffId: 'second_haste' });
         
         buffQueue.forEach(row => {
             if (!row.enabled || c.buffs[row.buffId] > 0) return;
+            if (row.itemId === 'potion_haste' && c.buffs.potion_haste_strong > 0) return;
             let key = this.findInventoryKeyByItemId(row.itemId);
             if (!key) { key = this.buyCompanionConsumableIfNeeded(c, row.itemId, 1); syncCompanion(); }
             if (key && this.usePotionOnCompanion(c, key)) syncCompanion();
@@ -15534,6 +15965,10 @@ getCompanionElementalResists: function(c) {
         const roll = rollDice('1d20');
         let isHit = isDrizztPierce || roll === 20 || (roll !== 1 && roll + hit + companionLevel - this.state.targetMonster.level >= 10 - this.state.targetMonster.ac);
         if (!isHit && roll !== 1 && Math.random() < 0.2) isHit = true;
+        if (isHit && c.buffs?.aranea_web > 0 && Math.random() < 0.25) {
+            this.logCombat(`${c.name} 被黏稠蛛絲纏住，導致攻擊失手！`, 'danger');
+            return false;
+        }
         if (!isHit) {
             this.logCombat(`${c.name} 的攻擊落空。`, 'normal');
             return false;
@@ -15691,7 +16126,8 @@ getCompanionElementalResists: function(c) {
     },
     doesCompanionNeedBuff: function(c, spellId, includePlayer = true) {
         if (!c) return false;
-        const playerNeedsBuff = includePlayer && !(Number(this.state.buffs?.[spellId]) > 0);
+        const selfOnly = spellId === 'greater_haste' || spellId === 'elf_dance_of_fire';
+        const playerNeedsBuff = !selfOnly && includePlayer && !(Number(this.state.buffs?.[spellId]) > 0);
         const companionNeedsBuff = !(Number(c.buffs?.[spellId]) > 0);
         return playerNeedsBuff || companionNeedsBuff;
     },
@@ -15776,7 +16212,8 @@ getCompanionElementalResists: function(c) {
         }
         if (spell.type === 'buff') {
             c.buffs = c.buffs && typeof c.buffs === 'object' ? c.buffs : {};
-            const supportPlayer = mode === 'support' || (mode === 'auto' && c.behavior === 'support');
+            const selfOnly = spellId === 'greater_haste' || spellId === 'elf_dance_of_fire';
+            const supportPlayer = !selfOnly && (mode === 'support' || (mode === 'auto' && c.behavior === 'support'));
             const playerNeedsBuff = supportPlayer && !(Number(this.state.buffs?.[spellId]) > 0);
             const companionNeedsBuff = !(Number(c.buffs?.[spellId]) > 0);
             if (!playerNeedsBuff && !companionNeedsBuff) return false;
@@ -15978,16 +16415,28 @@ getCompanionElementalResists: function(c) {
         clearTimeout(this.state.companionLoop);
         const loop = () => {
             if (!this.state.isPlaying || this.state.hp <= 0) return;
-            if (this.state.targetMonster && !(this.state.buffs.petrified > 0) && !(this.state.buffs.stun > 0)&& !(this.state.buffs.frozen > 0)) this.companionAct();
+            if (this.state.targetMonster && !(this.state.buffs.petrified > 0) && !(this.state.buffs.stun > 0) && !(this.state.buffs.frozen > 0)) this.companionAct();
             const c = this.getActiveCompanion();
-            let delay = 2400;
-            if (c?.buffs?.haste || c?.buffs?.greater_haste) delay = Math.floor(delay * 0.82);
-            if (c?.buffs?.potion_haste) delay = Math.floor(delay * 0.82);
-            if (c?.buffs?.second_haste) delay = Math.floor(delay * 0.85);
-            if (c?.buffs?.elf_dance_of_fire) delay = Math.floor(delay * 0.86);
-            const compAtkSpd = c ? (this.getCompanionBadgeBonuses?.(c)?.atkSpeedBonus || 0) : 0;
-            if (compAtkSpd > 0) delay = Math.floor(delay * (1 - Math.min(0.35, compAtkSpd)));
-            this.state.companionLoop = setTimeout(loop, Math.max(1400, delay));
+            let reduction = 0;
+            let haste1 = 0;
+            if (c?.buffs?.potion_haste_strong) haste1 = 0.25;
+            else if (c?.buffs?.haste || c?.buffs?.potion_haste || this.state.currentMap === 'hidden_valley') haste1 = 0.20;
+            reduction += haste1;
+            if (c?.buffs?.second_haste) {
+                if (c.classId === 'knight') reduction += 0.20;
+                else if (c.classId === 'elf' || c.classId === 'dark_elf') reduction += 0.15;
+            }
+            if (c?.classId === 'wizard' && c?.buffs?.greater_haste) reduction += 0.20;
+            if (c?.classId === 'elf' && c?.buffs?.elf_dance_of_fire) {
+                const cwKey = c.equipment?.weapon;
+                const cwId = cwKey && this.state.inventory?.[cwKey]?.itemId;
+                if (cwId && this.getWeaponClass(cwId) === 'melee') reduction += 0.10;
+            }
+            reduction += (c ? (this.getCompanionBadgeBonuses?.(c)?.atkSpeedBonus || 0) : 0);
+            if (c?.buffs?.giant_slow > 0) reduction -= 0.50;
+            reduction = Math.min(0.75, reduction);
+            const delay = Math.max(800, Math.round(2400 * (1 - reduction)));
+            this.state.companionLoop = setTimeout(loop, delay);
         };
         this.state.companionLoop = setTimeout(loop, 1600);
     }
