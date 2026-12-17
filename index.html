@@ -2867,7 +2867,7 @@ const DICKLE_WATER_WIZARD_DROP_TUNE_090 = (() => {
         gloves_stone: { name: '石製手套', type: 'gloves', safe: 4, ac: 0, dr: 1, dropRate: 0.3, desc: '嵌合著堅硬岩石的厚重手套，可抵禦少量傷害。' },
         gauntlet_dark: { name: '毒蛛手套', type: 'gloves', safe: 4, ac: -1, hit: 1, bowDmg: 2, dropRate: 0.15, desc: '蜘蛛甲殼製成的輕巧手套，能提升命中並強化弓箭威力。' },
         ring_venom_spider: { name: '毒蛛之戒', type: 'ring', safe: 0, ac: 0, mDmg: 2, mp: 30, dropRate: 0.08, legendary: true, desc: '鑲嵌著阿勒尼亞毒囊的法系戒指。' },
-        silver_key: { name: '銀鑰匙', type: 'key_material', dropRate: 5.0, sellPrice: 200, desc: '說話之島地監 1F 掉落的古老鑰匙，持有100 支時點擊「使用」，可合成 1 支金鑰匙。' },
+        silver_key: { name: '銀鑰匙', type: 'key_material', dropRate: 10.0, sellPrice: 200, desc: '說話之島地監 1F 掉落的古老鑰匙，持有100 支時點擊「使用」，可合成 1 支金鑰匙。' },
         gold_key: { name: '金鑰匙', type: 'quest', sellPrice: 25000, desc: '開啟說話之島地監 2F 封印之門的鑰匙，開啟後將消耗 1 支。' },
         staff_baphomet: { name: '巴風特魔杖', type: 'weapon', hands: 1, speed: 950, safe: 6, dice: '1d6', hit: 7, dmg: 5, dropRate: 0.05, legendary: true, classes: ['wizard'], desc: '蘊含巴風特邪惡力量的魔杖，攻擊命中時有 8% 機率施放【地裂術】攻擊目標（每 +2 武捲，發動率 +1%，上限 +5%）。' },
         armor_baphomet: { name: '巴風特盔甲', type: 'armor', safe: 4, ac: -8, str: 1, poisonResist: 20, dropRate: 0.05, legendary: true, classes: ['knight'], desc: '惡魔巴風特穿戴的深色鎧甲，有不錯的防禦力，並提供毒抗。' },
@@ -2903,13 +2903,13 @@ const DICKLE_WATER_WIZARD_DROP_TUNE_090 = (() => {
         talking_island_dungeon_1f: {
             name: '說話之島地監1F',
             monsters: [
-                { id: 'ti_zombie', name: '異變的人形殭屍', level: 15, hp: 110, ac: -2, exp: 220, atkSpeed: 1900, dice: '2d5+2', hitBonus: 2, isUndead: true, weight: 86, adena: [45, 95], drops: [{id:'silver_key', rate: 1.8}, {id:'book_vampire', rate: 0.4}, {id:'potion_red', rate: 12}] },
-                { id: 'ti_ghoul', name: '異變的食屍鬼', level: 17, hp: 150, ac: -4, exp: 270, atkSpeed: 1850, dice: '2d8+3', hitBonus: 2, isUndead: true, weight: 84, adena: [55, 110], drops: [{id:'silver_key', rate: 1.9}, {id:'dagger_mithril', rate: 0.5}, {id:'potion_orange', rate: 4}] },
-                { id: 'ti_skeleton', name: '異變的骷髏', level: 18, hp: 170, ac: -4, exp: 300, atkSpeed: 1800, dice: '2d8+3', hitBonus: 3, isUndead: true, weight: 82, adena: [60, 120], drops: [{id:'silver_key', rate: 2.0}, {id:'helm_skeleton', rate: 1}, {id:'armor_skeleton', rate: 1}, {id:'shield_skeleton', rate: 1}] },
-                { id: 'ti_spartoi', name: '異變的史巴托', level: 20, hp: 200, ac: -5, exp: 360, atkSpeed: 1800, dice: '3d6+4', hitBonus: 3, isUndead: true, weight: 80, adena: [70, 135], drops: [{id:'silver_key', rate: 2.1}, {id:'silver_sword', rate: 1}, {id:'book_detection', rate: 0.5}] },
-                { id: 'ti_skeleton_spear', name: '骷髏槍兵', level: 22, hp: 240, ac: -7, exp: 460, atkSpeed: 1700, dice: '3d8+4', hitBonus: 4, isUndead: true, weight: 76, adena: [85, 160], drops: [{id:'silver_key', rate: 2.2}, {id:'broad_spear', rate: 2}, {id:'scroll_armor', rate: 0.4}] },
-                { id: 'ti_skeleton_archer', name: '骷髏弓箭手', level: 23, hp: 220, ac: -6, exp: 490, atkSpeed: 1600, dice: '3d8+6', hitBonus: 6, isUndead: true, ranged: true, weight: 74, adena: [90, 170], drops: [{id:'silver_key', rate: 2.2}, {id:'bow_hunter', rate: 0.8}, {id:'potion_haste', rate: 2.5}] },
-                { id: 'ti_skeleton_axe', name: '骷髏斧手', level: 24, hp: 280, ac: -8, exp: 530, atkSpeed: 1900, dice: '3d10+5', hitBonus: 5, isUndead: true, weight: 72, adena: [100, 190], drops: [{id:'silver_key', rate: 2.5}, {id:'battle_axe', rate: 2}, {id:'scroll_weapon', rate: 0.3}] }
+                { id: 'ti_zombie', name: '異變的人形殭屍', level: 15, hp: 110, ac: -2, exp: 220, atkSpeed: 1900, dice: '2d5+2', hitBonus: 2, isUndead: true, weight: 86, adena: [45, 95], drops: [{id:'silver_key', rate: 15}, {id:'book_vampire', rate: 0.4}, {id:'potion_red', rate: 12}] },
+                { id: 'ti_ghoul', name: '異變的食屍鬼', level: 17, hp: 150, ac: -4, exp: 270, atkSpeed: 1850, dice: '2d8+3', hitBonus: 2, isUndead: true, weight: 84, adena: [55, 110], drops: [{id:'silver_key', rate: 15}, {id:'dagger_mithril', rate: 0.5}, {id:'potion_orange', rate: 4}] },
+                { id: 'ti_skeleton', name: '異變的骷髏', level: 18, hp: 170, ac: -4, exp: 300, atkSpeed: 1800, dice: '2d8+3', hitBonus: 3, isUndead: true, weight: 82, adena: [60, 120], drops: [{id:'silver_key', rate: 20}, {id:'helm_skeleton', rate: 1}, {id:'armor_skeleton', rate: 1}, {id:'shield_skeleton', rate: 1}] },
+                { id: 'ti_spartoi', name: '異變的史巴托', level: 20, hp: 200, ac: -5, exp: 360, atkSpeed: 1800, dice: '3d6+4', hitBonus: 3, isUndead: true, weight: 80, adena: [70, 135], drops: [{id:'silver_key', rate: 20}, {id:'silver_sword', rate: 1}, {id:'book_detection', rate: 0.5}] },
+                { id: 'ti_skeleton_spear', name: '骷髏槍兵', level: 22, hp: 240, ac: -7, exp: 460, atkSpeed: 1700, dice: '3d8+4', hitBonus: 4, isUndead: true, weight: 76, adena: [85, 160], drops: [{id:'silver_key', rate: 25}, {id:'broad_spear', rate: 2}, {id:'scroll_armor', rate: 0.4}] },
+                { id: 'ti_skeleton_archer', name: '骷髏弓箭手', level: 23, hp: 220, ac: -6, exp: 490, atkSpeed: 1600, dice: '3d8+6', hitBonus: 6, isUndead: true, ranged: true, weight: 74, adena: [90, 170], drops: [{id:'silver_key', rate: 15}, {id:'bow_hunter', rate: 0.8}, {id:'potion_haste', rate: 2.5}] },
+                { id: 'ti_skeleton_axe', name: '骷髏斧手', level: 24, hp: 280, ac: -8, exp: 530, atkSpeed: 1900, dice: '3d10+5', hitBonus: 5, isUndead: true, weight: 72, adena: [100, 190], drops: [{id:'silver_key', rate: 20}, {id:'battle_axe', rate: 2}, {id:'scroll_weapon', rate: 0.3}] }
             ]
         },
         talking_island_dungeon_2f: {
