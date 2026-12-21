@@ -832,6 +832,10 @@
             <div class="panel-border p-4 flex-shrink-0 flex flex-col rounded-md">
                 <div class="c-title mb-2 text-xl border-b border-gray-800 pb-2">戰鬥資訊</div>
                 <div id="combat-log" class="log-area custom-scroll"></div>
+                <div class="flex items-center justify-end gap-2 mt-2 pt-2 border-t border-gray-800">
+                    <button id="btn-combat-log-pause" type="button" class="btn-ui !px-3 !py-1 text-xs" onclick="game.pauseCombatLog()">暫停捲動</button>
+                    <button id="btn-combat-log-latest" type="button" class="btn-ui !px-3 !py-1 text-xs opacity-40" disabled onclick="game.resumeCombatLog()">最新資訊</button>
+                </div>
             </div>
         </div>
     </div>
@@ -1051,8 +1055,8 @@ const SHOP_NPCS = {
     coop: {
         id: 'coop',
         name: '庫普',
-        avatar: 'images/Coop.png',
         role: '鍛造大師',
+        avatar: 'images/Coop.png',
         quotes: [
             '吃我一錘！呃，別誤會，我是在跟這塊材料講話……',
             '冒險者，你知道唐門嗎？聽說那兒有個藍衣醜男跟綠衣女娃很會鍛造，真想交流交流！',
@@ -1190,7 +1194,7 @@ const ITEMS = {
     potion_haste: { name: '加速藥水', type: 'potion_buff', buffId: 'potion_haste', duration: 1200, price: 300, sellPrice: 105, desc: '增加攻速 20%（無法和強力加速藥水/加速術並存），可與二段加速疊加。' },
     potion_haste_strong: { name: '強力加速藥水', type: 'potion_buff', buffId: 'potion_haste_strong', duration: 1200, price: 750, sellPrice: 260, desc: '增加攻速25%（無法和綠色藥水/加速術並存），可與二段加速疊加。' },
     potion_courage: { name: '勇氣藥水', type: 'potion_buff', buffId: 'second_haste', duration: 600, price: 800, sellPrice: 280, classes: ['knight'], desc: '二段加速，增加攻速 20%（騎士專用）。' },
-    potion_rebirth: { name: '轉生藥水', type: 'rebirth', desc: '蘊含輪迴法則的神祕藥水，玩家或隊友必須達到90級才能購買及使用，使用後將回到等級1。', price: 99999999, sellPrice: 99999999, reqLevel: 90 },
+    potion_rebirth: { name: '轉生藥水', type: 'rebirth', desc: '蘊含輪迴法則的神祕藥水，玩家或隊友必須達到90級才能使用，使用後將回到等級1。', price: 99999999, sellPrice: 99999999, reqLevel: 90 },
     scroll_pet_resurrection: { name: '寵物復活卷軸', type: 'pet_scroll', price: 50000, sellPrice: 17500, reviveRate: 0.5, mpRate: 0.5, desc: '復活死亡中的寵物，恢復 50% HP / MP。' },
     scroll_pet_resurrection_blessed: { name: '受祝福的寵物復活卷軸', type: 'pet_scroll', price: 100000, sellPrice: 35000, reviveRate: 1, mpRate: 1, isBlessed: true, desc: '滿血滿魔復活死亡中的寵物。' },
     pet_evolution_fruit: { name: '寵物進化果實', type: 'pet_fruit', dropRate: 0.08, sellPrice: 12000, desc: '讓寵物進化為高等寵物。高等寵物可裝備寵物武器及防具，並提升 HP / MP 與攻擊上限。' },
@@ -1616,11 +1620,11 @@ const REINCARNATION_BOSS_CONFIGS = [
             { id: 'book_greater_resurrection', rate: 1.5 }
         ],
         skills: [
-            { name: '大地崩裂', desc: '同時對玩家、隊友及寵物造成魔法傷害。' },
-            { name: '吸血鬼之吻', desc: '吸取玩家生命造成魔法傷害，並依傷害回復自身體力。' },
+            { name: '大地崩裂', desc: '對我方全體造成魔法傷害。' },
+            { name: '吸血鬼之吻', desc: '吸取玩家生命造成魔法傷害，並恢復自身體力。' },
             { name: '隨從召喚', desc: '召喚一名「史巴托戰士」與「史巴托法師」助戰。戰士存活時為敵方全體提供減傷光環並有機率衝暈玩家；法師能治療敵方並機率施放凍結法術。若未及時清除，再次召喚時存活隨從將回滿體力並獲得強化（最多 3 層）。' },
-            { name: '地獄魔焰', desc: '週期性使敵方全體攻擊速度暫時提升，且地獄死亡騎士的普通攻擊附加火焰魔法傷害。' },
-            { name: '邪黑氣（被動）', desc: '戰鬥中持續吸收周遭亡靈氣息，每數秒回復自身體力。' }
+            { name: '地獄魔焰', desc: '週期性使敵方全體攻擊速度暫時提升，且期間內地獄死亡騎士的普通攻擊附加火焰魔法傷害。' },
+            { name: '邪黑氣（被動）', desc: '持續吸收周遭亡靈氣息，每數秒恢復自身體力。' }
         ]
     }
 ];
@@ -2862,6 +2866,25 @@ const DICKLE_WATER_WIZARD_DROP_TUNE_090 = (() => {
     return true;
 })();
 
+const BOSS_SKILLS_REGISTRY = {
+    ti_aranea: [
+        { name: '劇毒噴吐', desc: '對目標造成毒屬性傷害，並使其在後續 5 秒內每秒持續中毒損失體力。' },
+        { name: '天羅地網', desc: '對我方全體造成魔法傷害，且後續 7 秒內普攻有 25% 機率失手。' },
+        { name: '隨從召喚', desc: '週期性召喚「陰險的夏洛柏」或「陰險的楊果里恩」助戰。' }
+    ],
+    ti_baphomet: [
+        { name: '烈焰掃擊（普攻）', desc: '普通攻擊可對我方全體造成火屬性傷害。' },
+        { name: '群體地裂術', desc: '週期性使用地裂術對我方全體造成傷害。' },
+        { name: '魔羊狂怒（被動）', desc: '每損失 20% 血量，獲得 5% 總傷害加成與 5 點傷害減免（可疊加，持續至戰鬥結束）。' },
+        { name: '惡魔再生（被動）', desc: '每 5 秒恢復 150 點體力。' }
+    ],
+    twilight_ancient_giant: [
+        { name: '剛力旋風', desc: '對我方全體造成風屬性傷害。' },
+        { name: '撼地猛擊', desc: '猛烈重擊地面，對我方全體造成傷害，並使攻速暫時降低 50%（持續 6 秒）。' },
+        { name: '巨人體魄（被動）', desc: '每 5 秒恢復 200 點體力。' }
+    ]
+};
+
 // === 🗺️【話島新區 & 黃昏山脈 6 張新地圖與裝備資料註冊】===
 (() => {
     Object.assign(ITEMS, {
@@ -2895,10 +2918,10 @@ const DICKLE_WATER_WIZARD_DROP_TUNE_090 = (() => {
             monsters: [
                 { id: 'ti_gnome_swordman', name: '侏儒劍士', level: 32, hp: 460, ac: -16, exp: 980, atkSpeed: 1700, dice: '4d8+7', hitBonus: 7, weight: 74, adena: [170, 290], drops: [{id:'short_sword_gnome', rate: 1.5}, {id:'shield_gnome', rate: 2.5}, {id:'gauntlet_dark', rate: 0.12}, {id:'gem_quality_diamond', rate: 0.4}, {id:'potion_haste_strong', rate: 0.6}] },
                 { id: 'ti_gnome_archer', name: '侏儒弓手', level: 34, hp: 390, ac: -15, exp: 1050, atkSpeed: 1500, dice: '4d10+9', hitBonus: 10, ranged: true, weight: 72, adena: [180, 310], drops: [{id:'bow_hunter', rate: 0.8}, {id:'crossbow', rate: 0.4}, {id:'gauntlet_dark', rate: 0.15}, {id:'gem_quality_emerald', rate: 0.4}, {id:'potion_haste_strong', rate: 0.6}] },
-                { id: 'ti_gnome_mage', name: '侏儒法師', level: 35, hp: 340, ac: -14, mr: 45, exp: 1120, atkSpeed: 1900, dice: '3d8+6', hitBonus: 7, weight: 68, adena: [190, 330], magicProfile: { text: '侏儒法師念動咒文射出火箭', dice: '3d10+12', chance: 0.35 }, drops: [{id:'magic_staff', rate: 1.5}, {id:'book_fireball', rate: 0.6}, {id:'potion_blue', rate: 3}, {id:'gauntlet_dark', rate: 0.12}, {id:'gem_quality_ruby', rate: 0.4}] },
+                { id: 'ti_gnome_mage', name: '侏儒法師', level: 35, hp: 340, ac: -14, mr: 45, exp: 1120, atkSpeed: 1900, dice: '3d8+6', hitBonus: 7, weight: 68, adena: [190, 330], magicProfile: { text: '念動咒文射出火箭', dice: '3d10+12', chance: 0.35 }, drops: [{id:'magic_staff', rate: 1.5}, {id:'book_fireball', rate: 0.6}, {id:'potion_blue', rate: 3}, {id:'gauntlet_dark', rate: 0.12}, {id:'gem_quality_ruby', rate: 0.4}] },
                 { id: 'ti_sinister_cerberus', name: '陰險的夏洛柏', level: 37, hp: 560, ac: -20, exp: 1300, atkSpeed: 1100, dice: '4d8+10', hitBonus: 9, weight: 66, adena: [210, 360], drops: [{id:'gauntlet_dark', rate: 0.18}, {id:'potion_haste_strong', rate: 2}, {id:'book_slow', rate: 0.4}, {id:'gem_emerald', rate: 2}] },
                 { id: 'ti_sinister_yangolian', name: '陰險的楊果里恩', level: 39, hp: 680, ac: -22, exp: 1500, atkSpeed: 1150, dice: '4d10+11', hitBonus: 10, weight: 62, adena: [230, 400], drops: [{id:'gauntlet_dark', rate: 0.2}, {id:'potion_haste_strong', rate: 2}, {id:'book_disease', rate: 0.3}, {id:'gem_quality_emerald', rate: 0.5}] },
-                { id: 'ti_aranea', name: '阿勒尼亞', level: 50, hp: 4800, ac: -48, mr: 65, exp: 3800, atkSpeed: 1400, dice: '6d10+16', hitBonus: 18, isBoss: true, weight: 8, adena: [950, 1800], drops: [{id:'gauntlet_dark', rate: 3.0}, {id:'ring_venom_spider', rate: 2.5}, {id:'scroll_weapon', rate: 2}, {id:'scroll_armor', rate: 3}, {id:'gem_high_emerald', rate: 0.8}, {id:'potion_haste_strong', rate: 10}] }
+                { id: 'ti_aranea', name: '阿勒尼亞', level: 50, hp: 4800, ac: -48, mr: 65, exp: 3800, atkSpeed: 1400, dice: '6d10+16', hitBonus: 18, isBoss: true, weight: 8, spawnMsg: '天空忽然轉為灰暗並飄起細雨，林地間窸窣騷動，龐大的蜘蛛魔物赫然出現在你面前……', adena: [950, 1800], drops: [{id:'gauntlet_dark', rate: 3.0}, {id:'ring_venom_spider', rate: 2.5}, {id:'scroll_weapon', rate: 2}, {id:'scroll_armor', rate: 3}, {id:'gem_high_emerald', rate: 0.8}, {id:'potion_haste_strong', rate: 10}] }
             ]
         },
         talking_island_dungeon_1f: {
@@ -2916,10 +2939,10 @@ const DICKLE_WATER_WIZARD_DROP_TUNE_090 = (() => {
         talking_island_dungeon_2f: {
             name: '說話之島地監2F',
             monsters: [
-                { id: 'ti_baphomet_priest', name: '巴風特的祭司', level: 46, hp: 1100, ac: -35, mr: 65, exp: 2100, atkSpeed: 1700, dice: '5d10+12', hitBonus: 14, weight: 65, adena: [290, 480], magicProfile: { text: '巴風特的祭司詠唱邪咒衝擊你', dice: '4d10+14', chance: 0.32 }, drops: [{id:'potion_blue', rate: 3}, {id:'scroll_armor', rate: 0.7}, {id:'gem_quality_sapphire', rate: 0.6}] },
+                { id: 'ti_baphomet_priest', name: '巴風特的祭司', level: 46, hp: 1100, ac: -35, mr: 65, exp: 2100, atkSpeed: 1700, dice: '5d10+12', hitBonus: 14, weight: 65, adena: [290, 480], magicProfile: { text: '喃唱惡咒，', dice: '4d10+14', chance: 0.32 }, drops: [{id:'potion_blue', rate: 3}, {id:'scroll_armor', rate: 0.7}, {id:'gem_quality_sapphire', rate: 0.6}] },
                 { id: 'ti_baphomet_fanatic', name: '巴風特的狂信者', level: 48, hp: 1300, ac: -38, mr: 50, exp: 2350, atkSpeed: 1500, dice: '6d10+14', hitBonus: 16, weight: 62, adena: [320, 530], drops: [{id:'potion_haste_strong', rate: 1.0}, {id:'scroll_weapon', rate: 0.5}, {id:'gem_quality_ruby', rate: 0.6}] },
                 { id: 'ti_baphomet_guard', name: '巴風特的親衛兵', level: 50, hp: 1550, ac: -42, mr: 55, exp: 2650, atkSpeed: 1550, dice: '6d12+15', hitBonus: 18, weight: 58, adena: [360, 600], drops: [{id:'armor_metal', rate: 0.8}, {id:'scroll_armor', rate: 0.8}, {id:'gem_quality_diamond', rate: 0.6}] },
-                { id: 'ti_baphomet', name: '巴風特', level: 60, hp: 11000, ac: -40, mr: 85, exp: 5800, atkSpeed: 1000, dice: '7d10+22', hitBonus: 24, isBoss: true, weight: 12, adena: [1400, 2600], drops: [{id:'staff_baphomet', rate: 2.0}, {id:'armor_baphomet', rate: 2.0}, {id:'scroll_weapon_blessed', rate: 0.35}, {id:'scroll_armor_blessed', rate: 0.35}, {id:'gem_high_diamond', rate: 1.0}, {id:'gem_high_ruby', rate: 1.0}] }
+                { id: 'ti_baphomet', name: '巴風特', level: 60, hp: 11000, ac: -44, mr: 85, exp: 5800, atkSpeed: 1150, dice: '7d10+22', hitBonus: 24, isBoss: true, weight: 12, basicAttackAoe: true, basicAttackElement: 'fire', regenPer5Sec: 150, lostHpPassive: { stepPct: 0.20, dmgPctPerStack: 0.05, drPerStack: 5 }, spawnMsg: '陰暗的地監裡迴盪著呼喚邪祟的呢喃，高瘦詭異的羊首惡魔狂笑著從陰影中浮現......', adena: [1400, 2600], drops: [{id:'staff_baphomet', rate: 2.0}, {id:'armor_baphomet', rate: 2.0}, {id:'scroll_weapon_blessed', rate: 0.35}, {id:'scroll_armor_blessed', rate: 0.35}, {id:'gem_high_diamond', rate: 1.0}, {id:'gem_high_ruby', rate: 1.0}] }
             ]
         },
         twilight_mountain: {
@@ -2933,10 +2956,10 @@ const DICKLE_WATER_WIZARD_DROP_TUNE_090 = (() => {
         twilight_mountain_deep: {
             name: '黃昏山脈深處',
             monsters: [
-                { id: 'tm_giant_warrior', name: '巨人戰士', level: 48, hp: 1350, ac: -38, exp: 2350, atkSpeed: 1900, dice: '6d10+14', hitBonus: 15, weight: 68, adena: [340, 560], drops: [{id:'belt_small_body', rate: 0.45}, {id:'belt_small_mind', rate: 0.45}, {id:'belt_small_soul', rate: 0.45}, {id:'wind_dragon_scale', rate: 0.14}, {id:'scroll_weapon', rate: 0.5}, {id:'potion_haste_strong', rate: 1.1}] },
-                { id: 'tm_giant_elder', name: '巨人長者', level: 51, hp: 1650, ac: -42, mr: 50, exp: 2750, atkSpeed: 2000, dice: '6d10+16', hitBonus: 16, weight: 62, adena: [380, 620], drops: [{id:'belt_small_body', rate: 0.5}, {id:'belt_small_mind', rate: 0.5}, {id:'belt_small_soul', rate: 0.5}, {id:'wind_dragon_scale', rate: 0.16}, {id:'gem_quality_emerald', rate: 0.8}, {id:'potion_haste_strong', rate: 1.2}] },
-                { id: 'tm_giant_shaman', name: '巨人咒術師', level: 54, hp: 1450, ac: -38, mr: 70, exp: 2950, atkSpeed: 1850, dice: '5d10+14', hitBonus: 16, weight: 58, adena: [410, 680], magicProfile: { text: '巨人咒術師呼喚狂風', dice: '5d10+16', chance: 0.38 }, drops: [{id:'belt_small_body', rate: 0.45}, {id:'belt_small_mind', rate: 0.5}, {id:'belt_small_soul', rate: 0.45}, {id:'wind_dragon_scale', rate: 0.18}, {id:'book_tornado', rate: 0.2}, {id:'potion_haste_strong', rate: 1.2}] },
-                { id: 'twilight_ancient_giant', name: '古代巨人', level: 65, hp: 16000, ac: -72, mr: 75, exp: 7200, atkSpeed: 1800, dice: '8d12+26', hitBonus: 26, isBoss: true, weight: 8, adena: [1800, 3200], drops: [{id:'belt_ancient_giant', rate: 2.0}, {id:'belt_titan', rate: 1.5}, {id:'wind_dragon_scale', rate: 2.5}, {id:'scroll_weapon_blessed', rate: 0.3}, {id:'scroll_armor_blessed', rate: 0.4}, {id:'gem_high_diamond', rate: 1.2}, {id:'gem_high_emerald', rate: 1.0}] }
+                { id: 'tm_giant_warrior', name: '巨人戰士', level: 48, hp: 1350, ac: -38, exp: 2350, atkSpeed: 1900, dice: '6d10+24', hitBonus: 15, weight: 68, adena: [340, 560], drops: [{id:'belt_small_body', rate: 0.45}, {id:'belt_small_mind', rate: 0.45}, {id:'belt_small_soul', rate: 0.45}, {id:'wind_dragon_scale', rate: 0.14}, {id:'scroll_weapon', rate: 0.5}, {id:'potion_haste_strong', rate: 1.1}] },
+                { id: 'tm_giant_elder', name: '巨人長者', level: 51, hp: 1650, ac: -42, mr: 50, exp: 2750, atkSpeed: 2000, dice: '6d10+26', hitBonus: 16, weight: 62, adena: [380, 620], drops: [{id:'belt_small_body', rate: 0.5}, {id:'belt_small_mind', rate: 0.5}, {id:'belt_small_soul', rate: 0.5}, {id:'wind_dragon_scale', rate: 0.16}, {id:'gem_quality_emerald', rate: 0.8}, {id:'potion_haste_strong', rate: 1.2}] },
+                { id: 'tm_giant_shaman', name: '巨人咒術師', level: 54, hp: 1450, ac: -38, mr: 70, exp: 2950, atkSpeed: 1850, dice: '5d10+24', hitBonus: 16, weight: 58, adena: [410, 680], magicProfile: { text: '呼喚狂風', dice: '5d5+36', chance: 0.38 }, drops: [{id:'belt_small_body', rate: 0.45}, {id:'belt_small_mind', rate: 0.5}, {id:'belt_small_soul', rate: 0.45}, {id:'wind_dragon_scale', rate: 0.18}, {id:'book_tornado', rate: 0.2}, {id:'potion_haste_strong', rate: 1.2}] },
+                { id: 'twilight_ancient_giant', name: '古代巨人', level: 65, hp: 16000, ac: -72, mr: 75, exp: 7200, atkSpeed: 1800, dice: '8d12+46', hitBonus: 26, isBoss: true, weight: 8, regenPer5Sec: 200, spawnMsg: '陰影籠罩在黃昏山脈的地面，遠古時代的高聳巨人已被激怒，現身於入侵者面前！', adena: [1800, 3200], drops: [{id:'belt_ancient_giant', rate: 2.0}, {id:'belt_titan', rate: 1.5}, {id:'wind_dragon_scale', rate: 2.5}, {id:'scroll_weapon_blessed', rate: 0.3}, {id:'scroll_armor_blessed', rate: 0.4}, {id:'gem_high_diamond', rate: 1.2}, {id:'gem_high_emerald', rate: 1.0}] }
             ]
         }
     });
@@ -2949,6 +2972,381 @@ const DICKLE_WATER_WIZARD_DROP_TUNE_090 = (() => {
             }
         });
     });
+})();
+
+(() => {
+    // 1. 新增象牙塔高層貢品 & 標記武器／箭桶材質（silver / mithril / oriharukon）
+    Object.assign(ITEMS, {
+        high_demon_blood: { name: '高階惡魔之血', type: 'quest', dropRate: 0.04, sellPrice: 36000, desc: '高階惡魔體內的濃稠邪血，蘊含更強大的魔力，可能有意想不到的用途。' }
+    });
+    ['silver_sword', 'sword_silver_long', 'dual_silver', 'claw_silver', 'quiver_silver'].forEach(id => {
+        if (ITEMS[id]) ITEMS[id].material = 'silver';
+    });
+    ['dagger_mithril', 'quiver_mithril'].forEach(id => {
+        if (ITEMS[id]) ITEMS[id].material = 'mithril';
+    });
+    ['dagger_ori', 'quiver_oriharukon'].forEach(id => {
+        if (ITEMS[id]) ITEMS[id].material = 'oriharukon';
+    });
+
+    const getMonster = (mapId, mobId) => MAPS[mapId]?.monsters?.find(m => m.id === mobId);
+    const takeMonster = (mapId, mobId) => {
+        const map = MAPS[mapId];
+        if (!map || !Array.isArray(map.monsters)) return null;
+        const idx = map.monsters.findIndex(m => m.id === mobId);
+        if (idx < 0) return null;
+        return map.monsters.splice(idx, 1)[0];
+    };
+
+    // 2. 火龍窟一拆二（外圍 / 深處）
+    if (MAPS.fire_dragon_cave) {
+        MAPS.fire_dragon_cave.name = '火龍窟外圍';
+        const lavaGolem = takeMonster('fire_dragon_cave', 'lava_golem');
+        const phoenix = takeMonster('fire_dragon_cave', 'phoenix');
+        MAPS.fire_dragon_cave.monsters.push({
+            id: 'fdc_bomb_flower',
+            name: '爆彈花',
+            level: 52,
+            hp: 450,
+            ac: -30,
+            mr: 40,
+            exp: 2400,
+            atkSpeed: 2200,
+            dice: '3d8+10',
+            hitBonus: 14,
+            weight: 45,
+            selfDestructSec: 10,
+            selfDestructDice: '6d12+130',
+            adena: [280, 460],
+            drops: [{ id: 'fire_dragon_scale', rate: 0.25 }, { id: 'gem_ruby', rate: 3 }, { id: 'potion_haste_strong', rate: 1.0 }]
+        });
+        MAPS.fire_dragon_cave_deep = {
+            name: '火龍窟深處',
+            monsters: [
+                lavaGolem,
+                { id: 'fdc_blazing_beast', name: '烈炎獸', level: 64, hp: 2800, ac: -55, mr: 65, exp: 4600, atkSpeed: 1550, dice: '7d10+22', hitBonus: 22, weight: 52, adena: [480, 820], magicProfile: { text: '噴吐出烈炎', dice: '6d10+40', chance: 0.35 }, drops: [{ id: 'fire_dragon_scale', rate: 0.55 }, { id: 'gem_quality_ruby', rate: 1.2 }, { id: 'gem_high_ruby', rate: 0.18 }, { id: 'scroll_weapon', rate: 0.6 }, { id: 'potion_haste_strong', rate: 1.3 }] },
+                { id: 'fdc_ashitaka', name: '阿西塔基奧', level: 66, hp: 3100, ac: -58, mr: 75, exp: 5100, atkSpeed: 1500, dice: '7d12+24', hitBonus: 24, weight: 44, adena: [520, 900], drops: [{ id: 'fire_dragon_scale', rate: 0.65 }, { id: 'book_fire_storm', rate: 0.25 }, { id: 'gem_high_ruby', rate: 0.25 }, { id: 'scroll_armor', rate: 0.8 }, { id: 'potion_haste_strong', rate: 1.5 }] },
+                phoenix
+            ].filter(Boolean)
+        };
+    }
+
+    // 3. 奇岩周邊 ➔ 拆出「鏡子森林」
+    if (MAPS.giran_outskirts) {
+        const dopple = takeMonster('giran_outskirts', 'doppleganger');
+        if (dopple) {
+            dopple.isDoppelganger = true;
+            dopple.level = 42;
+            dopple.hp = 850;
+            dopple.ac = -32;
+        }
+        MAPS.giran_outskirts.monsters.push({
+            id: 'giran_bandit_boss',
+            name: '強盜頭目',
+            level: 44,
+            hp: 5000,
+            ac: -38,
+            mr: 45,
+            exp: 2600,
+            atkSpeed: 1500,
+            dice: '5d12+45',
+            hitBonus: 16,
+            isBoss: true,
+            weight: 8,
+            spawnMsg: '「若要由此過，留下買路財！」茂密樹林中傳來一聲大喝，盜賊團首領持刀跳出，攔住你的去路！',
+            adena: [650, 1200],
+            drops: [{ id: 'sword_damascus', rate: 2.0 }, { id: 'sword_damascus_two_handed', rate: 0.6 }, { id: 'dual_damascus', rate: 0.6 }, { id: 'claw_damascus', rate: 0.6 }, { id: 'scroll_weapon', rate: 1.5 }, { id: 'scroll_armor', rate: 2.0 }, { id: 'gem_quality_diamond', rate: 1.2 }]
+        });
+        MAPS.mirror_forest = {
+            name: '鏡子森林',
+            monsters: [
+                dopple || { id: 'doppleganger', name: '變形怪', level: 42, hp: 850, ac: -32, mr: 35, exp: 1850, atkSpeed: 1600, dice: '3d5+30', hitBonus: 13, isDoppelganger: true, weight: 65, adena: [250, 420], drops: [{ id: 'crossbow_shadow', rate: 0.08 }, { id: 'mana_cloak', rate: 0.2 }, { id: 'potion_blue', rate: 4 }, { id: 'gem_quality_sapphire', rate: 0.6 }] },
+                { id: 'mf_dark_dopple', name: '漆黑變形怪', level: 46, hp: 1200, ac: -36, exp: 2250, atkSpeed: 1400, dice: '2d10+45', hitBonus: 17, weight: 52, adena: [310, 520], drops: [{ id: 'dual_shadow', rate: 0.35 }, { id: 'claw_shadow', rate: 0.35 }, { id: 'scroll_weapon', rate: 0.5 }, { id: 'potion_haste_strong', rate: 1.0 }, { id: 'gem_quality_diamond', rate: 0.7 }] },
+                { id: 'mf_dopple_boss', name: '變形怪首領', level: 54, hp: 5600, ac: -50, mr: 65, exp: 4200, atkSpeed: 1450, dice: '7d10+70', hitBonus: 20, isBoss: true, isDoppelganger: true, weight: 8, spawnMsg: '鏡子森林中驟然冒出怪異霧氣，凝結成形體不斷扭曲的漆黑詭物……', adena: [1100, 2100], drops: [{ id: 'ring_abyss', rate: 0.15 }, { id: 'mana_cloak', rate: 0.5 }, { id: 'scroll_weapon_blessed', rate: 0.2 }, { id: 'scroll_armor_blessed', rate: 0.25 }, { id: 'gem_high_sapphire', rate: 0.8 }] }
+            ]
+        };
+    }
+
+    // 4. 歐瑞周邊一拆四（歐瑞周邊 / 歐瑞雪壁 / 艾爾摩古戰場 / 國境要塞）
+    if (MAPS.oren_field) {
+        const snowTiger = takeMonster('oren_field', 'snow_tiger');
+        const elmorSoldier = takeMonster('oren_field', 'oren_elmor_soldier');
+        const elmorMage = takeMonster('oren_field', 'oren_elmor_mage');
+        const elmorGeneral = takeMonster('oren_field', 'oren_elmor_general');
+
+        MAPS.oren_field.monsters.push(
+            { id: 'oren_snowman', name: '雪人', level: 46, hp: 1500, ac: -30, exp: 2150, atkSpeed: 1850, dice: '3d10+12', hitBonus: 14, weight: 65, adena: [290, 490], drops: [{ id: 'gem_sapphire', rate: 2.5 }, { id: 'potion_haste_strong', rate: 0.9 }, { id: 'scroll_armor', rate: 0.5 }] },
+            { id: 'oren_ice_golem', name: '冰石高崙', level: 50, hp: 2100, ac: -60, exp: 2700, atkSpeed: 2200, dice: '6d10+16', hitBonus: 16, weight: 55, adena: [350, 600], drops: [{ id: 'gloves_stone', rate: 0.25 }, { id: 'gem_quality_diamond', rate: 0.7 }, { id: 'scroll_armor', rate: 0.7 }] }
+        );
+
+        const ironGolemClone = getMonster('oren_ivory', 'iron_golem') ? { ...getMonster('oren_ivory', 'iron_golem'), drops: [...(getMonster('oren_ivory', 'iron_golem').drops || [])] } : null;
+        MAPS.oren_snow_wall = {
+            name: '歐瑞雪壁',
+            monsters: [
+                snowTiger,
+                ironGolemClone,
+                { id: 'oren_yeti', name: '雪怪', level: 55, hp: 2500, ac: -48, exp: 3400, atkSpeed: 1750, dice: '6d12+18', hitBonus: 19, weight: 54, adena: [420, 740], drops: [{ id: 'gem_quality_sapphire', rate: 0.8 }, { id: 'potion_haste_strong', rate: 1.2 }, { id: 'scroll_armor', rate: 0.7 }] },
+                { id: 'oren_bigfoot_yuma', name: '大腳的幽瑪', level: 62, hp: 7600, ac: -60, mr: 60, exp: 5200, atkSpeed: 1600, dice: '8d10+40', hitBonus: 24, isBoss: true, weight: 8, spawnMsg: '歐瑞雪壁傳來低沉響亮的咆嘯，巨大毛茸的身影在風雪中怒吼現身！', adena: [1200, 2200], drops: [{ id: 'gloves_str', rate: 0.25 }, { id: 'scroll_weapon_blessed', rate: 0.2 }, { id: 'scroll_armor_blessed', rate: 0.25 }, { id: 'gem_high_sapphire', rate: 0.9 }] }
+            ].filter(Boolean)
+        };
+
+        MAPS.elmor_battlefield = {
+            name: '艾爾摩古戰場',
+            monsters: [
+                elmorSoldier,
+                elmorMage,
+                elmorGeneral,
+                { id: 'elmor_mutant_ghoul', name: '變異食屍鬼', level: 52, hp: 1650, ac: -44, exp: 3150, atkSpeed: 1650, dice: '6d10+16', hitBonus: 18, isUndead: true, weight: 50, adena: [380, 660], drops: [{ id: 'silver_sword', rate: 1.2 }, { id: 'dagger_mithril', rate: 0.6 }, { id: 'scroll_armor', rate: 0.6 }, { id: 'potion_haste_strong', rate: 1.0 }] }
+            ].filter(Boolean)
+        };
+
+        MAPS.border_fortress = {
+            name: '國境要塞',
+            monsters: [
+                { id: 'bf_dark_elmor_soldier', name: '暗黑艾爾摩士兵', level: 56, hp: 2250, ac: -50, exp: 3600, atkSpeed: 1600, dice: '7d10+18', hitBonus: 21, isUndead: true, weight: 60, adena: [450, 780], drops: [{ id: 'katana', rate: 0.5 }, { id: 'sword_damascus_two_handed', rate: 0.35 }, { id: 'scroll_armor', rate: 0.8 }, { id: 'potion_haste_strong', rate: 1.2 }] },
+                { id: 'bf_dark_elmor_mage', name: '暗黑艾爾摩法師', level: 58, hp: 1850, ac: -48, mr: 85, exp: 3850, atkSpeed: 1800, dice: '6d10+18', hitBonus: 20, isUndead: true, weight: 52, adena: [480, 820], magicProfile: { text: '暗黑艾爾摩法師吟唱極寒冰錐', dice: '6d10+20', chance: 0.42 }, drops: [{ id: 'book_blizzard', rate: 0.05 }, { id: 'book_cancel', rate: 0.12 }, { id: 'potion_blue', rate: 5 }, { id: 'gem_quality_sapphire', rate: 0.9 }] },
+                { id: 'bf_dark_elmor_general', name: '暗黑艾爾摩將軍', level: 60, hp: 2800, ac: -56, exp: 4200, atkSpeed: 1500, dice: '7d12+22', hitBonus: 24, isUndead: true, weight: 46, adena: [560, 960], drops: [{ id: 'armor_metal', rate: 0.6 }, { id: 'book_knight_shock_stun', rate: 0.04 }, { id: 'scroll_weapon', rate: 0.7 }, { id: 'potion_haste_strong', rate: 1.4 }] },
+                { id: 'bf_shaski_gale', name: '疾風的夏斯奇', level: 64, hp: 7800, ac: -64, mr: 65, exp: 5600, atkSpeed: 1100, dice: '7d12+60', hitBonus: 28, isBoss: true, isUndead: true, weight: 6, spawnMsg: '國境要塞的霜雪冰冷無情，壯志未酬的亡靈將軍【疾風的夏斯奇】扛著巨劍從城壁上躍下！', adena: [1300, 2400], drops: [{ id: 'sword_tsurugi', rate: 0.35 }, { id: 'dual_shadow_high', rate: 0.12 }, { id: 'scroll_weapon_blessed', rate: 0.25 }, { id: 'gem_high_emerald', rate: 0.9 }] },
+                { id: 'bf_shaski_storm', name: '狂風的夏斯奇', level: 64, hp: 7400, ac: -60, mr: 85, exp: 5600, atkSpeed: 1450, dice: '6d12+40', hitBonus: 26, isBoss: true, isUndead: true, weight: 6, spawnMsg: '寒風捲起漫天雪花，為國犧牲的亡靈將軍【狂風的夏斯奇】現身於要塞之中！', adena: [1300, 2400], magicProfile: { text: '狂風的夏斯奇召下狂暴龍捲風', dice: '7d10+26', chance: 0.45 }, drops: [{ id: 'book_tornado', rate: 0.6 }, { id: 'book_lightning_storm', rate: 0.35 }, { id: 'scroll_armor_blessed', rate: 0.25 }, { id: 'gem_high_sapphire', rate: 0.9 }] }
+            ]
+        };
+    }
+
+    // 5. 象牙塔一拆三（低層 / 中層 / 高層）
+    if (MAPS.oren_ivory) {
+        const livingArmor = takeMonster('oren_ivory', 'living_armor');
+        const ironGolem = takeMonster('oren_ivory', 'iron_golem');
+        const ivoryGhost = takeMonster('oren_ivory', 'ivory_ghost');
+        const ivoryDeath = takeMonster('oren_ivory', 'ivory_death');
+        const ivoryWizard = takeMonster('oren_ivory', 'ivory_wizard');
+        const demon = takeMonster('oren_ivory', 'demon');
+
+        if (ivoryGhost) ivoryGhost.isUndead = true;
+        if (ivoryDeath) ivoryDeath.isUndead = true;
+        if (ivoryWizard) {
+            ivoryWizard.name = '象牙塔黑魔法師';
+            ivoryWizard.isDemon = true;
+            ivoryWizard.drops = ivoryWizard.drops || [];
+            ivoryWizard.drops.push({ id: 'demon_blood', rate: 0.3 }, { id: 'high_demon_blood', rate: 0.04 });
+        }
+        if (demon) {
+            demon.isDemon = true;
+            demon.drops = demon.drops || [];
+            demon.drops.push({ id: 'high_demon_blood', rate: 0.6 });
+        }
+
+        MAPS.ivory_tower_low = {
+            name: '象牙塔低層',
+            monsters: [
+                livingArmor,
+                ironGolem,
+                { id: 'ivory_mimic', name: '密密', level: 52, hp: 1950, ac: -45, mr: 55, exp: 3500, atkSpeed: 1550, dice: '6d10+16', hitBonus: 19, weight: 52, adena: [360, 650], drops: [{ id: 'scroll_armor', rate: 0.7 }, { id: 'gem_quality_diamond', rate: 0.8 }] },
+                { id: 'ivory_paper_man', name: '紙人', level: 50, hp: 1750, ac: -50, mr: 65, exp: 3550, atkSpeed: 1350, dice: '6d10+15', hitBonus: 20, weight: 50, adena: [370, 660], drops: [{ id: 'scroll_weapon', rate: 0.5 }, { id: 'potion_blue', rate: 4 }, { id: 'gem_quality_sapphire', rate: 0.7 }] }
+            ].filter(Boolean)
+        };
+
+        MAPS.ivory_tower_mid = {
+            name: '象牙塔中層',
+            monsters: [
+                ivoryGhost,
+                ivoryDeath,
+                { id: 'ivory_shadow_demon', name: '影魔', level: 63, hp: 2550, ac: -55, mr: 85, exp: 4500, atkSpeed: 1450, dice: '7d10+20', hitBonus: 23, isUndead: true, weight: 40, adena: [510, 880], drops: [{ id: 'dagger_mithril', rate: 0.8 }, { id: 'scroll_weapon', rate: 0.6 }, { id: 'gem_quality_diamond', rate: 0.8 }] },
+                { id: 'ivory_evil_spirit', name: '象牙塔惡靈', level: 64, hp: 2450, ac: -64, er: 22, mr: 90, exp: 4750, atkSpeed: 1400, dice: '7d10+21', hitBonus: 24, isUndead: true, weight: 36, adena: [540, 940], drops: [{ id: 'dagger_ori', rate: 0.25 }, { id: 'scroll_armor', rate: 0.8 }, { id: 'gem_high_sapphire', rate: 0.15 }] }
+            ].filter(Boolean)
+        };
+
+        MAPS.ivory_tower_high = {
+            name: '象牙塔高層',
+            monsters: [
+                ivoryWizard,
+                { id: 'ivory_demon_phantom', name: '惡魔虛影', level: 68, hp: 3100, ac: -60, mr: 85, exp: 5200, atkSpeed: 1450, dice: '7d12+22', hitBonus: 26, isDemon: true, weight: 40, adena: [620, 1080], drops: [{ id: 'demon_blood', rate: 0.45 }, { id: 'high_demon_blood', rate: 0.05 }, { id: 'scroll_weapon', rate: 0.7 }] },
+                { id: 'ivory_demon_golem', name: '惡魔高崙', level: 70, hp: 4200, ac: -68, mr: 75, exp: 5600, atkSpeed: 1950, dice: '8d10+24', hitBonus: 26, isDemon: true, weight: 34, adena: [680, 1180], drops: [{ id: 'demon_blood', rate: 0.5 }, { id: 'high_demon_blood', rate: 0.06 }, { id: 'armor_metal', rate: 1.2 }, { id: 'gem_high_diamond', rate: 0.2 }] },
+                { id: 'ivory_demon_servant', name: '惡魔僕從', level: 71, hp: 3400, ac: -64, mr: 90, exp: 5750, atkSpeed: 1400, dice: '8d10+23', hitBonus: 27, isDemon: true, weight: 36, adena: [700, 1220], drops: [{ id: 'demon_blood', rate: 0.6 }, { id: 'high_demon_blood', rate: 0.08 }, { id: 'scroll_armor_blessed', rate: 0.08 }] },
+                demon
+            ].filter(Boolean)
+        };
+
+        delete MAPS.oren_ivory;
+    }
+
+    // 6. 補齊本次拆分新增 BOSS 的查看技能清單
+    if (typeof BOSS_SKILLS_REGISTRY !== 'undefined') {
+        Object.assign(BOSS_SKILLS_REGISTRY, {
+            giran_bandit_boss: [{ name: '強盜頭目', desc: '攻速穩定、物理傷害較高的小型頭目，適合中階角色測試防禦。' }],
+            mf_dopple_boss: [{ name: '鏡像擬態', desc: '登場時依玩家的職業切換對應的近戰、遠程或魔法戰鬥型態。' }],
+            oren_bigfoot_yuma: [{ name: '雪壁巨力', desc: '血量厚實、物理重擊力道強勁的雪壁霸主。' }],
+            bf_shaski_gale: [{ name: '疾風連斬', desc: '擁有極快攻擊速度的高速物理型小頭目。' }],
+            bf_shaski_storm: [{ name: '風暴龍捲', desc: '高魔防且會頻繁施放風屬性範圍魔法的法系小頭目。' }],
+            ifrit: [{ name: '壞物術', desc: '週期性震裂玩家的武器，降低武器攻擊力。' }],
+            phoenix: [{ name: '不死鳥烈焰', desc: '高攻速、高魔防，且週期性施放壞物術削弱武器。' }],
+            demon: [{ name: '惡魔洗禮', desc: '週期性施展魔法相消術，強制解除玩家身上的主要增益狀態。' }]
+        });
+    }
+})();
+
+// === ⚔️【第一批深化補強：材質／靈體閃避／屬性化／新拆BOSS技能與掉落配置】===
+(() => {
+    // 1. 新增特殊項鍊：盜賊之極意
+    ITEMS.amulet_thief_mastery = {
+        name: '盜賊之極意',
+        type: 'amulet',
+        safe: 0,
+        ac: 0,
+        dmg: 1,
+        thiefThrowPassive: true,
+        dropRate: 0.25,
+        legendary: true,
+        desc: '沾染著血印的奇異項鍊，玩家或隊友裝備時，每次普攻或使用攻擊法術會消耗玩家 5 金幣，額外造成 15 點魔法傷害。'
+    };
+
+    // 2. 取得怪物參考工具
+    const findMob = (mapId, mobId) => MAPS[mapId]?.monsters?.find(m => m.id === mobId);
+
+    // 3. 象牙塔中層：鬼魂、影魔、死神補齊物理迴避 (er)
+    const ghost = findMob('ivory_tower_mid', 'ivory_ghost');
+    if (ghost) ghost.er = 22;
+    const shadowDemon = findMob('ivory_tower_mid', 'ivory_shadow_demon');
+    if (shadowDemon) shadowDemon.er = 20;
+    const deathMob = findMob('ivory_tower_mid', 'ivory_death');
+    if (deathMob) deathMob.er = 15;
+
+    // 4. 小怪與冰之女王：純屬性魔法軌道設定（不吃 MR，只吃屬抗與固定減傷）
+    const setElemMagic = (mapId, mobId, element) => {
+        const m = findMob(mapId, mobId);
+        if (m && m.magicProfile) m.magicProfile.element = element;
+    };
+    setElemMagic('fire_dragon_cave', 'fire_salamander', 'fire');
+    setElemMagic('fire_dragon_cave_deep', 'fdc_blazing_beast', 'fire');
+    setElemMagic('elmor_battlefield', 'oren_elmor_mage', 'water');
+    setElemMagic('border_fortress', 'bf_dark_elmor_mage', 'water');
+    setElemMagic('twilight_mountain_deep', 'tm_giant_shaman', 'wind');
+    setElemMagic('crystal_palace', 'ice_queen', 'water');
+
+    // 5. 強盜頭目（奇岩周邊）
+    const banditBoss = findMob('giran_outskirts', 'giran_bandit_boss');
+    if (banditBoss) {
+        banditBoss.standoffDuration = 3500;
+        banditBoss.standoffMsg = '【對峙】強盜頭目將大刀扛在肩上，冷笑著打量你的一身裝備，眼裡盡是藏不住的貪婪……';
+        banditBoss.drops = banditBoss.drops || [];
+        if (!banditBoss.drops.some(d => d.id === 'amulet_thief_mastery')) {
+            banditBoss.drops.push({ id: 'amulet_thief_mastery', rate: 1.2 });
+        }
+    }
+
+    // 6. 變形怪首領（鏡子森林）
+    const doppleBoss = findMob('mirror_forest', 'mf_dopple_boss');
+    if (doppleBoss) {
+        doppleBoss.isDoppelganger = false; // 首領改走專屬變形騎士/火風暴/冰雪暴/幻影分身機制
+        doppleBoss.spawnMsg= '安靜的森林裡忽然滲起一股寒意，古怪的黑霧蔓延而出……　';
+        doppleBoss.regenPer5Sec = 250;
+        doppleBoss.standoffDuration = 3500;
+        doppleBoss.standoffMsg = '【對峙】漆黑霧氣緩緩凝聚成詭異高大的輪廓，魔物沒有雙眼，卻彷彿死盯著你……';
+    }
+
+    // 7. 大腳的幽瑪（歐瑞雪壁）
+    const yuma = findMob('oren_snow_wall', 'oren_bigfoot_yuma');
+    if (yuma) {
+        yuma.spawnMsg = '漫天白霧之間，你忽然感到身後出現一股敵意的視線！';
+        yuma.standoffDuration = 3500;
+        yuma.standoffMsg = '【對峙】大腳的幽瑪捶打胸膛發出憤怒咆哮，刺骨的風雪似乎為之更加猛烈……';
+        yuma.regenPer5Sec = 150;
+        yuma.dmgReducePct = 0.20;
+    }
+
+    // 8. 疾風的夏斯奇 & 狂風的夏斯奇（國境要塞）
+    const galeShaski = findMob('border_fortress', 'bf_shaski_gale');
+    if (galeShaski) {
+        galeShaski.regenPer5Sec = 150;
+        galeShaski.standoffDuration = 3500;
+        galeShaski.standoffMsg = '【對峙】你的出現引起昔日帝國勇將注意，並燃起他心中洶湧的本能戰意！';
+        galeShaski.lostHpPassive = { stepPct: 0.15, atkSpeedBonusPerStack: 0.10, critChancePerStack: 0.05, maxStacks: 6 };
+    }
+    const stormShaski = findMob('border_fortress', 'bf_shaski_storm');
+    if (stormShaski) {
+        stormShaski.regenPer5Sec = 150;
+        stormShaski.standoffDuration = 3500;
+        stormShaski.standoffMsg = '【對峙】你的出現引起昔日帝國智將注意，並勾起了他一較高下的好勝心！';
+        stormShaski.basicAttackElement = 'wind';
+        stormShaski.lostHpPassive = { stepPct: 0.15, atkSpeedBonusPerStack: 0.10, dmgPctPerStack: 0.05, maxStacks: 6 };
+        delete stormShaski.magicProfile; // 改由專屬鋼鐵暴雪＋奪命氣息控制
+    }
+
+    // 9. 伊弗利特（火龍窟外圍）
+    const ifrit = findMob('fire_dragon_cave', 'ifrit');
+    if (ifrit) {
+        ifrit.regenPer5Sec = 300;
+        ifrit.spawnMsg = '火龍窟高熱的地表猛然噴發白煙，一股不羈的炙灼刺痛著你的皮膚......';
+        ifrit.standoffDuration = 3500;
+        ifrit.standoffMsg = '【對峙】蒸騰的霧氣中浮現魔神般的雄偉身影，炎之精靈現身在你面前！';
+    }
+
+    // 10. 不死鳥（火龍窟深處）
+    const phoenix = findMob('fire_dragon_cave_deep', 'phoenix');
+    if (phoenix) {
+        phoenix.regenPer5Sec = 300;
+        phoenix.spawnMsg = '升騰的熾熱及焚光猶如烈日，讓你難以睜開雙眼......';
+        phoenix.standoffDuration = 3500;
+        phoenix.standoffMsg = '【對峙】超凡生物搧動炎翼，化身火團向你襲來！';
+    }
+
+    // 11. 惡魔（象牙塔高層）
+    const demonBoss = findMob('ivory_tower_high', 'demon');
+    if (demonBoss) {
+        demonBoss.spawnMsg = '昏暗的象牙塔裡傳來劇烈魔力波動，某種邪惡的存在似乎甦醒了......';
+        demonBoss.standoffDuration = 3500;
+        demonBoss.standoffMsg = '【對峙】一度被封印的惡魔撕開傳送門踏出，充滿惡意的魔力氣息向你壓迫而來！';
+    }
+
+    // 12. 更新 BOSS_SKILLS_REGISTRY 查看技能清單
+    if (typeof BOSS_SKILLS_REGISTRY !== 'undefined') {
+        Object.assign(BOSS_SKILLS_REGISTRY, {
+            giran_bandit_boss: [
+                { name: '強取豪奪（被動）', desc: '每次攻擊命中時，盜取玩家 100 金幣。' },
+                { name: '乾坤一擲', desc: '累計盜取 1,000 金幣時，將金幣作為武器擲出，我方全體受到傷害，但可取回被盜走的金幣。' },
+                { name: '重劈斬 / 呼叫嘍囉', desc: '(被動)週期性使出強力劈斬，半血以下時，機率呼喚 1 名盜賊助戰。' }
+            ],
+            mf_dopple_boss: [
+                { name: '變形騎士', desc: '週期性變形為騎士進行砍擊，恢復 15% 生命，並於 10 秒內提升 30 點額外傷害 與 20% 攻速。' },
+                { name: '火風暴 / 冰雪暴', desc: '對我方全體造成火屬性/水屬性魔法攻擊，冰雪暴還會額外降低我方 30% 攻速 6 秒。' },
+                { name: '幻影分身', desc: '半血以下時召喚一個存在 12 秒的分身，其會模仿本體的攻擊與其他魔法技能，但傷害僅為本體的 50%。分身不會被動恢復體力。' },
+                { name: '黑霧之軀（被動）', desc: '每 5 秒恢復 250 點體力。' }
+            ],
+            oren_bigfoot_yuma: [
+                { name: '雪怪重踏', desc: '我方全體受到物理傷害，且後續 6 秒內物理輸出降低 20%。' },
+                { name: '暴風雪呼嘯', desc: '對我方全體造成水屬性全體魔法攻擊，大腳的幽瑪同時恢復 10% 生命，且 10 秒內普攻附帶水屬性傷害。' },
+                { name: '厚重毛皮（被動）', desc: '獲得 20% 減傷，且每 5 秒恢復 150 點體力。' }
+            ],
+            bf_shaski_gale: [
+                { name: '疾風連斬', desc: '對一名我方目標連續斬擊 3 次，必定命中（無法被迴避）。' },
+                { name: '疾風之道（被動）', desc: '每失去 15% 生命，就獲得 10% 攻速與 5% 暴擊（2 倍傷害）機率。' },
+                { name: '國之勇將（被動）', desc: '登場時伴隨 2 名強化暗黑艾爾摩將軍（125% 血量與傷害）助戰；且夏斯奇每 5 秒恢復 150 點體力。' }
+            ],
+            bf_shaski_storm: [
+                { name: '鋼鐵暴雪（被動）', desc: '普攻為風屬性傷害，每第 3 次普攻將對我方全體造成傷害。' },
+                { name: '奪命氣息', desc: '對一名我方目標造成風屬性傷害（其餘目標承受 50% 傷害），並使我方全體 6 秒內受到的風屬性傷害 +10%。' },
+                { name: '狂風之道（被動）', desc: '每失去 15% 生命，就獲得 10% 攻速與 5% 傷害加成。' },
+                { name: '國之智將（被動）', desc: '登場時伴隨 2 名強化暗黑艾爾摩法師（125% 血量與傷害）助戰；且夏斯奇每 5 秒恢復 150 點體力。' }
+            ],
+            ifrit: [
+                { name: '投擲火矛', desc: '擲出爆炸性的火焰長矛，對我方全體造成火屬性傷害。' },
+                { name: '強化壞物術', desc: '週期性破壞玩家武器，暫時降低武器攻擊力。' },
+                { name: '炎魔之軀（被動）', desc: '每 5 秒恢復 300 點體力。' }
+            ],
+            phoenix: [
+                { name: '天炎火雨', desc: '每秒降下 2 次火屬性攻擊的火雨，隨機攻擊我方 2 名目標（若玩家獨自作戰則全額承受)，持續 4 秒。' },
+                { name: '涅槃烈焰（一次性被動）', desc: '血量低於 30% 時，於 5 秒內恢復 50% 生命（期間造成傷害 -30%），恢復結束時，對我方全體造成火屬性爆發傷害。' },
+                { name: '黃金不死鳥', desc: '犧牲 5% 現有生命，使自身傷害 +15% 持續 5 秒。' },
+                { name: '不息之軀（被動）', desc: '每 5 秒恢復 300 點體力，並週期性施展壞物術。' }
+            ],
+            demon: [
+                { name: '惡魔法則（被動）', desc: '惡魔系怪物普攻命中時，額外附帶目標 3% 最大生命的魔法傷害，技能命中時則為附帶 5%。此傷害受魔防減免。' },
+                { name: '魔炎洗禮', desc: '對玩家造成魔法傷害，並使所有增益狀態暫時失效 5 秒（5秒後自動恢復）。' },
+                { name: '詭詐交易', desc: '使一名我方目標恢復 10% 生命，但其接下來 7 秒內將額外承受 30% 傷害。' },
+                { name: '地獄烙印', desc: '對我方全體造成火屬性傷害，隨後每 3 秒受到一次灼燒，持續 9 秒。' },
+                { name: '魔影幢幢（被動）', desc: '普攻命中時 ，有30% 機率召喚 2 名惡魔虛影助戰（場上已有虛影時不會觸發），虛影存在5秒。' }
+            ]
+        });
+    }
 })();
 
 // === 🎖️【第一批 17 大初～中階徽章系列（LV.1～5）中央註冊】===
@@ -3040,7 +3438,7 @@ const game = {
         settings: { autoHpThreshold: 5, autoHpType: 'potion_red', autoBuyHp: false, autoPetHpThreshold: 30, autoPetHpType: 'potion_red', autoBuyMp: false, autoBuyWis: false, autoBuyHaste: false, autoHasteType: 'potion_haste', autoBuySecondHaste: false, autoAttack: 'none', autoAttackMpThreshold: 0, autoBuffs: [], autoHealSpell: 'none', autoHealThreshold: 50, autoMpSkill: 'none', autoMpSkillThreshold: 20 },
         currentMap: 'hidden_valley', targetMonster: null,
         battleLoop: null, monsterLoop: null, magicLoop: null, petLoop: null, companionLoop: null, regenLoop: null, tickLoop: null, mapChangeLoop: null,
-        potionCooldown: 0, petPotionCooldown: 0, autoHealCd: 0, autoMpSkillCd: 0, enchantTargetKey: null, zombieTick: 0, monsterSpecialTick: 0, antarasDeadUntil: 0, hiddenValleyArubaDefeated: false, hiddenValleyArubaSummoned: false, hiddenValleyReturnPassKills: 0, hasMetDGod: false, isRebornInfant: false, dGodEncounterPhase: 0,
+        potionCooldown: 0, petPotionCooldown: 0, autoHealCd: 0, autoMpSkillCd: 0, enchantTargetKey: null, zombieTick: 0, monsterSpecialTick: 0, antarasDeadUntil: 0, tiDungeon2fUnlockUntil: 0, hiddenValleyArubaDefeated: false, hiddenValleyArubaSummoned: false, hiddenValleyReturnPassKills: 0, hasMetDGod: false, isRebornInfant: false, dGodEncounterPhase: 0,
         lastActiveAt: Date.now()
     },
     backgroundHandlersReady: false,
@@ -3048,6 +3446,7 @@ const game = {
     init: function() {
         this.renderMapSelect();
         this.setupBackgroundCatchupHandlers();
+        this.setupCombatLogControls();
         this.checkSaveFile();
     },
 
@@ -3209,7 +3608,7 @@ const game = {
             companions: this.state.companions || {}, activeCompanion: this.state.activeCompanion || null, companionSeq: this.state.companionSeq || 0,
             adventure: this.state.adventure,
             buybackItems: this.state.buybackItems, buybackSeq: this.state.buybackSeq || 0,
-            settings: this.state.settings, currentMap: this.state.currentMap, antarasDeadUntil: this.state.antarasDeadUntil, hiddenValleyArubaDefeated: this.state.hiddenValleyArubaDefeated, hiddenValleyArubaSummoned: this.state.hiddenValleyArubaSummoned, hiddenValleyReturnPassKills: this.state.hiddenValleyReturnPassKills || 0,
+            settings: this.state.settings, currentMap: this.state.currentMap, antarasDeadUntil: this.state.antarasDeadUntil, tiDungeon2fUnlockUntil: this.state.tiDungeon2fUnlockUntil || 0, hiddenValleyArubaDefeated: this.state.hiddenValleyArubaDefeated, hiddenValleyArubaSummoned: this.state.hiddenValleyArubaSummoned, hiddenValleyReturnPassKills: this.state.hiddenValleyReturnPassKills || 0,
             rebornCount: this.state.rebornCount || 0,
             rebornStats: this.state.rebornStats || { str: 0, dex: 0, con: 0, int: 0, wis: 0 },
             isRebornInfant: !!this.state.isRebornInfant,
@@ -3398,6 +3797,19 @@ const game = {
                 this.state.towerProgress = savedData.towerProgress || {};
                 this.ensureTowerProgressState();
                 this.state.antarasDeadUntil = savedData.antarasDeadUntil || 0;
+                this.state.tiDungeon2fUnlockUntil = Math.max(0, parseInt(savedData.tiDungeon2fUnlockUntil) || 0);
+                if (this.state.currentMap === 'oren_ivory') {
+                    this.state.currentMap = 'ivory_tower_low';
+                    this.logSystem('象牙塔已擴建為低／中／高三層，已自動為你傳送至【象牙塔低層】。', 'info');
+                }
+                if (this.state.currentMap === 'talking_island_dungeon_2f' && Date.now() >= this.state.tiDungeon2fUnlockUntil) {
+                    this.state.currentMap = 'talking_island_dungeon_1f';
+                }
+                this.state.tiDungeon2fUnlockUntil = Math.max(0, parseInt(savedData.tiDungeon2fUnlockUntil) || 0);
+                if (this.state.currentMap === 'oren_ivory') this.state.currentMap = 'ivory_tower_low';
+                if (this.state.currentMap === 'talking_island_dungeon_2f' && Date.now() >= this.state.tiDungeon2fUnlockUntil) {
+                    this.state.currentMap = 'talking_island_dungeon_1f';
+                }
                 this.state.hiddenValleyArubaDefeated = !!savedData.hiddenValleyArubaDefeated;
                 this.state.hiddenValleyArubaSummoned = !!savedData.hiddenValleyArubaSummoned;
                 this.state.hiddenValleyReturnPassKills = Math.max(0, parseInt(savedData.hiddenValleyReturnPassKills) || 0);
@@ -3408,11 +3820,11 @@ const game = {
                 this.state.isRebornInfant = !!savedData.isRebornInfant;
                 this.state.hasMetDGod = !!savedData.hasMetDGod;
                 this.state.dGodEncounterPhase = parseInt(savedData.dGodEncounterPhase) || 0;
-                this.state.unlockedBadgeSlots = Math.max(0, parseInt(savedData.unlockedBadgeSlots) || 0);
-                const expectedBadgeSlots = (this.state.rebornCount || 0) >= 1 && (this.state.hasMetDGod || (this.state.unlockedBadgeSlots || 0) >= 1)
+                this.state.unlockedBadgeSlots = Math.max(1, parseInt(savedData.unlockedBadgeSlots) || 1);
+                const expectedBadgeSlots = (this.state.rebornCount || 0) >= 1 && (this.state.hasMetDGod || (this.state.unlockedBadgeSlots || 0) >= 2)
                     ? Math.min(5, (this.state.rebornCount || 0) + 1)
-                    : 0;
-                if (expectedBadgeSlots > (this.state.unlockedBadgeSlots || 0)) {
+                    : 1;
+                if (expectedBadgeSlots > (this.state.unlockedBadgeSlots || 1)) {
                     this.state.unlockedBadgeSlots = expectedBadgeSlots;
                 }
                 this.state.worldMode = (this.state.rebornCount >= 1 && savedData.worldMode === 'reincarnation') ? 'reincarnation' : 'normal';
@@ -3510,32 +3922,146 @@ const game = {
     },
     deleteSave: function() { localStorage.removeItem('lineageIdleSave'); this.logSystem('存檔已刪除。', 'danger'); },
 
+    combatLogPaused: false,
+    _isAutoScrollingCombatLog: false,
+    _isTrimmingCombatLog: false,
+    _lastCombatScrollTop: 0,
+
+    setupCombatLogControls: function() {
+        const el = document.getElementById('combat-log');
+        if (!el || el.dataset.scrollBound) return;
+        el.dataset.scrollBound = '1';
+
+        el.addEventListener('wheel', (e) => {
+            if (e.deltaY < 0 && !this.combatLogPaused) {
+                this.pauseCombatLog();
+            }
+        }, { passive: true });
+
+        el.addEventListener('scroll', () => {
+            const curTop = el.scrollTop;
+            const distToBottom = el.scrollHeight - curTop - el.clientHeight;
+
+            if (this._isAutoScrollingCombatLog || this._isTrimmingCombatLog) {
+                this._lastCombatScrollTop = curTop;
+                return;
+            }
+
+            if (!this.combatLogPaused) {
+                // 只有捲軸真的「往上移動」且離底部有距離時，才判定為手動上拉暫停
+                if (curTop < this._lastCombatScrollTop - 2 && distToBottom > 12) {
+                    this.pauseCombatLog();
+                }
+            } else {
+                // 暫停中若滑回最底部，自動恢復即時跟隨
+                if (distToBottom <= 10) {
+                    this.resumeCombatLog();
+                }
+            }
+            this._lastCombatScrollTop = curTop;
+        }, { passive: true });
+
+        this.updateCombatLogButtons();
+    },
+
+    updateCombatLogButtons: function() {
+        const pauseBtn = document.getElementById('btn-combat-log-pause');
+        const latestBtn = document.getElementById('btn-combat-log-latest');
+        if (pauseBtn) {
+            pauseBtn.disabled = !!this.combatLogPaused;
+            pauseBtn.innerText = this.combatLogPaused ? '已暫停' : '暫停捲動';
+            pauseBtn.classList.toggle('opacity-40', !!this.combatLogPaused);
+        }
+        if (latestBtn) {
+            latestBtn.disabled = !this.combatLogPaused;
+            latestBtn.innerText = this.combatLogPaused ? '最新進度 ↓' : '最新進度';
+            latestBtn.classList.toggle('opacity-40', !this.combatLogPaused);
+            latestBtn.classList.toggle('c-warn', !!this.combatLogPaused);
+            latestBtn.classList.toggle('border-yellow-600', !!this.combatLogPaused);
+        }
+    },
+
+    pauseCombatLog: function() {
+        this.combatLogPaused = true;
+        if (this.logScrollTimer) {
+            cancelAnimationFrame(this.logScrollTimer);
+            this.logScrollTimer = null;
+        }
+        this.updateCombatLogButtons();
+    },
+
+    resumeCombatLog: function() {
+        this.combatLogPaused = false;
+        const el = document.getElementById('combat-log');
+        if (el) {
+            this._isAutoScrollingCombatLog = true;
+            this._isTrimmingCombatLog = true;
+            while (el.children.length > 100) el.firstChild.remove();
+            el.scrollTop = el.scrollHeight;
+            this._lastCombatScrollTop = el.scrollTop;
+            requestAnimationFrame(() => {
+                if (!this.combatLogPaused) {
+                    el.scrollTop = el.scrollHeight;
+                    this._lastCombatScrollTop = el.scrollTop;
+                }
+                requestAnimationFrame(() => {
+                    this._isAutoScrollingCombatLog = false;
+                    this._isTrimmingCombatLog = false;
+                });
+            });
+        }
+        this.updateCombatLogButtons();
+    },
+
     logCombat: function(msg, type='normal') {
         const el = document.getElementById('combat-log');
         if (!el) return;
         let color = 'c-sys';
-        if (type === 'danger') color = 'c-err'; 
-else if (type === 'warn') color = 'c-warn'; // 🎯 醒目的亮金黃色！
-else if (type === 'hit') color = 'c-info'; 
-else if (type === 'success') color = 'c-success'; 
-else if (type === 'magic') color = 'c-magic'; 
-else if (type === 'skill-elf') color = 'c-skill-elf'; 
-else if (type === 'skill-dark') color = 'c-skill-dark'; 
-else if (type === 'skill-knight') color = 'c-skill-knight'; 
-else if (type === 'skill-wizard') color = 'c-skill-wizard'; 
+        if (type === 'danger') color = 'c-err';
+        else if (type === 'warn') color = 'c-warn';
+        else if (type === 'hit') color = 'c-info';
+        else if (type === 'success') color = 'c-success';
+        else if (type === 'magic') color = 'c-magic';
+        else if (type === 'skill-elf') color = 'c-skill-elf';
+        else if (type === 'skill-dark') color = 'c-skill-dark';
+        else if (type === 'skill-knight') color = 'c-skill-knight';
+        else if (type === 'skill-wizard') color = 'c-skill-wizard';
 
-        // 1. 塞入新日誌並維持 40 行上限
+        // 1. 塞入新日誌並依狀態維持動態行數上限（即時 100 行 / 暫停閱讀 500 行）
         el.insertAdjacentHTML('beforeend', `<div class="${color}">> ${msg}</div>`);
-        while(el.children.length > 40) el.firstChild.remove();
+        const maxLines = this.combatLogPaused ? 500 : 100;
+        if (el.children.length > maxLines) {
+            this._isTrimmingCombatLog = true;
+            while (el.children.length > maxLines) {
+                const first = el.firstChild;
+                const removedHeight = this.combatLogPaused ? (first.offsetHeight || 0) : 0;
+                first.remove();
+                if (this.combatLogPaused && removedHeight > 0) {
+                    el.scrollTop = Math.max(0, el.scrollTop - removedHeight);
+                }
+            }
+            this._lastCombatScrollTop = el.scrollTop;
+            requestAnimationFrame(() => {
+                this._isTrimmingCombatLog = false;
+            });
+        }
 
-        // 🎯 2. 打包滾動：不管一秒跳幾十行，都在下一幀順暢平滑滾動，不再每一箭都強制卡頓排版！
+        // 2. 非暫停狀態下打包自動捲動至底部
+        if (this.combatLogPaused) return;
         if (!this.logScrollTimer) {
             this.logScrollTimer = requestAnimationFrame(() => {
                 this.logScrollTimer = null;
+                if (this.combatLogPaused) return;
+                this._isAutoScrollingCombatLog = true;
                 el.scrollTop = el.scrollHeight;
+                this._lastCombatScrollTop = el.scrollTop;
+                requestAnimationFrame(() => {
+                    this._isAutoScrollingCombatLog = false;
+                });
             });
         }
     },
+
     logSystem: function(msg, type='normal') {
         const el = document.getElementById('system-log');
         if (!el) return;
@@ -3755,7 +4281,6 @@ else if (type === 'skill-wizard') color = 'c-skill-wizard';
         map.monsters.forEach(monster => {
             (monster.drops || []).forEach(drop => {
                 if (drop && ITEMS[drop.id] && !this.isRemovedSystemItem(drop.id) && !(monster.isBoss && this.isBossTrashDrop(drop.id))) {
-                    if (ITEMS[drop.id].type === 'badge' && !isReborn) return;
                     ids.add(drop.id);
                 }
             });
@@ -4130,17 +4655,36 @@ else if (type === 'skill-wizard') color = 'c-skill-wizard';
         return { level: monster.level || 0, hp, ac, mr };
     },
 
-    showReincarnationBossSkillsModal: function(bossId) {
-        const cfg = this.getReincarnationBossConfig(bossId);
-        if (!cfg) return;
+    showBossSkillsModal: function(bossId, isReincarnation = false) {
+        let titleText = '';
+        let skills = [];
+        let borderCls = isReincarnation ? 'border-red-600/80' : 'border-purple-500/80';
+        let titleCls = isReincarnation ? 'text-red-300' : 'text-purple-300';
+        let cardBorderCls = isReincarnation ? 'border-red-900/50' : 'border-purple-900/50';
+        let btnCls = isReincarnation ? 'border-red-500 bg-red-950/60 text-red-200' : 'border-purple-500 bg-purple-950/60 text-purple-200';
+
+        if (isReincarnation) {
+            const cfg = this.getReincarnationBossConfig(bossId);
+            if (!cfg) return;
+            titleText = `🔥 輪迴模式：${cfg.name} ── 技能概要`;
+            skills = Array.isArray(cfg.skills) ? cfg.skills : [];
+        } else {
+            let bossName = bossId;
+            for (const map of Object.values(MAPS)) {
+                const found = map?.monsters?.find(m => m.id === bossId);
+                if (found) { bossName = found.name; break; }
+            }
+            titleText = `👑 ${bossName} ── 技能概要`;
+            skills = (typeof BOSS_SKILLS_REGISTRY !== 'undefined' && Array.isArray(BOSS_SKILLS_REGISTRY[bossId])) ? BOSS_SKILLS_REGISTRY[bossId] : [];
+        }
+
         const existing = document.getElementById('reincarnation-boss-skills-modal');
         if (existing) existing.remove();
 
-        const skills = Array.isArray(cfg.skills) ? cfg.skills : [];
         const skillsHtml = skills.length > 0
             ? skills.map(s => `
-                <div class="bg-gray-950 border border-red-900/50 rounded-lg p-3 space-y-1">
-                    <div class="text-sm font-bold text-red-300">▸ ${this.escapeHtml(s.name)}</div>
+                <div class="bg-gray-950 border ${cardBorderCls} rounded-lg p-3 space-y-1">
+                    <div class="text-sm font-bold ${titleCls}">▸ ${this.escapeHtml(s.name)}</div>
                     <div class="text-xs text-gray-200 leading-relaxed">${this.escapeHtml(s.desc)}</div>
                 </div>
             `).join('')
@@ -4150,16 +4694,16 @@ else if (type === 'skill-wizard') color = 'c-skill-wizard';
         modal.id = 'reincarnation-boss-skills-modal';
         modal.className = 'fixed inset-0 z-[9995] flex items-center justify-center bg-black/75 backdrop-blur-sm opacity-0 transition-opacity duration-200 p-4';
         modal.innerHTML = `
-            <div class="bg-gray-900 border-2 border-red-600/80 rounded-xl max-w-lg w-full max-h-[82vh] flex flex-col p-5 shadow-2xl">
+            <div class="bg-gray-900 border-2 ${borderCls} rounded-xl max-w-lg w-full max-h-[82vh] flex flex-col p-5 shadow-2xl">
                 <div class="flex items-center justify-between border-b border-gray-700 pb-2.5 mb-3">
-                    <span class="text-lg font-bold text-red-300">🔥 輪迴模式：${this.escapeHtml(cfg.name)} ── 技能概要</span>
+                    <span class="text-lg font-bold ${titleCls}">${this.escapeHtml(titleText)}</span>
                     <button type="button" id="btn-close-boss-skills-x" class="text-gray-300 hover:text-white text-lg font-bold px-2">✕</button>
                 </div>
                 <div class="overflow-y-auto custom-scroll pr-1 space-y-2.5">
                     ${skillsHtml}
                 </div>
                 <div class="flex justify-end pt-3 mt-3 border-t border-gray-800">
-                    <button type="button" id="btn-close-boss-skills" class="btn-ui border-red-500 bg-red-950/60 text-red-200 !px-5 !py-1.5 text-sm font-bold">關閉</button>
+                    <button type="button" id="btn-close-boss-skills" class="btn-ui ${btnCls} !px-5 !py-1.5 text-sm font-bold">關閉</button>
                 </div>
             </div>
         `;
@@ -4180,6 +4724,10 @@ else if (type === 'skill-wizard') color = 'c-skill-wizard';
         modal.onclick = (e) => { if (e.target === modal) closeModal(); };
     },
 
+    showReincarnationBossSkillsModal: function(bossId) {
+        this.showBossSkillsModal(bossId, true);
+    },
+
     getMapDropDetailHtml: function(mapId) {
         let map = MAPS[mapId];
         if (!map) return '';
@@ -4189,7 +4737,7 @@ else if (type === 'skill-wizard') color = 'c-skill-wizard';
         const isRebornForDrop = (this.state.rebornCount || 0) >= 1;
         const buildDropSpan = (d) => {
             let def = ITEMS[d.id];
-            const isBadgeLocked = def.type === 'badge' && !isRebornForDrop;
+           const isBadgeLocked = false;
             let got = !isBadgeLocked && this.hasObtainedItem(d.id);
             let lines = [`【${def.name}】`, `掉落率: ${this.formatDropRate(d.rate)}`];
             if (def.type) {
@@ -4231,11 +4779,19 @@ else if (type === 'skill-wizard') color = 'c-skill-wizard';
             let dropItemsHtml = drops.length ? drops.map(buildDropSpan).join('') : '<span class="c-sys text-xs">無特殊掉落</span>';
             let mStats = this.getScaledMonsterStats(monster, mapId, false);
 
+            const hasBossSkills = monster.isBoss && typeof BOSS_SKILLS_REGISTRY !== 'undefined' && Array.isArray(BOSS_SKILLS_REGISTRY[monster.id]) && BOSS_SKILLS_REGISTRY[monster.id].length > 0;
+            const normalSkillBtn = hasBossSkills
+                ? `<button type="button" class="btn-ui !px-2 !py-0.5 text-xs border-purple-500 text-purple-200 shrink-0" onclick="game.showBossSkillsModal('${monster.id}', false)">查看技能</button>`
+                : '';
+
             let cardHtml = `
                 <div class="py-2 px-2 border-b border-dashed border-gray-800/80 last:border-0">
                     <div class="flex justify-between items-center gap-2">
                         <span class="${monster.isBoss ? 'c-err' : 'c-item'} font-bold text-sm">${monster.name}</span>
-                        <span id="monster-kills-${mapId}-${monster.id}" class="c-sys text-xs">擊敗 ${killCount.toLocaleString()}</span>
+                        <div class="flex items-center gap-2 shrink-0">
+                            ${normalSkillBtn}
+                            <span id="monster-kills-${mapId}-${monster.id}" class="c-sys text-xs">擊敗 ${killCount.toLocaleString()}</span>
+                        </div>
                     </div>
                     <div class="text-xs text-gray-400 mt-0.5">Lv.${mStats.level} ｜ HP ${mStats.hp.toLocaleString()} ｜ 物防(AC) ${mStats.ac} ｜ 魔防(MR) ${mStats.mr}%</div>
                     <div class="mt-1 leading-relaxed">${dropItemsHtml}</div>
@@ -4259,7 +4815,10 @@ else if (type === 'skill-wizard') color = 'c-skill-wizard';
                                 <span class="px-1.5 py-0.5 rounded bg-red-950/90 border border-red-500 text-red-200 text-[11px] font-bold mr-1.5 shrink-0">輪迴模式</span>
                                 <span class="text-red-400 font-black text-sm truncate">${this.escapeHtml(reincCfg.name)}</span>
                             </div>
-                            <button type="button" class="btn-ui !px-2.5 !py-0.5 text-xs border-red-600 text-red-200 shrink-0" onclick="game.showReincarnationBossSkillsModal('${reincCfg.id}')">查看技能</button>
+                            <div class="flex items-center gap-2 shrink-0">
+                                <button type="button" class="btn-ui !px-2.5 !py-0.5 text-xs border-red-600 text-red-200 shrink-0" onclick="game.showReincarnationBossSkillsModal('${reincCfg.id}')">查看技能</button>
+                                <span class="c-sys text-xs">擊敗 ${killCount.toLocaleString()}</span>
+                            </div>
                         </div>
                         <div class="text-xs text-gray-300 mt-1">Lv.${rStats.level} ｜ HP ${rStats.hp.toLocaleString()} ｜ 物防(AC) ${rStats.ac} ｜ 魔防(MR) ${rStats.mr}%</div>
                         <div class="mt-1 leading-relaxed">${rDropHtml}</div>
@@ -4949,7 +5508,7 @@ else if (type === 'skill-wizard') color = 'c-skill-wizard';
         let dropHtml = drops.length ? drops.slice(0, 14).map(drop => {
             let def = ITEMS[drop.id];
             let got = this.hasObtainedItem(drop.id);
-            let isLockedBadge = def.type === 'badge' && (this.state.rebornCount || 0) < 1;
+            let isLockedBadge = false;
             return `<span class="${isLockedBadge ? 'text-gray-500' : (got ? 'c-success' : 'c-item')} text-xs mr-2">${got && !isLockedBadge ? '✓' : '□'} ${this.escapeHtml(def.name)}${isLockedBadge ? '(一轉後開始掉落)' : ''} <span class="c-warn">${this.formatDropRate(drop.rate)}</span></span>`;
         }).join('') : '<span class="c-sys text-xs">無特殊掉落</span>';
         if (drops.length > 14) dropHtml += `<span class="c-sys text-xs">另 ${drops.length - 14} 種</span>`;
@@ -5545,7 +6104,7 @@ else if (type === 'skill-wizard') color = 'c-skill-wizard';
                 }
                 this.logCombat(`${petName} 撕裂 ${target.name} 的防禦，使其破甲 ${target.debuffs.armor_break} 秒。`, 'success');
             }
-            dmg = Math.max(1, Math.floor(dmg * this.getEnemyMinionDamageMultiplier()));
+            dmg = this.applyMonsterPassiveDamageMitigation(target, Math.max(1, Math.floor(dmg * this.getEnemyMinionDamageMultiplier())));
             this.logCombat(`${petName} 攻擊 ${target.name}，造成 ${dmg} 點傷害。`, 'success');
         }
 
@@ -5901,6 +6460,7 @@ else if (type === 'skill-wizard') color = 'c-skill-wizard';
         this.state.currentMap = 'hidden_valley';
         this.state.hiddenValleyArubaDefeated = false;
         this.state.hiddenValleyArubaSummoned = false;
+        this.state.unlockedBadgeSlots = Math.max(1, this.state.unlockedBadgeSlots || 0);
         let mapSel = document.getElementById('map-select');
         if (mapSel) mapSel.value = 'hidden_valley';
         this.addInventory('dagger_orc', 1, 0, false);
@@ -6353,9 +6913,10 @@ else if (type === 'skill-wizard') color = 'c-skill-wizard';
             let itemKey = this.state.equipment[slot];
             if (itemKey && this.state.inventory[itemKey]) gearBowDmg += ITEMS[this.state.inventory[itemKey].itemId]?.bowDmg || 0;
         }
-        if (weaponClass === 'bow') return Math.floor(dexBonus * 1.5) + wpnDmg + sets.dmg + startBonus.bowDmg + gearBowDmg + (this.getEquippedBadgeBonuses?.().bowDmg || 0);
-        if (this.state.classId === 'dark_elf' && ['claw','dual_blade'].includes(weaponClass)) return strBonus + wpnDmg + sets.dmg + 2 + startBonus.meleeDmg;
-        return strBonus + wpnDmg + sets.dmg + classDmg + startBonus.meleeDmg;
+        const yumaMult = this.state.buffs.yuma_weak > 0 ? 0.8 : 1;
+        if (weaponClass === 'bow') return Math.floor((Math.floor(dexBonus * 1.5) + wpnDmg + sets.dmg + startBonus.bowDmg + gearBowDmg + (this.getEquippedBadgeBonuses?.().bowDmg || 0)) * yumaMult);
+        if (this.state.classId === 'dark_elf' && ['claw','dual_blade'].includes(weaponClass)) return Math.floor((strBonus + wpnDmg + sets.dmg + 2 + startBonus.meleeDmg) * yumaMult);
+        return Math.floor((strBonus + wpnDmg + sets.dmg + classDmg + startBonus.meleeDmg) * yumaMult);
     },
 
     getMagicDmg: function() {
@@ -6694,6 +7255,13 @@ else if (type === 'skill-wizard') color = 'c-skill-wizard';
         if(this.state.buffs.enchant_weapon) buffHtml += '<span class="c-success mr-2">[擬似魔武]</span>';
         if(this.state.buffs.haste) buffHtml += '<span class="c-success mr-2">[加速術]</span>';
         if(this.state.currentMap === 'hidden_valley') buffHtml += '<span class="c-success mr-2">[隱藏之谷加速]</span>';
+        const ti2fRemainMs = Math.max(0, (this.state.tiDungeon2fUnlockUntil || 0) - Date.now());
+        if (ti2fRemainMs > 0) {
+            const totalSec = Math.ceil(ti2fRemainMs / 1000);
+            const mm = String(Math.floor(totalSec / 60)).padStart(2, '0');
+            const ss = String(totalSec % 60).padStart(2, '0');
+            buffHtml += `<span id="ui-ti2f-timer" class="c-blessed mr-2">[話島地監通行 ${mm}:${ss}]</span>`;
+        }
         if(this.state.buffs.greater_haste) buffHtml += '<span class="c-success mr-2">[強力加速]</span>';
         if(this.state.buffs.shield) buffHtml += '<span class="c-info mr-2">[保護罩]</span>';
         if(this.state.buffs.immune_to_harm) buffHtml += '<span class="c-warn mr-2">[聖結界]</span>';
@@ -6734,6 +7302,12 @@ else if (type === 'skill-wizard') color = 'c-skill-wizard';
         if(this.state.buffs.aranea_poison) buffHtml += '<span class="c-err mr-2">[劇毒噴吐]</span>';
         if(this.state.buffs.aranea_web) buffHtml += '<span class="c-err mr-2">[天羅地網]</span>';
         if(this.state.buffs.giant_slow) buffHtml += '<span class="c-err mr-2">[巨人壓殺]</span>';
+        if(this.state.buffs.ice_slow) buffHtml += '<span class="c-info mr-2">[極寒遲緩]</span>';
+        if(this.state.buffs.yuma_weak) buffHtml += '<span class="c-err mr-2">[雪怪震懾]</span>';
+        if(this.state.buffs.wind_vuln) buffHtml += '<span class="c-err mr-2">[壞滅之風]</span>';
+        if(this.state.buffs.buff_seal) buffHtml += '<span class="c-err mr-2">[魔炎封鎖]</span>';
+        if(this.state.buffs.demon_deal_vuln) buffHtml += '<span class="c-err mr-2">[詭詐代價]</span>';
+        if(this.state.buffs.demon_brand) buffHtml += '<span class="c-err mr-2">[地獄烙印]</span>';
         if(this.state.buffs.soul_ascension) buffHtml += '<span class="c-skill-wizard mr-2">[靈魂昇華]</span>';
         document.getElementById('ui-buffs').innerHTML = buffHtml || '無附加狀態';
         this.renderPetStatus();
@@ -6872,7 +7446,9 @@ else if (type === 'skill-wizard') color = 'c-skill-wizard';
             if (effectiveHit) html += `<div>額外命中: <span class="text-white">+${effectiveHit}</span></div>`;
             if (effectiveDmg) html += `<div>額外傷害: <span class="text-white">+${effectiveDmg}</span></div>`;
             if (def.mDmg) html += `<div>魔法額外傷害: <span class="text-white">+${def.mDmg}</span></div>`;
-            if (def.isUndeadSlayer) html += `<div class="c-info mt-1">對不死族與狼人族造成 3~6 點額外傷害</div>`;
+            if (def.material === 'oriharukon') html += `<div class="c-info mt-1">奧里哈魯根材質：對不死族、狼人族與惡魔族造成 4~7 點額外傷害</div>`;
+            else if (def.material === 'mithril') html += `<div class="c-info mt-1">米索莉材質：對惡魔族造成 3~6 點額外傷害</div>`;
+            else if (def.material === 'silver' || def.isUndeadSlayer) html += `<div class="c-info mt-1">銀材質：對不死族與狼人族造成 3~6 點額外傷害</div>`;
         } else if (['helmet','tshirt','armor','shield','cloak','boots','leggings','gloves','amulet','earring','belt','ring','quiver'].includes(def.type)) {
             if (effectiveAC !== undefined && effectiveAC !== 0) html += `<div>防禦力 (AC): <span class="text-white">${effectiveAC}</span></div>`;
             if (def.type === 'quiver') html += `<div>目前強化 AC: <span class="text-white">${-(Number(item.enchant) || 0)}</span></div>`;
@@ -10872,7 +11448,6 @@ else if (type === 'skill-wizard') color = 'c-skill-wizard';
         if (hasteTypeSel) this.state.settings.autoHasteType = hasteTypeSel.value === 'potion_haste_strong' ? 'potion_haste_strong' : 'potion_haste';
         let secondHasteChk = document.getElementById('cfg-auto-second-haste');
         if (secondHasteChk) this.state.settings.autoBuySecondHaste = secondHasteChk.checked;
-        this.state.settings.autoBuySecondHaste = document.getElementById('cfg-auto-second-haste').checked;
         this.state.settings.autoAttack = document.getElementById('cfg-auto-attack').value;
         this.state.settings.autoHealThreshold = parseInt(document.getElementById('cfg-heal-threshold').value) || 50;
         this.state.settings.autoHealSpell = document.getElementById('cfg-heal-spell').value;
@@ -10940,7 +11515,7 @@ else if (type === 'skill-wizard') color = 'c-skill-wizard';
         if (tid === 'antaras') d = Math.max(1, Math.floor(d * 0.5));
         if (tid === 'death_knight') d = Math.max(1, Math.floor(d * 0.8));
         if (tid === 'black_elder') d = Math.max(1, Math.floor(d * 0.7));
-        d = Math.max(1, Math.floor(d * this.getEnemyMinionDamageMultiplier()));
+        d = this.applyMonsterPassiveDamageMitigation(this.state.targetMonster, Math.max(1, Math.floor(d * this.getEnemyMinionDamageMultiplier())));
         return d;
     },
 
@@ -10982,16 +11557,100 @@ else if (type === 'skill-wizard') color = 'c-skill-wizard';
         const ignore = Math.max(0, Math.min(1, Number(mrIgnoreRate) || 0));
         const effectiveMR = Math.max(0, this.getMR() * (1 - ignore));
         const mrReduce = effectiveMR > 0 ? (effectiveMR / (effectiveMR + 150)) : 0;
-        let d = Math.max(1, Math.floor(base * (1 - mrReduce)));
-        if (this.state.buffs.immune_to_harm) d = Math.max(1, Math.floor(d * 0.7));
-        if (this.state.buffs.elf_resist_magic) d = Math.max(1, Math.floor(d * (this.state.targetMonster?.isBoss ? 0.88 : 0.94)));
-        if (this.state.buffs.elf_iron_skin && this.state.targetMonster?.isBoss) d = Math.max(1, Math.floor(d * 0.93));
-        if (this.state.buffs.elf_release_elemental) d = Math.max(1, Math.floor(d * 0.82));
-        if (this.state.buffs.de_shadow_armor) d = Math.max(1, Math.floor(d * (this.state.targetMonster?.isBoss ? 0.88 : 0.94)));
+        let d = Math.floor(base * (1 - mrReduce));
+        if (this.state.buffs.immune_to_harm) d = Math.floor(d * 0.7);
+        if (this.state.buffs.elf_resist_magic) d = Math.floor(d * (this.state.targetMonster?.isBoss ? 0.88 : 0.94));
+        if (this.state.buffs.elf_iron_skin && this.state.targetMonster?.isBoss) d = Math.floor(d * 0.93);
+        if (this.state.buffs.elf_release_elemental) d = Math.floor(d * 0.82);
+        if (this.state.buffs.de_shadow_armor) d = Math.floor(d * (this.state.targetMonster?.isBoss ? 0.88 : 0.94));
         d = Math.max(d, this.getBossMagicDamageFloor(this.state.targetMonster));
-        d = this.applyMagicShieldReduction(d);
+        d = this.applyMagicShieldReduction(Math.max(10, d));
+        if (this.state.buffs.demon_deal_vuln > 0) d = Math.floor(d * 1.3);
+        d = Math.max(10, d);
         this.state.hp -= d;
         return d;
+    },
+
+    // 純屬性傷害軌道：不吃 MR，只吃對應屬抗 %、固定減傷 DR、聖結界與易傷，保底 10 點
+    takeElementalDmg: function(base, element = 'fire', options = {}) {
+        if (this.state.buffs.de_uncanny_dodge && !options.ignoreDodge) {
+            let dodgeChance = 0.25 + this.getDarkElfBackwaterRank() * 0.05;
+            if (Math.random() < dodgeChance) {
+                this.logCombat(`【暗影閃避】你化為黑影躲開屬性攻擊，避免了傷害。`, 'skill-dark');
+                if (this.state.buffs.de_armor_break && this.state.classId === 'dark_elf' && this.state.targetMonster && this.state.targetMonster.isBoss) this.darkElfArmorBreakCounter();
+                return 0;
+            }
+        }
+        const resists = this.getElementalResists ? this.getElementalResists() : {};
+        const resPct = Math.min(85, Math.max(0, Number(resists[element]) || 0));
+        let d = Math.floor((Number(base) || 0) * (1 - resPct / 100));
+        if (element === 'wind' && this.state.buffs.wind_vuln > 0) d = Math.floor(d * 1.10);
+        if (this.state.buffs.immune_to_harm) d = Math.floor(d * 0.7);
+        if (this.state.buffs.elf_release_elemental) d = Math.floor(d * 0.82);
+        d -= this.getDamageReduction();
+        if (this.state.buffs.demon_deal_vuln > 0) d = Math.floor(d * 1.3);
+        d = Math.max(10, d);
+        this.state.hp -= d;
+        return d;
+    },
+
+    takeCompanionElementalDmg: function(companion, base, element = 'fire') {
+        if (!companion || (companion.hp || 0) <= 0) return 0;
+        const cRes = this.getCompanionElementalResists ? this.getCompanionElementalResists(companion) : {};
+        const resPct = Math.min(85, Math.max(0, Number(cRes[element]) || 0));
+        const gear = this.getCompanionGearStats ? this.getCompanionGearStats(companion) : { dr: 0 };
+        let dmg = Math.floor((Number(base) || 0) * (1 - resPct / 100));
+        if (element === 'wind' && companion.buffs?.wind_vuln > 0) dmg = Math.floor(dmg * 1.10);
+        if (companion.buffs?.immune_to_harm) dmg = Math.floor(dmg * 0.7);
+        dmg -= (gear.dr || 0);
+        if (companion.buffs?.demon_deal_vuln > 0) dmg = Math.floor(dmg * 1.3);
+        dmg = Math.max(10, dmg);
+        companion.hp = Math.max(0, (companion.hp || 0) - dmg);
+        if (companion.hp <= 0) this.takeCompanionMagicDmg(companion, 1, 1);
+        else if (typeof this.renderCompanionStatus === 'function') this.renderCompanionStatus();
+        return dmg;
+    },
+
+    takePetElementalDmg: function(petId, base, element = 'fire') {
+        const data = this.state.pets?.[petId];
+        if (!data) return 0;
+        const evolvedMult = data.evolved ? 0.82 : 1;
+        let dmg = Math.max(10, Math.floor((Number(base) || 0) * evolvedMult));
+        data.hp = Math.max(0, data.hp - dmg);
+        if (data.hp <= 0) this.killPet(petId, '被屬性攻擊擊倒。');
+        else this.renderPets();
+        return dmg;
+    },
+
+    // 特化材質雙剋傷害計算（銀／米索莉／奧里哈魯根，BOSS 單次上限 300）
+    getMaterialBonusDmg: function(mat, monster) {
+        if (!mat || !monster) return 0;
+        const isUndead = !!(monster.isUndead || monster.isWerewolf);
+        const isDemon = !!monster.isDemon;
+        const isBoss = !!monster.isBoss;
+        const maxHp = Math.max(0, Number(monster.maxHp || monster.hp || 0));
+        if (mat === 'silver' && isUndead) {
+            const flat = 3 + Math.floor(Math.random() * 8); // 3~10
+            const pct = Math.floor(maxHp * (isBoss ? 0.005 : 0.02));
+            return flat + (isBoss ? Math.min(300, pct) : pct);
+        }
+        if (mat === 'mithril' && isDemon) {
+            const flat = 3 + Math.floor(Math.random() * 8); // 3~10
+            const pct = Math.floor(maxHp * (isBoss ? 0.005 : 0.02));
+            return flat + (isBoss ? Math.min(300, pct) : pct);
+        }
+        if (mat === 'oriharukon' && (isUndead || isDemon)) {
+            const flat = 1 + Math.floor(Math.random() * 6); // 1~6
+            const pct = Math.floor(maxHp * (isBoss ? 0.003 : 0.01));
+            return flat + (isBoss ? Math.min(300, pct) : pct);
+        }
+        return 0;
+    },
+
+    hasThiefMasteryAmulet: function(equipmentObj) {
+        if (!equipmentObj || !equipmentObj.amulet || !this.state.inventory) return false;
+        const item = this.state.inventory[equipmentObj.amulet];
+        return !!(item && ITEMS[item.itemId]?.thiefThrowPassive);
     },
 
     getHiddenValleyReturnFee: function() {
@@ -11153,10 +11812,22 @@ else if (type === 'skill-wizard') color = 'c-skill-wizard';
 
         // 4. 智慧穿戴邏輯
         if (targetTurn === 1) {
-            // === 【1 轉初生】：槽位必定全空，自動為玩家裝備至 badge1 ===
             if (!equippedSlot) {
-                this.state.equipment.badge1 = badgeKey;
-                this.logSystem(`你已獲得轉生專屬【${upgradeData.name}】，並自動配戴至徽章欄位！`, 'reward');
+                const maxUnlocked = Math.min(5, Math.max(1, this.state.unlockedBadgeSlots || 1));
+                let emptySlot = null;
+                for (let i = 1; i <= maxUnlocked; i++) {
+                    const s = `badge${i}`;
+                    if (!this.state.equipment[s] || !this.state.inventory[this.state.equipment[s]]) {
+                        emptySlot = s;
+                        break;
+                    }
+                }
+                if (emptySlot) {
+                    this.state.equipment[emptySlot] = badgeKey;
+                    this.logSystem(`你已獲得轉生專屬【${upgradeData.name}】，並自動配戴至徽章欄位！`, 'reward');
+                } else {
+                    this.logSystem(`你已獲得轉生專屬【${upgradeData.name}】！徽章欄位已滿，可至徽章分頁手動替換。`, 'reward');
+                }
             } else {
                 this.logSystem(`你身上的【${upgradeData.name}】綻放出耀眼神光！`, 'reward');
             }
@@ -11780,16 +12451,24 @@ else if (type === 'skill-wizard') color = 'c-skill-wizard';
             return;
         }
         if (mapId === 'talking_island_dungeon_2f' && this.state.currentMap !== 'talking_island_dungeon_2f') {
-            if (this.getItemCount('gold_key') < 1) {
-                let mapSel = document.getElementById('map-select');
-                if (mapSel) mapSel.value = this.state.currentMap;
-                this.showBadgeNoticeModal('說話之島地監 2F 的入口被魔力封鎖，需要使用【金鑰匙】方可進入！');
-                this.logSystem('進入說話之島地監 2F 失敗：需要 1 支金鑰匙。', 'danger');
-                return;
+            const now = Date.now();
+            if (now < (this.state.tiDungeon2fUnlockUntil || 0)) {
+                const remainMin = Math.max(1, Math.ceil((this.state.tiDungeon2fUnlockUntil - now) / 60000));
+                this.logSystem(`利用剩餘解除封印時間進入說話之島地監 2F（剩餘約 ${remainMin} 分鐘）。`, 'info');
+            } else {
+                if (this.getItemCount('gold_key') < 1) {
+                    let mapSel = document.getElementById('map-select');
+                    if (mapSel) mapSel.value = this.state.currentMap;
+                    this.showBadgeNoticeModal('無法進入說話之島地監 2F', '說話之島地監 2F 的入口被魔力封印，使用 1 支【金鑰匙】可暫時解除封印 10 分鐘！');
+                    this.logSystem('進入說話之島地監 2F 失敗：需要 1 支金鑰匙。', 'danger');
+                    return;
+                }
+                this.removeItemById('gold_key', 1);
+                this.state.tiDungeon2fUnlockUntil = now + 10 * 60 * 1000;
+                this.logSystem('消耗 1 支【金鑰匙】，暫時解除了說話之島地監 2F 的 封印 10 分鐘！', 'reward');
+                this.renderInventory();
+                this.updateUI();
             }
-            this.removeItemById('gold_key', 1);
-            this.logSystem('使用 1 支【金鑰匙】，暫時解除說話之島地監 2F 的入口封印。', 'reward');
-            this.renderInventory();
         }
         if (!this.isTowerMapUnlocked(mapId)) {
             let mapSel = document.getElementById('map-select');
@@ -11898,6 +12577,33 @@ else if (type === 'skill-wizard') color = 'c-skill-wizard';
             monsterClone = this.applyReincarnationBossOverride(monsterClone);
         }
 
+        if (monsterClone.isDoppelganger) {
+            const mimicClasses = ['knight', 'elf', 'wizard', 'dark_elf'];
+            const pickedClass = mimicClasses[Math.floor(Math.random() * mimicClasses.length)];
+            monsterClone.mimicClass = pickedClass;
+            if (pickedClass === 'knight') {
+                monsterClone.hp += 250;
+                monsterClone.ac = (monsterClone.ac || 0) - 10;
+                monsterClone.dr = (monsterClone.dr || 0) + 5;
+                monsterClone.spawnMsg = `${monsterClone.name} 身體扭曲變形，幻化成了【騎士】的姿態！`;
+            } else if (pickedClass === 'elf') {
+                monsterClone.er = Math.max(monsterClone.er || 0, 15);
+                monsterClone.hitBonus = (monsterClone.hitBonus || 0) + 20;
+                monsterClone.ranged = true;
+                monsterClone.spawnMsg = `${monsterClone.name} 身體扭曲變形，幻化成了【妖精】的姿態！`;
+            } else if (pickedClass === 'wizard') {
+                monsterClone.mr = (monsterClone.mr || 0) + 15;
+                monsterClone.magicProfile = { text: `${monsterClone.name} 吟唱咒文射出冰錐`, dice: '2d10+50', chance: 0.45, element: 'water' };
+                monsterClone.lastHealAt = 0;
+                monsterClone.spawnMsg = `${monsterClone.name} 身體扭曲變形，幻化成了【法師】的姿態！`;
+            } else {
+                monsterClone.mr = (monsterClone.mr || 0) - 10;
+                monsterClone.atkSpeed = Math.max(700, Math.floor((monsterClone.atkSpeed || 1500) * 0.70));
+                monsterClone.critChance = 0.15;
+                monsterClone.spawnMsg = `${monsterClone.name} 身體扭曲變形，幻化成了【黑暗妖精】的姿態！`;
+            }
+        }
+
         monsterClone.uid = 'boss';
         monsterClone.maxHp = monsterClone.hp;
         this.state.battleBoss = monsterClone;
@@ -11913,6 +12619,29 @@ else if (type === 'skill-wizard') color = 'c-skill-wizard';
         }
         this.state.zombieTick = 0;
         this.state.monsterSpecialTick = 0;
+       if (monsterClone.selfDestructSec > 0) {
+            this.logCombat(`🌺 ${monsterClone.name} 急速凝聚不穩定的火元素，將於 ${monsterClone.selfDestructSec} 秒後自爆！`, 'warn');
+        }
+        if (monsterClone.id === 'bf_shaski_gale') {
+            for (let i = 1; i <= 2; i++) {
+                this.spawnBattleMinion({
+                    id: 'bf_dark_elmor_general_guard', name: `暗黑艾爾摩將軍(親衛${i})`, level: 60,
+                    hp: Math.floor(2800 * 1.25), ac: -56, exp: 1200, atkSpeed: 1500,
+                    dice: '7d12+22', hitBonus: 24, dmgMult: 1.25, adena: [300, 500], isUndead: true
+                });
+            }
+            this.logCombat(`⚔️【國之勇將】兩名強化暗黑艾爾摩將軍衛護著【疾風的夏斯奇】現身！`, 'danger');
+        } else if (monsterClone.id === 'bf_shaski_storm') {
+            for (let i = 1; i <= 2; i++) {
+                this.spawnBattleMinion({
+                    id: 'bf_dark_elmor_mage_guard', name: `暗黑艾爾摩法師(親衛${i})`, level: 58,
+                    hp: Math.floor(1850 * 1.25), ac: -48, mr: 85, exp: 1100, atkSpeed: 1800,
+                    dice: '6d10+18', hitBonus: 20, dmgMult: 1.25, adena: [280, 460], isUndead: true,
+                    magicElement: 'water'
+                });
+            }
+            this.logCombat(`❄️【國之智將】兩名強化暗黑艾爾摩法師護衛著【狂風的夏斯奇】現身！`, 'danger');
+        }
         
         let availSpells = this.getAvailableSpells();
         if (selected.name === '史巴托' && availSpells.includes('detection') && this.state.level >= this.getSpellRequiredLevel('detection')) {
@@ -11963,6 +12692,27 @@ else if (type === 'skill-wizard') color = 'c-skill-wizard';
             this.state.battleMinions.forEach(m => { if (m && m.hp > 0) list.push(m); });
         }
         return list;
+    },
+
+    getBossLostHpPassiveState: function(monster) {
+        if (!monster || !monster.lostHpPassive || !monster.maxHp) return { stacks: 0, dmgMult: 1, drBonus: 0 };
+        const p = monster.lostHpPassive;
+        const lostRatio = Math.max(0, 1 - (monster.hp / monster.maxHp));
+        const stacks = Math.min(4, Math.floor(lostRatio / (p.stepPct || 0.20)));
+        return {
+            stacks,
+            dmgMult: 1 + stacks * (p.dmgPctPerStack || 0),
+            drBonus: stacks * (p.drPerStack || 0)
+        };
+    },
+
+    applyMonsterPassiveDamageMitigation: function(monster, dmg) {
+        let out = dmg;
+        if (monster && monster.dr > 0) out = Math.max(1, out - monster.dr);
+        if (monster && monster.dmgReducePct > 0) out = Math.max(1, Math.floor(out * (1 - monster.dmgReducePct)));
+        const { drBonus } = this.getBossLostHpPassiveState(monster);
+        if (drBonus > 0) out = Math.max(1, Math.floor(out - drBonus));
+        return out;
     },
 
     // 通用隨從減傷光環（場上任一存活隨從帶有 dmgReductionAura 時生效，取最高值）
@@ -12226,7 +12976,12 @@ else if (type === 'skill-wizard') color = 'c-skill-wizard';
         if(roll === 1) isHit = false;
         else if(roll === 20) { isHit = true; isCrit = true; }
         else if(roll + this.getMeleeHit() + (this.state.buffs.de_armor_break && isDarkElfBossMelee ? 15 : 0) + (this.state.level - this.state.targetMonster.level) >= 10 - tAc) isHit = true;
-        if(!isHit && roll !== 1 && Math.random() < 0.25) isGraze = true;
+       if(!isHit && roll !== 1 && Math.random() < 0.25) isGraze = true;
+        if((isHit || isGraze) && (this.state.targetMonster.er || 0) > 0 && Math.random() * 100 < this.state.targetMonster.er) {
+            isHit = false; isGraze = false; isCrit = false;
+            this.logCombat(`${this.state.targetMonster.name} 的虛幻身形飄忽不定，閃避了你的攻擊！`);
+            return;
+        }
         if((isHit || isGraze) && this.state.buffs.aranea_web > 0 && Math.random() < 0.25) {
             isHit = false; isGraze = false; isCrit = false;
             this.logCombat(`【天羅地網】黏稠的蛛絲纏住身軀，導致你攻擊失手！`, 'danger');
@@ -12245,13 +13000,12 @@ else if (type === 'skill-wizard') color = 'c-skill-wizard';
             if (isCrit && this.state.classId === 'dark_elf' && ['claw','dual_blade'].includes(weaponClass)) dDmg = Math.floor(dDmg * (this.state.buffs.de_double_break && isDarkElfBossMelee && weaponClass === 'claw' ? 1.8 : 1.5));
             if (isCrit) dDmg = Math.floor(dDmg * (1 + (this.getSetBonuses().critDmg || 0)));
             let bonusUndead = 0;
-            if (wDef && wDef.isUndeadSlayer && (this.state.targetMonster.isUndead || this.state.targetMonster.isWerewolf)) {
-                bonusUndead = Math.floor(Math.random() * 4) + 3; 
-            }
-            let quiverKey = this.state.equipment.quiver;
-            let qDef = quiverKey && this.state.inventory[quiverKey] ? ITEMS[this.state.inventory[quiverKey].itemId] : null;
+            const tMon = this.state.targetMonster;
+            const quiverKey = this.state.equipment.quiver;
+            const qDef = quiverKey && this.state.inventory[quiverKey] ? ITEMS[this.state.inventory[quiverKey].itemId] : null;
+            const activeMat = weaponClass === 'bow' ? (qDef?.material || null) : (wDef?.material || (wDef?.isUndeadSlayer ? 'silver' : null));
+            bonusUndead = this.getMaterialBonusDmg(activeMat, tMon);
             let rangedPierceDr = weaponClass === 'bow' && this.state.buffs.elf_storm_shot ? 2 : 0;
-            if (weaponClass === 'bow' && qDef && qDef.undeadBonus && (this.state.targetMonster.isUndead || this.state.targetMonster.isWerewolf)) bonusUndead += Math.floor(Math.random() * 4) + 3;
             dmg = Math.max(1, dDmg + this.getMeleeDmg() + bonusUndead + rangedPierceDr);
             if (isGraze) dmg = Math.max(1, Math.floor((getDiceMax(dice) + Math.max(0, this.getMeleeDmg()) + rangedPierceDr) * 0.3));
             let cls = this.getClassDef();
@@ -12308,8 +13062,17 @@ else if (type === 'skill-wizard') color = 'c-skill-wizard';
                 this.state.targetMonster.hp -= fireDmg;
                 this.logCombat(`【烈焰之魂】近戰命中引燃火焰，追加 ${fireDmg} 點魔法傷害。`, 'skill-elf');
             }
+            let thiefBonus = 0;
+            if (this.hasThiefMasteryAmulet(this.state.equipment) && (this.state.adena || 0) >= 5) {
+                this.state.adena -= 5;
+                thiefBonus = 15;
+            }
+            const badgeDmgPct = this.getEquippedBadgeBonuses?.().dmgPct || 0;
+            if (badgeDmgPct > 0) dmg = Math.max(1, Math.floor(dmg * (1 + badgeDmgPct)));
+            dmg = this.applyMonsterPassiveDamageMitigation(this.state.targetMonster, Math.max(1, Math.floor(dmg * this.getEnemyMinionDamageMultiplier())));
             let actionText = weaponClass === 'bow' ? '射出一箭命中了' : (['claw','dual_blade'].includes(weaponClass) ? '迅速撕裂了' : '命中了');
-            this.logCombat(`你${isGraze ? '擦傷了' : actionText} ${this.state.targetMonster.name} 造成 ${dmg} 點傷害${isCrit?' (爆擊！)':''}${doubleBreakTriggered?' (破防！)':''}${bonusUndead > 0 ? ` (弱點加成 +${bonusUndead})` : ''}。`, 'hit');
+            let thiefTag = thiefBonus > 0 ? `(+${thiefBonus})` : '';
+            this.logCombat(`你${isGraze ? '擦傷了' : actionText} ${this.state.targetMonster.name} 造成 ${dmg}${thiefTag} 點傷害${isCrit?' (爆擊！)':''}${doubleBreakTriggered?' (破防！)':''}${bonusUndead > 0 ? ` (弱點加成 +${bonusUndead})` : ''}。`, 'hit');
             
             if (wpn && wpn.itemId === 'staff_mana') {
                 let mpDrain = this.rollManaStaffDrain(wpn.enchant);
@@ -12335,10 +13098,8 @@ else if (type === 'skill-wizard') color = 'c-skill-wizard';
             }
             intBonusDmg = Math.floor(intBonusDmg);
 
-            // 智力發動率加成計算（基礎 3%，每點智力+0.1%，上限 9%）
             let procRate = 3 + Math.min(6, Math.max(0, (currentInt - 10) * 0.1));
 
-            // 死騎烈炎劍
             if (wpn && wpn.itemId === 'sword_dk_fire' && Math.random() * 100 < procRate) {
                 let sp = SPELLS['fire_arrow'];
                 if (sp) {
@@ -12348,7 +13109,6 @@ else if (type === 'skill-wizard') color = 'c-skill-wizard';
                 }
             }
 
-            // 精銳黑騎士隊長之劍
             if (wpn && wpn.itemId === 'sword_black_captain' && Math.random() * 100 < procRate) {
                 let sp = SPELLS['earth_captain'] || SPELLS['earth'];
                 if (sp) {
@@ -12358,7 +13118,6 @@ else if (type === 'skill-wizard') color = 'c-skill-wizard';
                 }
             }
 
-            // 巴風特魔杖
             if (wpn && wpn.itemId === 'staff_baphomet') {
                 let baphoChance = 8 + Math.min(5, Math.floor((Number(wpn.enchant) || 0) / 2));
                 if (Math.random() * 100 < baphoChance) {
@@ -12370,16 +13129,10 @@ else if (type === 'skill-wizard') color = 'c-skill-wizard';
                     }
                 }
             }
-        } else this.logCombat(weaponClass === 'bow' ? `你的箭矢被 ${this.state.targetMonster.name} 閃過。` : `你的攻擊未命中 ${this.state.targetMonster.name}。`);
-
-        if(isHit || isGraze) {
-            const badgeDmgPct = this.getEquippedBadgeBonuses?.().dmgPct || 0;
-            if (badgeDmgPct > 0) dmg = Math.max(1, Math.floor(dmg * (1 + badgeDmgPct)));
-            dmg = Math.max(1, Math.floor(dmg * this.getEnemyMinionDamageMultiplier()));
-            this.state.targetMonster.hp -= dmg;
+            this.state.targetMonster.hp -= (dmg + thiefBonus);
             this.updateMonsterHpBar();
-            if(this.state.targetMonster.hp <= 0) this.monsterDied();
-        }
+            if (this.state.targetMonster.hp <= 0) this.monsterDied();
+        } else this.logCombat(weaponClass === 'bow' ? `你的箭矢被 ${this.state.targetMonster.name} 閃過。` : `你的攻擊未命中 ${this.state.targetMonster.name}。`);
     },
 
     playerMagicAttack: function() {
@@ -12518,8 +13271,13 @@ else if (type === 'skill-wizard') color = 'c-skill-wizard';
                     finalDmg *= 4;
                     this.logCombat(`法術暴擊！${spell.name} 觸發核爆斬殺。`, 'magic');
                 }
-                totalDmg += finalDmg;
-                this.logCombat(`施放了 ${spell.name}，造成 ${finalDmg} 點傷害。`, 'magic');
+                let thiefMagicBonus = 0;
+                if (i === 0 && this.hasThiefMasteryAmulet(this.state.equipment) && (this.state.adena || 0) >= 5) {
+                    this.state.adena -= 5;
+                    thiefMagicBonus = 15;
+                }
+                totalDmg += finalDmg + thiefMagicBonus;
+                this.logCombat(`施放了 ${spell.name}，造成 ${finalDmg}${thiefMagicBonus > 0 ? `(+${thiefMagicBonus})` : ''} 點傷害。`, 'magic');
             }
             
             if(spell.healDice) {
@@ -12767,8 +13525,7 @@ else if (type === 'skill-wizard') color = 'c-skill-wizard';
             if (m.debuffs?.sleep > 0 || (m.stunUntil && Date.now() < m.stunUntil) || this.state.hp <= 0) return;
             const dmgMult = m.dmgMult || 1;
 
-            if (m.id === 'spato_warrior') {
-                // 物理攻擊 ＋ 機率衝暈（受 6 秒免控保護窗限制）
+           if (m.id === 'spato_warrior') {
                 const roll = rollDice('1d20');
                 const hit = roll === 20 || (roll !== 1 && roll + (m.hitBonus || 18) + (m.level - this.state.level) >= 10 - this.getAC());
                 if (hit && Math.random() * 100 > this.getER()) {
@@ -12787,7 +13544,6 @@ else if (type === 'skill-wizard') color = 'c-skill-wizard';
                     this.logCombat(` ${m.name} 的攻擊被你迴避！`);
                 }
             } else if (m.id === 'spato_mage') {
-                // 治療冷卻（10 秒）優先治療血量比例最低的己方單位
                 if (now - (m.lastHealAt || 0) >= 6000) {
                     const allies = this.getAllLiveEnemies().filter(a => a.hp < a.maxHp);
                     if (allies.length > 0) {
@@ -12801,7 +13557,6 @@ else if (type === 'skill-wizard') color = 'c-skill-wizard';
                         return;
                     }
                 }
-                // 寒冰箭 or 冰矛圍籬（凍結，受 6 秒免控保護窗限制）
                 if (Math.random() < 0.35) {
                     const dmg = this.takeMagicDmg(Math.floor((rollDice('3d10') + 400) * dmgMult));
                     this.logCombat(`❄️ ${m.name} 施展冰矛圍籬，對你造成 ${dmg} 點魔法傷害！`, 'danger');
@@ -12816,6 +13571,70 @@ else if (type === 'skill-wizard') color = 'c-skill-wizard';
                     this.logCombat(`❄️ ${m.name} 施展寒冰箭，對你造成 ${dmg} 點魔法傷害！`, 'danger');
                     this.checkPlayerDeath();
                 }
+            } else if (m.id === 'bf_dark_elmor_mage_guard') {
+                const dmg = this.takeElementalDmg(Math.floor((rollDice('2d10') + 44) * dmgMult), 'water');
+                this.logCombat(`❄️ ${m.name} 吟唱極寒冰錐，對你造成 ${dmg} 點水屬性傷害！`, 'danger');
+                this.checkPlayerDeath();
+            } else if (m.id === 'mf_dopple_boss_clone') {
+                const r = Math.random();
+                if (r < 0.32) {
+                    const baseFire = Math.floor((rollDice('3d10') + 250) * 0.5);
+                    const pDmg = this.takeElementalDmg(baseFire, 'fire');
+                    const comp = (this.state.level >= 30 && this.getActiveCompanion) ? this.getActiveCompanion() : null;
+                    if (comp && comp.hp > 0) this.takeCompanionElementalDmg(comp, Math.floor(baseFire * 0.85), 'fire');
+                    this.logCombat(`🔥 ${m.name} 施放弱化【火風暴】，對你造成 ${pDmg} 點火屬性傷害！`, 'danger');
+                    this.checkPlayerDeath();
+                } else if (r < 0.60) {
+                    const baseIce = Math.floor((rollDice('4d8') + 130) * 0.5);
+                    const pDmg = this.takeElementalDmg(baseIce, 'water');
+                    this.state.buffs.ice_slow = Math.max(this.state.buffs.ice_slow || 0, 6);
+                    const comp = (this.state.level >= 30 && this.getActiveCompanion) ? this.getActiveCompanion() : null;
+                    if (comp && comp.hp > 0) {
+                        this.takeCompanionElementalDmg(comp, Math.floor(baseIce * 0.85), 'water');
+                        comp.buffs = comp.buffs || {};
+                        comp.buffs.ice_slow = Math.max(comp.buffs.ice_slow || 0, 6);
+                    }
+                    this.logCombat(`❄️ ${m.name} 施放弱化【冰雪暴】，造成 ${pDmg} 點水屬性傷害並降低攻速！`, 'danger');
+                    needUpdate = true; this.checkPlayerDeath();
+                } else {
+                    const roll = rollDice('1d20');
+                    const hit = roll === 20 || (roll !== 1 && roll + (m.hitBonus || 20) + ((m.level || 54) - this.state.level) >= 10 - this.getAC());
+                    if (hit && Math.random() * 100 > this.getER()) {
+                        const raw = Math.floor((rollDice('7d10') + 60) * 0.5);
+                        let dmg = Math.max(1, raw - this.getDamageReduction());
+                        if (this.state.buffs.immune_to_harm) dmg = Math.max(1, Math.floor(dmg * 0.7));
+                        this.state.hp -= dmg;
+                        this.logCombat(`${m.name} 揮劍斬擊，造成 ${dmg} 點傷害！`, 'danger');
+                        this.checkPlayerDeath();
+                    } else {
+                        this.logCombat(`${m.name} 的攻擊被你閃避！`);
+                    }
+                }
+            } else if (m.id === 'demon_shadow_minion') {
+                const comp = (this.state.level >= 30 && this.getActiveCompanion) ? this.getActiveCompanion() : null;
+                const hitComp = !!(comp && comp.hp > 0 && Math.random() < 0.4);
+                if (hitComp) {
+                    const gear = this.getCompanionGearStats ? this.getCompanionGearStats(comp) : { dr: 0 };
+                    let cDmg = Math.max(1, rollDice('6d10') + 20 - (gear.dr || 0));
+                    comp.hp = Math.max(0, (comp.hp || 0) - cDmg);
+                    this.logCombat(`👥 ${m.name} 突襲隊友 ${comp.name}，造成 ${cDmg} 點傷害！`, 'danger');
+                    if (comp.hp <= 0) this.takeCompanionMagicDmg(comp, 1, 1);
+                    else this.renderCompanionStatus();
+                } else {
+                    const roll = rollDice('1d20');
+                    const hit = roll === 20 || (roll !== 1 && roll + (m.hitBonus || 26) + ((m.level || 75) - this.state.level) >= 10 - this.getAC());
+                    if (hit && Math.random() * 100 > this.getER()) {
+                        let dmg = Math.max(1, rollDice('6d10') + 20 - this.getDamageReduction());
+                        if (this.state.buffs.immune_to_harm) dmg = Math.max(1, Math.floor(dmg * 0.7));
+                        if (this.state.buffs.demon_deal_vuln > 0) dmg = Math.floor(dmg * 1.3);
+                        this.state.hp -= dmg;
+                        const pctDmg = this.takeMagicDmg(Math.max(1, Math.floor(this.state.maxHp * 0.03)));
+                        this.logCombat(`👥 ${m.name} 突襲你造成 ${dmg} 點傷害，並附帶 ${pctDmg} 點惡魔邪力傷害！`, 'danger');
+                        this.checkPlayerDeath();
+                    } else {
+                        this.logCombat(`👥 ${m.name} 的攻擊被你閃避！`);
+                    }
+                }
             } else {
                 const roll = rollDice('1d20');
                 const hit = roll === 20 || (roll !== 1 && roll + (m.hitBonus || 8) + ((m.level || 30) - this.state.level) >= 10 - this.getAC());
@@ -12825,7 +13644,7 @@ else if (type === 'skill-wizard') color = 'c-skill-wizard';
                     let dmg = Math.max(1, raw - this.getDamageReduction());
                     if (this.state.buffs.immune_to_harm) dmg = Math.max(1, Math.floor(dmg * 0.7));
                     this.state.hp -= dmg;
-                    this.logCombat(`${m.name} 咬傷了你，造成 ${dmg} 點傷害！`, 'danger');
+                    this.logCombat(`${m.name} 攻擊了你，造成 ${dmg} 點傷害！`, 'danger');
                     this.checkPlayerDeath();
                 } else {
                     this.logCombat(`${m.name} 的攻擊被你閃避！`);
@@ -12960,105 +13779,270 @@ else if (type === 'skill-wizard') color = 'c-skill-wizard';
             }
         }
         
-                let specialMagic = this.state.targetMonster.magicProfile;
+              const tm = this.state.targetMonster;
+        let specialMagic = tm.magicProfile;
         if (specialMagic && Math.random() < (specialMagic.chance || 0.35)) {
             const targetPetId = this.state.activePet;
             const targetName = monsterTarget === 'pet' ? this.getPetDisplayName(targetPetId) : '你';
-            let magicDmg = monsterTarget === 'pet' ? this.takePetMagicDmg(targetPetId, rollDice(specialMagic.dice || '4d10+10')) : this.takeMagicDmg(rollDice(specialMagic.dice || '4d10+10'), specialMagic.mrIgnoreRate || 0);
-            this.logCombat(`${this.state.targetMonster.name} ${specialMagic.text}，對${targetName}造成 ${magicDmg} 點魔法傷害！`, 'danger');
+            const rawSpell = rollDice(specialMagic.dice || '4d10+10');
+            const elem = specialMagic.element || null;
+            let magicDmg = 0;
+            if (elem) {
+                magicDmg = monsterTarget === 'pet'
+                    ? this.takePetElementalDmg(targetPetId, rawSpell, elem)
+                    : this.takeElementalDmg(rawSpell, elem);
+            } else {
+                magicDmg = monsterTarget === 'pet'
+                    ? this.takePetMagicDmg(targetPetId, rawSpell)
+                    : this.takeMagicDmg(rawSpell, specialMagic.mrIgnoreRate || 0);
+            }
+            const elemNameMap = { fire: '火屬性', water: '水屬性', wind: '風屬性', earth: '地屬性', poison: '毒屬性' };
+            const elemTag = elem ? (elemNameMap[elem] || '') : '';
+            this.logCombat(`${tm.name} ${specialMagic.text}，對${targetName}造成 ${magicDmg} 點${elemTag}魔法傷害！`, 'danger');
+            if (tm.isDemon && monsterTarget === 'player' && this.state.hp > 0) {
+                const extraPctDmg = this.takeMagicDmg(Math.max(1, Math.floor(this.state.maxHp * 0.05)));
+                this.logCombat(`😈 惡魔邪力伴隨技能爆發，額外造成 ${extraPctDmg} 點魔法傷害！`, 'danger');
+            }
             this.updateUI();
             if(this.state.hp <= 0) this.checkPlayerDeath();
             return;
         }
 
-        if (this.state.targetMonster.breaksWeapon && this.canCurrentWeaponBeDamaged() && Math.random() < 0.08) {
+        if (tm.breaksWeapon && this.canCurrentWeaponBeDamaged() && Math.random() < 0.08) {
             this.state.buffs.player_weapon_break = 10;
-            this.logCombat(`${this.state.targetMonster.name} 的堅硬外殼震裂了你的武器，短時間內攻擊力下降！`, 'danger');
+            this.logCombat(`${tm.name} 的堅硬外殼震裂了你的武器，短時間內攻擊力下降！`, 'danger');
         }
 
-        if (this.state.targetMonster.companionProfile && Math.random() < (this.state.targetMonster.companionProfile.chance || 0.45)) {
+        if (tm.companionProfile && Math.random() < (tm.companionProfile.chance || 0.45)) {
             const targetPetId = this.state.activePet;
             const targetName = monsterTarget === 'pet' ? this.getPetDisplayName(targetPetId) : '你';
-            let petDmg = monsterTarget === 'pet' ? this.takePetMagicDmg(targetPetId, rollDice(this.state.targetMonster.companionProfile.dice || '3d10+10')) : this.takeMagicDmg(rollDice(this.state.targetMonster.companionProfile.dice || '3d10+10'), this.state.targetMonster.companionProfile.mrIgnoreRate || 0);
-            this.logCombat(`${this.state.targetMonster.companionProfile.text}，對${targetName}造成 ${petDmg} 點傷害。`, 'danger');
+            let petDmg = monsterTarget === 'pet' ? this.takePetMagicDmg(targetPetId, rollDice(tm.companionProfile.dice || '3d10+10')) : this.takeMagicDmg(rollDice(tm.companionProfile.dice || '3d10+10'), tm.companionProfile.mrIgnoreRate || 0);
+            this.logCombat(`${tm.companionProfile.text}，對${targetName}造成 ${petDmg} 點傷害。`, 'danger');
             this.updateUI();
             if(this.state.hp <= 0) this.checkPlayerDeath();
         }
-        if (monsterTarget === 'pet' && this.monsterAttackPet()) {
-            this.updateUI();
-            return;
+
+        // 狂風的夏斯奇：每第 3 次普攻改為全體風屬性攻擊
+        let forceStormAoe = false;
+        if (tm.id === 'bf_shaski_storm') {
+            tm._atkCounter = (tm._atkCounter || 0) + 1;
+            if (tm._atkCounter % 3 === 0) {
+                forceStormAoe = true;
+                this.logCombat(`🌪️【鋼鐵暴雪】狂風的夏斯奇斬出一道橫掃全場的旋風！`, 'danger');
+            }
         }
-if(Math.random()*100 <= this.getER()) {
-            this.logCombat(`你閃避了 ${this.state.targetMonster.name} 的攻擊！`, 'success');
-            if (this.state.buffs.de_armor_break && this.state.classId === 'dark_elf' && this.state.targetMonster && this.state.targetMonster.isBoss) this.darkElfArmorBreakCounter();
-            return;
-        }
-        
-        let roll = rollDice('1d20');
-        let isHit = false; let isCrit = false;
-        let dbf = this.state.targetMonster.debuffs || {};
-        let darknessPenalty = (dbf.darkness > 0) ? -5 : 0;
-        let diseasePenalty = (dbf.disease > 0) ? -4 : 0;
-        let shieldBashPenalty = (dbf.shield_bash > 0) ? (this.state.targetMonster.isBoss ? -2 : -5) : 0;
-        
-        let monsterLvl = this.state.targetMonster.level;
-        let extraHit = Math.floor(monsterLvl / 2) + Math.floor(monsterLvl / 10) * 2;
-        if (this.state.targetMonster.hitBonus) extraHit += this.state.targetMonster.hitBonus;
-        
-        if(roll === 1) isHit = false;
-        else if(roll === 20) { isHit = true; isCrit = true; }
-        else if(roll + extraHit + darknessPenalty + diseasePenalty + shieldBashPenalty + (this.state.targetMonster.level - this.state.level) >= 10 - this.getAC()) isHit = true;
-        
-        if(isHit) {
-            let parts = this.state.targetMonster.dice.split('+');
+
+        const dbf = tm.debuffs || {};
+        const { dmgMult: bossDmgMult } = this.getBossLostHpPassiveState(tm);
+        const isKnightForm = !!(tm.knightFormUntil && Date.now() < tm.knightFormUntil);
+        const isPhoenixGold = !!(tm.goldPhoenixUntil && Date.now() < tm.goldPhoenixUntil);
+        const isPhoenixNirvana = !!(tm.nirvanaUntil && Date.now() < tm.nirvanaUntil);
+        let extraMod = 1;
+        if (isPhoenixGold) extraMod *= 1.15;
+        if (isPhoenixNirvana) extraMod *= 0.70;
+        const elem = tm.basicAttackElement || null;
+        const elemLabelMap = { fire: '火屬性', water: '水屬性', wind: '風屬性', earth: '地屬性', poison: '毒屬性' };
+        const elemText = elem ? elemLabelMap[elem] : '';
+
+        const calcMonsterBasicRawDmg = (isCrit) => {
+            let parts = tm.dice.split('+');
             let dDmg = isCrit ? parseInt(parts[0].split('d')[1]) : rollDice(parts[0]);
             let baseD = parts[1] ? parseInt(parts[1]) : 0;
             if (dbf.weapon_break > 0) baseD -= 10;
-            
-            const activeComp = this.getActiveCompanion ? this.getActiveCompanion() : null;
-            const compPassive = this.getCompanionSsrPassive(activeComp);
-            let dr = this.getDamageReduction() + (compPassive.playerDrBonus || 0);
-            let dmg = Math.max(1, dDmg + baseD - dr); 
-            if (this.state.buffs.immune_to_harm) {
-                const immuneMult = Math.max(0.5, 0.7 - (compPassive.immuneToHarmBonus || 0));
-                dmg = Math.max(1, Math.floor(dmg * immuneMult));
+            if (isKnightForm) baseD += 30;
+            let raw = Math.max(1, Math.floor((dDmg + baseD) * bossDmgMult * extraMod * (tm.dmgMult || 1)));
+            if (tm.critChance && Math.random() < tm.critChance) raw *= 2;
+            if (tm.lostHpPassive?.critChancePerStack) {
+                const { stacks } = this.getBossLostHpPassiveState(tm);
+                if (stacks > 0 && Math.random() < stacks * tm.lostHpPassive.critChancePerStack) raw *= 2;
             }
-            if (this.state.buffs.knight_reduction_armor && this.state.classId === 'knight' && this.state.hp <= this.state.maxHp * 0.35) dmg = Math.max(1, Math.floor(dmg * 0.6));
-            const guardPetName = this.state.activePet ? this.getPetDisplayName(this.state.activePet) : '';
-            let petGuard = this.getPetGuardReduction(dmg);
-            if (petGuard > 0) {
-                dmg -= petGuard;
-                this.logCombat(`${guardPetName} 擋下了 ${petGuard} 點傷害。`, 'success');
-            }
-            if (this.state.playerTempShield > 0 && this.state.playerTempShieldUntil > Date.now()) {
-                const absorbed = Math.min(dmg, this.state.playerTempShield);
-                if (absorbed > 0) {
-                    dmg -= absorbed;
-                    this.state.playerTempShield -= absorbed;
-                    this.logCombat(`【光之護盾】為你抵銷了 ${absorbed} 點傷害！`, 'skill-elf');
+            return raw;
+        };
+
+        const rollMonsterHit = (targetLevel, targetAc) => {
+            let roll = rollDice('1d20');
+            let darknessPenalty = (dbf.darkness > 0) ? -5 : 0;
+            let diseasePenalty = (dbf.disease > 0) ? -4 : 0;
+            let shieldBashPenalty = (dbf.shield_bash > 0) ? (tm.isBoss ? -2 : -5) : 0;
+            let monsterLvl = tm.level;
+            let extraHit = Math.floor(monsterLvl / 2) + Math.floor(monsterLvl / 10) * 2 + (tm.hitBonus || 0);
+            if (roll === 1) return { isHit: false, isCrit: false };
+            if (roll === 20) return { isHit: true, isCrit: true };
+            const hit = roll + extraHit + darknessPenalty + diseasePenalty + shieldBashPenalty + (monsterLvl - targetLevel) >= 10 - targetAc;
+            return { isHit: hit, isCrit: false };
+        };
+
+        const onMonsterBasicHitPlayer = () => {
+            // 強盜頭目：強取豪奪 & 乾坤一擲
+            if (tm.id === 'giran_bandit_boss' && this.state.hp > 0) {
+                const steal = Math.min(100, this.state.adena || 0);
+                if (steal > 0) {
+                    this.state.adena -= steal;
+                    tm.stolenAdena = (tm.stolenAdena || 0) + steal;
+                    this.logCombat(`💰【強取豪奪】強盜頭目奪走了你 ${steal} 金幣！（目前累計 ${tm.stolenAdena}）`, 'warn');
+                }
+                if ((tm.stolenAdena || 0) >= 1000) {
+                    tm.stolenAdena -= 1000;
+                    this.state.adena = (this.state.adena || 0) + 1000;
+                    const throwDmg = this.takeMagicDmg(rollDice('6d10') + 180);
+                    this.logCombat(`💸【乾坤一擲】強盜頭目砸出大把金幣，造成 ${throwDmg} 點傷害，但你順手把散落的金幣全撿了回來！`, 'danger');
+                    const comp = (this.state.level >= 30 && this.getActiveCompanion) ? this.getActiveCompanion() : null;
+                    if (comp && comp.hp > 0) this.takeCompanionMagicDmg(comp, rollDice('5d10') + 140);
                 }
             }
-            
-            this.state.hp -= dmg;
-            if (this.state.targetMonster?.isReincarnationBoss && this.state.targetMonster.hellfireUntil && Date.now() < this.state.targetMonster.hellfireUntil) {
-                const hfDmg = this.takeMagicDmg(rollDice('3d8+12'));
-                this.logCombat(`🔥 ${this.state.targetMonster.name} 的地獄魔焰隨普攻爆發，額外造成 ${hfDmg} 點火焰傷害！`, 'danger');
+            // 大腳的幽瑪：暴風雪呼嘯期間普攻附帶水屬性傷害
+            if (tm.id === 'oren_bigfoot_yuma' && tm.blizzardHowlUntil && Date.now() < tm.blizzardHowlUntil && this.state.hp > 0) {
+                const wDmg = this.takeElementalDmg(rollDice('4d8') + 60, 'water');
+                this.logCombat(`❄️ 寒氣隨著大腳的幽瑪攻擊迎面襲來，額外造成 ${wDmg} 點水屬性傷害！`, 'danger');
             }
-            this.logCombat(`${this.state.targetMonster.name} 命中了你，造成 ${dmg} 點傷害。`, 'danger');
-            if (this.state.buffs.knight_counter_barrier && this.isKnightTwoHandMeleeStyle() && Math.random() < 0.4) {
-                let counterDmg = Math.max(1, Math.floor(dmg * (1.65 + this.state.level / 250)) + Math.abs(this.getAC()) + Math.floor(this.getMeleeDmg() * 0.5));
-                this.state.targetMonster.hp -= counterDmg;
-                this.logCombat(`【反擊屏障】巨刃架開攻勢，反彈了 ${counterDmg} 點傷害。`, 'skill-knight');
-                this.updateMonsterHpBar();
-                if(this.state.targetMonster.hp <= 0) this.monsterDied();
+            // 惡魔系怪物：普攻命中附帶 3% 最大生命魔法傷害
+            if (tm.isDemon && this.state.hp > 0) {
+                const dPctDmg = this.takeMagicDmg(Math.max(1, Math.floor(this.state.maxHp * 0.03)));
+                this.logCombat(`😈 惡魔邪氣侵蝕，額外造成 ${dPctDmg} 點魔法傷害！`, 'danger');
             }
+            // 惡魔 BOSS：魔影幢幢（30% 機率召喚 2 名惡魔虛影，場上無虛影時觸發）
+            if (tm.id === 'demon' && this.state.hp > 0) {
+                const hasShadows = (this.state.battleMinions || []).some(m => m && m.id === 'demon_shadow_minion' && m.hp > 0);
+                if (!hasShadows && Math.random() < 0.30) {
+                    const expireAt = Date.now() + 5000;
+                    for (let i = 1; i <= 2; i++) {
+                        this.spawnBattleMinion({
+                            id: 'demon_shadow_minion', name: `惡魔虛影${i}`, level: 75,
+                            hp: 2200, ac: -60, mr: 80, exp: 300, atkSpeed: 1200,
+                            dice: '6d10+20', hitBonus: 26, isDemon: true, expireAt, adena: [100, 200]
+                        });
+                    }
+                    this.logCombat(`👥【魔影幢幢】惡魔召出兩道短暫存在的惡魔虛影進行攻擊！`, 'danger');
+                }
+            }
+        };
+
+        const hitPlayer = () => {
+            if (Math.random() * 100 <= this.getER()) {
+                this.logCombat(`你閃避了 ${tm.name} 的攻擊！`, 'success');
+                if (this.state.buffs.de_armor_break && this.state.classId === 'dark_elf' && tm.isBoss) this.darkElfArmorBreakCounter();
+                return;
+            }
+            const { isHit, isCrit } = rollMonsterHit(this.state.level, this.getAC());
+            if (!isHit) {
+                this.logCombat(`${tm.name} 的攻擊未命中。`);
+                return;
+            }
+            let raw = calcMonsterBasicRawDmg(isCrit);
+            let dmg = 0;
+            if (elem) {
+                dmg = this.takeElementalDmg(raw, elem);
+                this.logCombat(`${tm.name} 命中了你，造成 ${dmg} 點${elemText}傷害。`, 'danger');
+            } else {
+                const activeComp = this.getActiveCompanion ? this.getActiveCompanion() : null;
+                const compPassive = this.getCompanionSsrPassive(activeComp);
+                let dr = this.getDamageReduction() + (compPassive.playerDrBonus || 0);
+                dmg = Math.max(1, raw - dr);
+                if (this.state.buffs.immune_to_harm) {
+                    const immuneMult = Math.max(0.5, 0.7 - (compPassive.immuneToHarmBonus || 0));
+                    dmg = Math.max(1, Math.floor(dmg * immuneMult));
+                }
+                if (this.state.buffs.knight_reduction_armor && this.state.classId === 'knight' && this.state.hp <= this.state.maxHp * 0.35) dmg = Math.max(1, Math.floor(dmg * 0.6));
+                if (this.state.buffs.demon_deal_vuln > 0) dmg = Math.floor(dmg * 1.3);
+                const guardPetName = this.state.activePet ? this.getPetDisplayName(this.state.activePet) : '';
+                let petGuard = this.getPetGuardReduction(dmg);
+                if (petGuard > 0) {
+                    dmg -= petGuard;
+                    this.logCombat(`${guardPetName} 擋下了 ${petGuard} 點傷害。`, 'success');
+                }
+                if (this.state.playerTempShield > 0 && this.state.playerTempShieldUntil > Date.now()) {
+                    const absorbed = Math.min(dmg, this.state.playerTempShield);
+                    if (absorbed > 0) {
+                        dmg -= absorbed;
+                        this.state.playerTempShield -= absorbed;
+                        this.logCombat(`【光之護盾】為你抵銷了 ${absorbed} 點傷害！`, 'skill-elf');
+                    }
+                }
+                this.state.hp -= dmg;
+                if (tm.isReincarnationBoss && tm.hellfireUntil && Date.now() < tm.hellfireUntil) {
+                    const hfDmg = this.takeMagicDmg(rollDice('3d8+12'));
+                    this.logCombat(`🔥 ${tm.name} 的地獄魔焰隨普攻爆發，額外造成 ${hfDmg} 點火焰傷害！`, 'danger');
+                }
+                this.logCombat(`${tm.name} 命中了你，造成 ${dmg} 點傷害。`, 'danger');
+                if (this.state.buffs.knight_counter_barrier && this.isKnightTwoHandMeleeStyle() && Math.random() < 0.4) {
+                    let counterDmg = this.applyMonsterPassiveDamageMitigation(tm, Math.max(1, Math.floor(dmg * (1.65 + this.state.level / 250)) + Math.abs(this.getAC()) + Math.floor(this.getMeleeDmg() * 0.5)));
+                    tm.hp -= counterDmg;
+                    this.logCombat(`【反擊屏障】巨刃架開攻勢，反彈了 ${counterDmg} 點傷害。`, 'skill-knight');
+                    this.updateMonsterHpBar();
+                    if (tm.hp <= 0) this.monsterDied();
+                }
+            }
+            onMonsterBasicHitPlayer();
             this.updateUI();
-            
-            if(this.state.hp <= 0) this.checkPlayerDeath();
-        } else {
-            this.logCombat(`${this.state.targetMonster.name} 的攻擊未命中。`);
+            if (this.state.hp <= 0) this.checkPlayerDeath();
+        };
+
+        const hitCompanion = () => {
+            const comp = (this.state.level >= 30 && this.getActiveCompanion) ? this.getActiveCompanion() : null;
+            if (!comp || (comp.hp || 0) <= 0) return;
+            const summary = this.getCompanionCombatSummary ? this.getCompanionCombatSummary(comp) : { ac: 10, er: 0 };
+            if (Math.random() * 100 <= (summary.er || 0)) {
+                this.logCombat(`${comp.name} 閃避了 ${tm.name} 的攻擊！`, 'success');
+                return;
+            }
+            const compLv = this.getCompanionLevel ? this.getCompanionLevel(comp) : 30;
+            const { isHit, isCrit } = rollMonsterHit(compLv, summary.ac);
+            if (!isHit) {
+                this.logCombat(`${tm.name} 對 ${comp.name} 的攻擊未命中。`);
+                return;
+            }
+            let raw = calcMonsterBasicRawDmg(isCrit);
+            let dmg = 0;
+            if (elem) {
+                dmg = this.takeCompanionElementalDmg(comp, raw, elem);
+                this.logCombat(`${tm.name} 命中了隊友 ${comp.name}，造成 ${dmg} 點${elemText}傷害！`, 'danger');
+            } else {
+                const gear = this.getCompanionGearStats ? this.getCompanionGearStats(comp) : { dr: 0 };
+                dmg = Math.max(1, raw - (gear.dr || 0));
+                if (comp.buffs?.immune_to_harm) dmg = Math.max(1, Math.floor(dmg * 0.7));
+                if (comp.buffs?.demon_deal_vuln > 0) dmg = Math.floor(dmg * 1.3);
+                comp.hp = Math.max(0, (comp.hp || 0) - dmg);
+                this.logCombat(`${tm.name} 命中了隊友 ${comp.name}，造成 ${dmg} 點傷害！`, 'danger');
+                if (comp.hp <= 0) this.takeCompanionMagicDmg(comp, 1, 1);
+                else this.renderCompanionStatus();
+            }
+        };
+
+        const hitPet = () => {
+            const petId = this.state.activePet;
+            const active = this.getActivePetData();
+            if (!active || !this.isPetAlive(petId)) return false;
+            const { isHit, isCrit } = rollMonsterHit(active.data.level, this.getPetAC(petId));
+            if (!isHit) {
+                this.logCombat(`${tm.name} 攻擊 ${this.getPetDisplayName(petId)}，但沒有命中。`);
+                return true;
+            }
+            let raw = calcMonsterBasicRawDmg(isCrit);
+            let dmg = elem ? this.takePetElementalDmg(petId, raw, elem) : Math.max(1, raw - (active.data.evolved ? 2 : 0));
+            if (!elem) {
+                active.data.hp = Math.max(0, active.data.hp - dmg);
+                if (active.data.hp <= 0) this.killPet(petId, '承受怪物攻擊。');
+                else this.renderPets();
+            }
+            this.logCombat(`${tm.name} 命中了 ${this.getPetDisplayName(petId)}，造成 ${dmg} 點${elemText}傷害。`, 'danger');
+            return true;
+        };
+
+        if (tm.basicAttackAoe || forceStormAoe) {
+            hitPlayer();
+            if (this.state.hp > 0 && tm.hp > 0) hitCompanion();
+            if (this.state.hp > 0 && tm.hp > 0) hitPet();
+            this.updateUI();
+            return;
         }
+
+        if (monsterTarget === 'pet' && hitPet()) {
+            this.updateUI();
+            return;
+        }
+        hitPlayer();
     },
+
     rollManaStaffDrain: function(enchant) {
         let bonus = Math.max(0, Number(enchant) || 0);
         let table = [];
@@ -13109,7 +14093,6 @@ if(Math.random()*100 <= this.getER()) {
         if (!forceDrop && Math.random() * 100 >= dropRate) return false;
 
         let def = ITEMS[drop.id];
-        if (def.type === 'badge' && (this.state.rebornCount || 0) < 1) return false;
         if (def.type === 'book' && this.state.spells.includes(def.spellId)) {
             let sell = def.sellPrice || BOOK_SELL_PRICE_OVERRIDES[drop.id] || 100 * Math.pow(SPELLS[def.spellId].level, 2);
             this.state.adena += sell;
@@ -13290,7 +14273,7 @@ if(Math.random()*100 <= this.getER()) {
         }
         if (m.isBoss) {
             let bossConfig = this.getBossDropConfig(m);
-            let bossDrops = (m.drops || []).filter(d => ITEMS[d.id] && !this.isRemovedSystemItem(d.id) && !this.isBossTrashDrop(d.id) && (ITEMS[d.id].type !== 'badge' || (this.state.rebornCount || 0) >= 1));
+            let bossDrops = (m.drops || []).filter(d => ITEMS[d.id] && !this.isRemovedSystemItem(d.id) && !this.isBossTrashDrop(d.id));
             for (let i = 0; i < bossConfig.bonusRolls; i++) {
                 let picked = this.pickWeightedDrop(bossDrops);
                 if (picked && this.awardMonsterDrop(m, picked, true)) bossDropCount++;
@@ -13305,14 +14288,6 @@ if(Math.random()*100 <= this.getER()) {
         
         if (m.id === 'antaras') this.state.antarasDeadUntil = Date.now() + 600000;
         if (m.id === 'hv_cursed_aruba') this.state.hiddenValleyArubaDefeated = true;
-        let baphometReturn = false;
-        if (m.id === 'ti_baphomet' && this.state.currentMap === 'talking_island_dungeon_2f') {
-            baphometReturn = true;
-            this.state.currentMap = 'talking_island_dungeon_1f';
-            let mapSel = document.getElementById('map-select');
-            if (mapSel) mapSel.value = 'talking_island_dungeon_1f';
-            this.logSystem('擊敗巴風特後，遠古的傳送魔法將你送回了說話之島地監 1F。', 'info');
-        }
         let towerUnlockAfter = this.getUnlockedTowerFloor();
         if (towerUnlockAfter > towerUnlockBefore) {
             this.renderMapSelect();
@@ -13501,6 +14476,7 @@ if(Math.random()*100 <= this.getER()) {
         if (this.state.classId === 'elf' && this.state.buffs.elf_dance_of_fire && this.isElfMeleeWeaponStyle()) reduction += 0.10;
         reduction += (this.getEquippedBadgeBonuses?.().atkSpeedBonus || 0);
         if (this.state.buffs.giant_slow > 0) reduction -= 0.20;
+        if (this.state.buffs.ice_slow > 0) reduction -= 0.30;
         reduction = Math.min(0.75, reduction);
         return Math.max(250, Math.round(speed * (1 - reduction)));
     },
@@ -13647,6 +14623,12 @@ if(Math.random()*100 <= this.getER()) {
             this.forceLeaveHiddenValley();
             this.persistActiveTimestamp();
             return { seconds, kills: 0 };
+        }
+        if (this.state.currentMap === 'talking_island_dungeon_2f' && Date.now() >= (this.state.tiDungeon2fUnlockUntil || 0)) {
+            this.state.currentMap = 'talking_island_dungeon_1f';
+            let mapSel = document.getElementById('map-select');
+            if (mapSel) mapSel.value = 'talking_island_dungeon_1f';
+            this.logSystem('說話之島地監 2F 已重新封印，離線進度改以說話之島地監 1F 結算。', 'warn');
         }
         if (!this.isTowerMapUnlocked(this.state.currentMap)) {
             const unlocked = this.getUnlockedTowerFloor();
@@ -13916,6 +14898,12 @@ if(Math.random()*100 <= this.getER()) {
                 }
             }
             
+            if (this.state.sealedBuffs) {
+                for (let sk in this.state.sealedBuffs) {
+                    this.state.sealedBuffs[sk]--;
+                    if (this.state.sealedBuffs[sk] <= 0) delete this.state.sealedBuffs[sk];
+                }
+            }
             for(let key in this.state.buffs) {
                 if(this.state.buffs[key] > 0) {
                     this.state.buffs[key]--;
@@ -13937,10 +14925,26 @@ if(Math.random()*100 <= this.getER()) {
                         if (key === 'aranea_poison') bName = '劇毒噴吐';
                         if (key === 'aranea_web') bName = '天羅地網';
                         if (key === 'giant_slow') bName = '巨人壓殺';
+                        if (key === 'ice_slow') bName = '極寒遲緩';
+                        if (key === 'yuma_weak') bName = '雪怪震懾';
+                        if (key === 'wind_vuln') bName = '壞滅之風';
+                        if (key === 'demon_deal_vuln') bName = '詭詐代價';
+                        if (key === 'demon_brand') bName = '地獄烙印';
+                        if (key === 'buff_seal') {
+                            bName = '魔炎封鎖';
+                            if (this.state.sealedBuffs) {
+                                Object.entries(this.state.sealedBuffs).forEach(([sk, sv]) => {
+                                    if (sv > 0) this.state.buffs[sk] = Math.max(this.state.buffs[sk] || 0, sv);
+                                });
+                                delete this.state.sealedBuffs;
+                                this.calculateMaxHpMp();
+                            }
+                            this.logSystem('✨ 魔炎封鎖結束，你的增益狀態已恢復！', 'reward');
+                        }
                         if (['stun', 'frozen', 'petrified'].includes(key)) {
                             this.grantPlayerCcImmunity(6);
                         }
-                        this.logSystem(`${bName} 狀態消失。`);
+                        if (key !== 'buff_seal') this.logSystem(`${bName} 狀態消失。`);
                         if (key === 'soul_ascension') this.calculateMaxHpMp();
                     }
                 }
@@ -13967,13 +14971,346 @@ if(Math.random()*100 <= this.getER()) {
                 let tm = this.state.targetMonster;
                 let tmId = tm.id;
                 if (this.applyTowerBossSpecialTick(tm, st)) needUpdate = true;
+                // 清理已過期的限時召喚物（幻影分身 12 秒、惡魔虛影 5 秒）
+                if (Array.isArray(this.state.battleMinions) && this.state.battleMinions.length > 0) {
+                    const nowMs = Date.now();
+                    const beforeLen = this.state.battleMinions.length;
+                    this.state.battleMinions = this.state.battleMinions.filter(m => m && m.hp > 0 && (!m.expireAt || nowMs < m.expireAt));
+                    if (this.state.battleMinions.length !== beforeLen) {
+                        if (this.state.targetMonster && this.state.targetMonster.isMinion && !this.state.battleMinions.some(m => m.uid === this.state.targetMonster.uid)) {
+                            this.state.targetMonster = (this.state.battleBoss && this.state.battleBoss.hp > 0) ? this.state.battleBoss : null;
+                        }
+                        this.renderBattleEnemiesUI();
+                    }
+                }
+
+                if (tm.selfDestructSec > 0 && st >= tm.selfDestructSec && tm.hp > 0 && !(tm.debuffs?.sleep > 0)) {
+                    const boomDmg = this.takeElementalDmg(rollDice(tm.selfDestructDice || '6d12+130'), 'fire', { ignoreDodge: true });
+                    this.logCombat(`💥 ${tm.name} 轟然自爆，熾熱火浪對你造成 ${boomDmg} 點火屬性傷害！`, 'danger');
+                    this.recordMonsterKill(this.state.currentMap, tm);
+                    tm.hp = 0;
+                    this.state.battleBoss = null;
+                    this.state.battleMinions = [];
+                    this.state.targetMonster = null;
+                    document.getElementById('target-name').innerText = '尋找目標中...';
+                    document.getElementById('target-name').className = 'c-err font-bold text-2xl mb-4';
+                    document.getElementById('target-hp-container').classList.add('hidden');
+                    this.renderBattleEnemiesUI();
+                    needUpdate = true;
+                    this.checkPlayerDeath();
+                    if (this.state.hp > 0 && this.state.isPlaying) {
+                        setTimeout(() => { if (this.state.isPlaying) this.spawnMonster(); }, this.getNextEncounterDelayMs());
+                    }
+                } else if (tm.regenPer5Sec > 0 && st % 5 === 0 && tm.hp > 0 && tm.hp < tm.maxHp && !(tm.debuffs?.sleep > 0)) {
+                    tm.hp = Math.min(tm.maxHp, tm.hp + tm.regenPer5Sec);
+                    this.logCombat(`💚 ${tm.name} 恢復了 ${tm.regenPer5Sec} 點體力！`, 'danger');
+                    this.updateMonsterHpBar();
+                }
+
+                // 變形怪擬態法師：受傷時機率使用治癒術（6 秒冷卻）
+                if (tm.mimicClass === 'wizard' && tm.hp > 0 && tm.hp < tm.maxHp && !(tm.debuffs?.sleep > 0)) {
+                    const nowMs = Date.now();
+                    if (nowMs - (tm.lastHealAt || 0) >= 6000 && Math.random() < 0.35) {
+                        const healAmt = Math.max(20, Math.floor(tm.maxHp * 0.12));
+                        tm.hp = Math.min(tm.maxHp, tm.hp + healAmt);
+                        tm.lastHealAt = nowMs;
+                        this.logCombat(`💚 ${tm.name}（擬態法師）施展治癒術，恢復 ${healAmt} 點體力！`, 'danger');
+                        this.updateMonsterHpBar();
+                    }
+                }
+
+                if (tm.lostHpPassive && tm.hp > 0) {
+                    const pState = this.getBossLostHpPassiveState(tm);
+                    const prevStacks = tm._lostHpPassiveStacks || 0;
+                    if (pState.stacks > prevStacks) {
+                        tm._lostHpPassiveStacks = pState.stacks;
+                        const parts = [];
+                        if (pState.dmgMult > 1) parts.push(`傷害 +${Math.round((pState.dmgMult - 1) * 100)}%`);
+                        if (pState.drBonus > 0) parts.push(`減免 +${pState.drBonus}`);
+                        if (tm.lostHpPassive.atkSpeedBonusPerStack) parts.push(`攻速 +${Math.round(pState.stacks * tm.lostHpPassive.atkSpeedBonusPerStack * 100)}%`);
+                        if (tm.lostHpPassive.critChancePerStack) parts.push(`暴擊 +${Math.round(pState.stacks * tm.lostHpPassive.critChancePerStack * 100)}%`);
+                        this.logCombat(`💢 ${tm.name} 戰意沸騰！（${parts.join('、')}）`, 'danger');
+                    }
+                }
+
+                // 強盜頭目：重劈斬 & 半血呼叫盜賊
+                if (tmId === 'giran_bandit_boss' && tm.hp > 0 && !(tm.debuffs?.sleep > 0) && !(tm.stunUntil && Date.now() < tm.stunUntil)) {
+                    if (st % 10 === 0) {
+                        this.takeTowerPhysicalDmg(rollDice('6d12') + 230, '強盜頭目掄起大刀發動【重劈斬】');
+                        needUpdate = true;
+                    }
+                    if (!tm._calledRobber && tm.hp <= tm.maxHp * 0.5 && (this.state.battleMinions || []).filter(x => x && x.hp > 0).length < 2) {
+                        tm._calledRobber = true;
+                        this.spawnBattleMinion({
+                            id: 'bandit_minion', name: '盜賊嘍囉', level: 33, hp: 420, ac: -30, exp: 350, atkSpeed: 1600, dice: '4d10+20', hitBonus: 8, adena: [120, 220]
+                        });
+                        this.logCombat(`🔪 強盜頭目吹響口哨，一名【盜賊嘍囉】旋即從草叢跳出！`, 'danger');
+                    }
+                }
+
+                // 變形怪首領：變形騎士（每 25 秒）、火風暴（11 秒）、冰雪暴（14 秒）、幻影分身（半血以下一次）
+                if (tmId === 'mf_dopple_boss' && tm.hp > 0 && !(tm.debuffs?.sleep > 0) && !(tm.stunUntil && Date.now() < tm.stunUntil)) {
+                    if (st % 25 === 0) {
+                        const heal = Math.floor(tm.maxHp * 0.15);
+                        tm.hp = Math.min(tm.maxHp, tm.hp + heal);
+                        tm.knightFormUntil = Date.now() + 10000;
+                        this.logCombat(`⚔️【變形騎士】變形怪首領幻化為騎士，恢復 ${heal} 體力，且10 秒內攻擊傷害 +30、攻速 +20%！`, 'danger');
+                        this.updateMonsterHpBar();
+                    }
+                    if (st % 11 === 0) {
+                        const baseFire = rollDice('5d10') + 110;
+                        const pDmg = this.takeElementalDmg(baseFire, 'fire');
+                        let msg = `🔥【火風暴】變形怪首領召出烈焰風暴，對你造成 ${pDmg} 點火屬性傷害`;
+                        const comp = (this.state.level >= 30 && this.getActiveCompanion) ? this.getActiveCompanion() : null;
+                        if (comp && comp.hp > 0) msg += `、隊友 ${comp.name} 承受 ${this.takeCompanionElementalDmg(comp, Math.floor(baseFire * 0.85), 'fire')} 點`;
+                        const petId = this.state.activePet;
+                        if (petId && this.isPetAlive && this.isPetAlive(petId)) msg += `、寵物承受 ${this.takePetElementalDmg(petId, Math.floor(baseFire * 0.75), 'fire')} 點`;
+                        this.logCombat(msg + '！', 'danger');
+                        needUpdate = true; this.checkPlayerDeath();
+                    }
+                    if (st % 14 === 0 && this.state.hp > 0) {
+                        const baseIce = rollDice('4d8') + 75;
+                        const pDmg = this.takeElementalDmg(baseIce, 'water');
+                        this.state.buffs.ice_slow = 6;
+                        let msg = `❄️【冰雪暴】變形怪首領降下一陣冰雪，對你造成 ${pDmg} 點水屬性傷害`;
+                        const comp = (this.state.level >= 30 && this.getActiveCompanion) ? this.getActiveCompanion() : null;
+                        if (comp && comp.hp > 0) {
+                            msg += `、隊友 ${comp.name} 承受 ${this.takeCompanionElementalDmg(comp, Math.floor(baseIce * 0.85), 'water')} 點`;
+                            comp.buffs = comp.buffs || {};
+                            comp.buffs.ice_slow = 6;
+                        }
+                        const petId = this.state.activePet;
+                        if (petId && this.isPetAlive && this.isPetAlive(petId)) msg += `、寵物承受 ${this.takePetElementalDmg(petId, Math.floor(baseIce * 0.75), 'water')} 點`;
+                        this.logCombat(msg + '，並使我方6秒內攻速降低 30%！', 'danger');
+                        needUpdate = true; this.checkPlayerDeath();
+                    }
+                    if (!tm._summonedClone && tm.hp <= tm.maxHp * 0.5) {
+                        tm._summonedClone = true;
+                        this.spawnBattleMinion({
+                            id: 'mf_dopple_boss_clone', name: '變形怪首領(幻影分身)', level: 54,
+                            hp: 1800, ac: -50, mr: 65, exp: 800, atkSpeed: 1500, dice: '7d10+60', hitBonus: 20,
+                            expireAt: Date.now() + 12000, adena: [300, 500]
+                        });
+                        this.logCombat(`👥【幻影分身】變形怪首領分裂出一道幻影分身，其將存在12秒！`, 'danger');
+                    }
+                }
+
+                // 大腳的幽瑪：雪怪重踏（13 秒）& 暴風雪呼嘯（23 秒）
+                if (tmId === 'oren_bigfoot_yuma' && tm.hp > 0 && !(tm.debuffs?.sleep > 0) && !(tm.stunUntil && Date.now() < tm.stunUntil)) {
+                    if (st % 13 === 0) {
+                        const baseStomp = rollDice('6d10') + 150;
+                        this.takeTowerPhysicalDmg(baseStomp, '🦶【雪怪重踏】大腳的幽瑪重踏地面引發震盪');
+                        this.state.buffs.yuma_weak = 6;
+                        const comp = (this.state.level >= 30 && this.getActiveCompanion) ? this.getActiveCompanion() : null;
+                        if (comp && comp.hp > 0) {
+                            const gear = this.getCompanionGearStats ? this.getCompanionGearStats(comp) : { dr: 0 };
+                            let cDmg = Math.max(1, Math.floor(baseStomp * 0.85) - (gear.dr || 0));
+                            comp.hp = Math.max(0, (comp.hp || 0) - cDmg);
+                            comp.buffs = comp.buffs || {};
+                            comp.buffs.yuma_weak = 6;
+                            if (comp.hp <= 0) this.takeCompanionMagicDmg(comp, 1, 1);
+                        }
+                        this.logCombat(`💢 我方全體受到震懾，接下來 6 秒內物理輸出降低 20%！`, 'danger');
+                        needUpdate = true;
+                    }
+                    if (st % 23 === 0 && this.state.hp > 0) {
+                        const baseBliz = rollDice('6d10') + 150;
+                        const pDmg = this.takeElementalDmg(baseBliz, 'water');
+                        const healAmt = Math.floor(tm.maxHp * 0.10);
+                        tm.hp = Math.min(tm.maxHp, tm.hp + healAmt);
+                        tm.blizzardHowlUntil = Date.now() + 10000;
+                        let msg = `❄️【暴風雪呼嘯】大腳的幽瑪呼嘯著召喚暴雪，對你造成 ${pDmg} 點水屬性傷害`;
+                        const comp = (this.state.level >= 30 && this.getActiveCompanion) ? this.getActiveCompanion() : null;
+                        if (comp && comp.hp > 0) msg += `、隊友 ${comp.name} 承受 ${this.takeCompanionElementalDmg(comp, Math.floor(baseBliz * 0.85), 'water')} 點`;
+                        const petId = this.state.activePet;
+                        if (petId && this.isPetAlive && this.isPetAlive(petId)) msg += `、寵物承受 ${this.takePetElementalDmg(petId, Math.floor(baseBliz * 0.75), 'water')} 點`;
+                        this.logCombat(msg + `，同時恢復 ${healAmt} 點體力，且10 秒內普攻附帶水屬性傷害！`, 'danger');
+                        this.updateMonsterHpBar();
+                        needUpdate = true; this.checkPlayerDeath();
+                    }
+                }
+
+                // 疾風的夏斯奇：疾風連斬（每 12 秒，瞬間 3 次必中普攻）
+                if (tmId === 'bf_shaski_gale' && st % 12 === 0 && tm.hp > 0 && !(tm.debuffs?.sleep > 0) && !(tm.stunUntil && Date.now() < tm.stunUntil)) {
+                    const comp = (this.state.level >= 30 && this.getActiveCompanion) ? this.getActiveCompanion() : null;
+                    const hitComp = !!(comp && comp.hp > 0 && Math.random() < 0.35);
+                    if (hitComp) {
+                        let total = 0;
+                        const gear = this.getCompanionGearStats ? this.getCompanionGearStats(comp) : { dr: 0 };
+                        for (let k = 0; k < 3; k++) {
+                            let d = Math.max(1, rollDice('7d12') + 45 - (gear.dr || 0));
+                            if (comp.buffs?.immune_to_harm) d = Math.max(1, Math.floor(d * 0.7));
+                            total += d;
+                        }
+                        comp.hp = Math.max(0, (comp.hp || 0) - total);
+                        this.logCombat(`⚡【疾風連斬】疾風的夏斯奇瞬間向 ${comp.name} 斬出無法迴避的 3 連擊，共造成 ${total} 點傷害！`, 'danger');
+                        if (comp.hp <= 0) this.takeCompanionMagicDmg(comp, 1, 1);
+                        else this.renderCompanionStatus();
+                    } else {
+                        let total = 0;
+                        for (let k = 0; k < 3; k++) {
+                            let d = Math.max(1, rollDice('7d12') + 45 - this.getDamageReduction());
+                            if (this.state.buffs.immune_to_harm) d = Math.max(1, Math.floor(d * 0.7));
+                            total += d;
+                        }
+                        this.state.hp -= total;
+                        this.logCombat(`⚡【疾風連斬】疾風的夏斯奇瞬間向你斬出無法迴避的 3 連擊，共造成 ${total} 點傷害！`, 'danger');
+                        needUpdate = true; this.checkPlayerDeath();
+                    }
+                }
+
+                // 狂風的夏斯奇：奪命氣息（每 13 秒，單體全額＋其餘 50%＋6 秒風屬性易傷 +10%）
+                if (tmId === 'bf_shaski_storm' && st % 13 === 0 && tm.hp > 0 && !(tm.debuffs?.sleep > 0) && !(tm.stunUntil && Date.now() < tm.stunUntil)) {
+                    const comp = (this.state.level >= 30 && this.getActiveCompanion) ? this.getActiveCompanion() : null;
+                    const primaryIsComp = !!(comp && comp.hp > 0 && Math.random() < 0.35);
+                    const baseBreath = rollDice('5d10') + 220;
+                    const pDmg = this.takeElementalDmg(primaryIsComp ? Math.floor(baseBreath * 0.5) : baseBreath, 'wind');
+                    this.state.buffs.wind_vuln = 6;
+                    let msg = `🌪️【奪命氣息】狂風的夏斯奇如暴風般連續斬擊，對你造成 ${pDmg} 點風屬性傷害`;
+                    if (comp && comp.hp > 0) {
+                        const cDmg = this.takeCompanionElementalDmg(comp, primaryIsComp ? baseBreath : Math.floor(baseBreath * 0.5), 'wind');
+                        comp.buffs = comp.buffs || {};
+                        comp.buffs.wind_vuln = 6;
+                        msg += `、隊友 ${comp.name} 承受 ${cDmg} 點`;
+                    }
+                    const petId = this.state.activePet;
+                    if (petId && this.isPetAlive && this.isPetAlive(petId)) {
+                        msg += `、寵物承受 ${this.takePetElementalDmg(petId, Math.floor(baseBreath * 0.5), 'wind')} 點`;
+                    }
+                    this.logCombat(msg + '，並使我方 6 秒內受到的風屬性傷害 +10%！', 'danger');
+                    needUpdate = true; this.checkPlayerDeath();
+                }
+
+                // 伊弗利特：投擲火矛（每 10 秒）＋ 強化壞物術
+                if (tmId === 'ifrit' && st % 10 === 0 && tm.hp > 0 && !(tm.debuffs?.sleep > 0) && !(tm.stunUntil && Date.now() < tm.stunUntil)) {
+                    const baseSpear = rollDice('7d12') + 220;
+                    const pDmg = this.takeElementalDmg(baseSpear, 'fire');
+                    let msg = `🔥【投擲火矛】伊弗利特擲出熾熱火矛，爆裂時對你造成 ${pDmg} 點火屬性傷害`;
+                    const comp = (this.state.level >= 30 && this.getActiveCompanion) ? this.getActiveCompanion() : null;
+                    if (comp && comp.hp > 0) msg += `、隊友 ${comp.name} 承受 ${this.takeCompanionElementalDmg(comp, Math.floor(baseSpear * 0.85), 'fire')} 點`;
+                    const petId = this.state.activePet;
+                    if (petId && this.isPetAlive && this.isPetAlive(petId)) msg += `、寵物承受 ${this.takePetElementalDmg(petId, Math.floor(baseSpear * 0.75), 'fire')} 點`;
+                    this.logCombat(msg + '！', 'danger');
+                    needUpdate = true; this.checkPlayerDeath();
+                }
+
+                // 不死鳥：天炎火雨（4 秒連發）、涅槃烈焰（一次性回 50% 血）、黃金不死鳥（犧牲 5% 現有血量傷 +15%）
+                if (tmId === 'phoenix' && tm.hp > 0 && !(tm.debuffs?.sleep > 0) && !(tm.stunUntil && Date.now() < tm.stunUntil)) {
+                    if (!tm._nirvanaUsed && tm.hp <= tm.maxHp * 0.30) {
+                        tm._nirvanaUsed = true;
+                        tm._nirvanaTicks = 5;
+                        tm.nirvanaUntil = Date.now() + 5000;
+                        this.logCombat(`🔆【涅槃烈焰】不死鳥開始浴火重生！將於 5 秒內恢復 50% 生命，期間造成的傷害減少 30%！`, 'danger');
+                    }
+                    if ((tm._nirvanaTicks || 0) > 0) {
+                        tm._nirvanaTicks--;
+                        const stepHeal = Math.floor(tm.maxHp * 0.10);
+                        tm.hp = Math.min(tm.maxHp, tm.hp + stepHeal);
+                        this.updateMonsterHpBar();
+                        if (tm._nirvanaTicks === 0) {
+                            const baseBurst = rollDice('8d12') + 300;
+                            const pDmg = this.takeElementalDmg(baseBurst, 'fire');
+                            let msg = `💥【涅槃爆發】不死鳥完成重生，並釋放一道烈焰衝擊波對你造成 ${pDmg} 點火屬性傷害`;
+                            const comp = (this.state.level >= 30 && this.getActiveCompanion) ? this.getActiveCompanion() : null;
+                            if (comp && comp.hp > 0) msg += `、隊友 ${comp.name} 承受 ${this.takeCompanionElementalDmg(comp, Math.floor(baseBurst * 0.85), 'fire')} 點`;
+                            const petId = this.state.activePet;
+                            if (petId && this.isPetAlive && this.isPetAlive(petId)) msg += `、寵物承受 ${this.takePetElementalDmg(petId, Math.floor(baseBurst * 0.75), 'fire')} 點`;
+                            this.logCombat(msg + '！', 'danger');
+                            needUpdate = true; this.checkPlayerDeath();
+                        }
+                    }
+                    if (st % 12 === 0 && !(tm._fireRainTicks > 0)) {
+                        tm._fireRainTicks = 4;
+                        this.logCombat(`☄️【天炎火雨】不死鳥引動天火，於 4 秒內持續降下密集火雨！`, 'danger');
+                    }
+                    if ((tm._fireRainTicks || 0) > 0 && this.state.hp > 0) {
+                        tm._fireRainTicks--;
+                        const targets = ['player'];
+                        const comp = (this.state.level >= 30 && this.getActiveCompanion) ? this.getActiveCompanion() : null;
+                        if (comp && comp.hp > 0) targets.push('comp');
+                        const petId = this.state.activePet;
+                        if (petId && this.isPetAlive && this.isPetAlive(petId)) targets.push('pet');
+                        let pHits = 0, pTotal = 0, cTotal = 0, petTotal = 0;
+                        const rainMod = (tm.goldPhoenixUntil && Date.now() < tm.goldPhoenixUntil ? 1.15 : 1) * (tm.nirvanaUntil && Date.now() < tm.nirvanaUntil ? 0.70 : 1);
+                        for (let h = 0; h < 2; h++) {
+                            const pick = targets[Math.floor(Math.random() * targets.length)];
+                            const raw = Math.floor((rollDice('4d10') + 110) * rainMod);
+                            if (pick === 'comp' && comp && comp.hp > 0) cTotal += this.takeCompanionElementalDmg(comp, Math.floor(raw * 0.85), 'fire');
+                            else if (pick === 'pet' && petId && this.isPetAlive(petId)) petTotal += this.takePetElementalDmg(petId, Math.floor(raw * 0.75), 'fire');
+                            else { pHits++; pTotal += this.takeElementalDmg(raw, 'fire'); }
+                        }
+                        const rainParts = [];
+                        if (pHits > 0) rainParts.push(`你承受 ${pTotal} 點`);
+                        if (cTotal > 0) rainParts.push(`隊友承受 ${cTotal} 點`);
+                        if (petTotal > 0) rainParts.push(`寵物承受 ${petTotal} 點`);
+                        this.logCombat(`☄️ 天炎火雨造成（${rainParts.join('、')}火屬性傷害）！`, 'danger');
+                        needUpdate = true; this.checkPlayerDeath();
+                    }
+                    if (st % 18 === 0 && tm.hp > tm.maxHp * 0.20) {
+                        const sac = Math.max(1, Math.floor(tm.hp * 0.05));
+                        tm.hp -= sac;
+                        tm.goldPhoenixUntil = Date.now() + 5000;
+                        this.logCombat(`✨【黃金不死鳥】不死鳥燃燒 ${sac} 點生命化作金焰，5 秒內傷害提升 15%！`, 'warn');
+                        this.updateMonsterHpBar();
+                    }
+                }
+
+                // 惡魔（象牙塔高層）：魔炎洗禮、詭詐交易、地獄烙印
+                if (tmId === 'demon' && tm.hp > 0 && !(tm.debuffs?.sleep > 0) && !(tm.stunUntil && Date.now() < tm.stunUntil)) {
+                    if (st % 17 === 0) {
+                        const baseWash = rollDice('7d10') + 210 + Math.floor(this.state.maxHp * 0.05);
+                        const dmg = this.takeMagicDmg(baseWash);
+                        if (!(this.state.buffs.buff_seal > 0)) {
+                            const negKeys = new Set(['player_weapon_break','poison_storm','petrified','frozen','heal_erosion','stun','aranea_poison','aranea_web','giant_slow','ice_slow','yuma_weak','wind_vuln','buff_seal','demon_deal_vuln','demon_brand']);
+                            this.state.sealedBuffs = this.state.sealedBuffs || {};
+                            Object.keys(this.state.buffs).forEach(bk => {
+                                if (!negKeys.has(bk) && this.state.buffs[bk] > 0) {
+                                    this.state.sealedBuffs[bk] = this.state.buffs[bk];
+                                    delete this.state.buffs[bk];
+                                }
+                            });
+                            this.calculateMaxHpMp();
+                        }
+                        this.state.buffs.buff_seal = 5;
+                        this.logCombat(`😈【魔炎洗禮】惡魔降下邪炎造成 ${dmg} 點魔法傷害，並將你所有的增益狀態暫時封鎖 5 秒！`, 'danger');
+                        needUpdate = true; this.checkPlayerDeath();
+                    }
+                    if (st % 20 === 0 && this.state.hp > 0) {
+                        const comp = (this.state.level >= 30 && this.getActiveCompanion) ? this.getActiveCompanion() : null;
+                        if (comp && comp.hp > 0 && Math.random() < 0.4) {
+                            const cMax = this.getCompanionMaxHp(comp);
+                            const cHeal = Math.max(1, Math.floor(cMax * 0.10));
+                            comp.hp = Math.min(cMax, comp.hp + cHeal);
+                            comp.buffs = comp.buffs || {};
+                            comp.buffs.demon_deal_vuln = 7;
+                            this.logCombat(`🤝【詭詐交易】惡魔為 ${comp.name} 恢復 ${cHeal} 體力（10%），但其接下來 7 秒額外承受 30% 傷害！`, 'warn');
+                        } else {
+                            const pHeal = Math.max(1, Math.floor(this.state.maxHp * 0.10));
+                            this.state.hp = Math.min(this.state.maxHp, this.state.hp + pHeal);
+                            this.state.buffs.demon_deal_vuln = 7;
+                            this.logCombat(`🤝【詭詐交易】惡魔為你恢復 ${pHeal} 體力（10%），但你接下來 7 秒額外承受 30% 傷害！`, 'warn');
+                        }
+                        needUpdate = true;
+                    }
+                    if (st % 15 === 0 && this.state.hp > 0) {
+                        const baseBrand = rollDice('6d12') + 200;
+                        const pDmg = this.takeElementalDmg(baseBrand, 'fire');
+                        this.state.buffs.demon_brand = 9;
+                        let msg = `🔥【地獄烙印】惡魔引動地獄之火，對你造成 ${pDmg} 點火屬性傷害`;
+                        const comp = (this.state.level >= 30 && this.getActiveCompanion) ? this.getActiveCompanion() : null;
+                        if (comp && comp.hp > 0) msg += `、隊友 ${comp.name} 承受 ${this.takeCompanionElementalDmg(comp, Math.floor(baseBrand * 0.85), 'fire')} 點`;
+                        const petId = this.state.activePet;
+                        if (petId && this.isPetAlive && this.isPetAlive(petId)) msg += `、寵物承受 ${this.takePetElementalDmg(petId, Math.floor(baseBrand * 0.75), 'fire')} 點`;
+                        this.logCombat(msg + '，並留下地獄烙印，持續9秒！', 'danger');
+                        needUpdate = true; this.checkPlayerDeath();
+                    }
+                }
+
                 if (tmId === 'ti_aranea' && !(tm.debuffs?.sleep > 0) && !(tm.stunUntil && Date.now() < tm.stunUntil)) {
                     if (st % 9 === 0) {
-                        const resists = this.getElementalResists ? this.getElementalResists() : { poison: 0 };
-                        const poisonMult = Math.max(0.1, 1 - (resists.poison || 0) / 100);
-                        const dmg = this.takeMagicDmg(Math.floor((rollDice('4d10') + 150) * poisonMult));
+                        const dmg = this.takeElementalDmg(rollDice('4d10') + 150, 'poison');
                         this.state.buffs.aranea_poison = 5;
-                        this.logCombat(`🕷️【劇毒噴吐】阿勒尼亞猛烈噴出毒液，造成 ${dmg} 點毒屬性傷害，並使你陷入中毒５秒！`, 'danger');
+                        this.logCombat(`🕷️【劇毒噴吐】阿勒尼亞猛烈噴出毒液，造成 ${dmg} 點毒屬性傷害，並使目標陷入中毒５秒！`, 'danger');
                         needUpdate = true; this.checkPlayerDeath();
                     }
                     if (st % 14 === 0) {
@@ -14003,23 +15340,22 @@ if(Math.random()*100 <= this.getER()) {
                         } : {
                             id: 'ti_sinister_cerberus', name: '陰險的夏洛柏', level: 37, hp: 560, ac: -20, exp: 390, atkSpeed: 1200, dice: '4d8+10', hitBonus: 9, adena: [70, 130]
                         });
-                        this.logCombat(`🕷️ 阿勒尼亞發出嘶鳴，召喚【${isYang ? '陰險的楊果里恩' : '陰險的夏洛柏'}】助戰！`, 'danger');
+                        this.logCombat(`🕷️ 阿勒尼亞發出詭異嘶鳴，召喚【${isYang ? '陰險的楊果里恩' : '陰險的夏洛柏'}】助戰！`, 'danger');
                     }
                 }
                 if (tmId === 'ti_baphomet' && st % 8 === 0 && !(tm.debuffs?.sleep > 0) && !(tm.stunUntil && Date.now() < tm.stunUntil)) {
-                    const resists = this.getElementalResists ? this.getElementalResists() : { earth: 0 };
-                    const earthMult = Math.max(0.1, 1 - (resists.earth || 0) / 100);
-                    const baseEarth = Math.floor((rollDice('6d10') + 200) * earthMult);
-                    const pDmg = this.takeMagicDmg(baseEarth);
-                    let msg = `🐏 巴風特揮舞魔杖對我方全體施放【地裂術】，對你造成 ${pDmg} 點地屬性魔法傷害`;
+                    const { dmgMult: baphoDmgMult } = this.getBossLostHpPassiveState(tm);
+                    const baseEarth = Math.floor((rollDice('5d10') + 300) * baphoDmgMult);
+                    const pDmg = this.takeElementalDmg(baseEarth, 'earth');
+                    let msg = `🐏 巴風特揮動魔杖施放群體【地裂術】，對你造成 ${pDmg} 點地屬性魔法傷害`;
                     const comp = (this.state.level >= 30 && this.getActiveCompanion) ? this.getActiveCompanion() : null;
                     if (comp && comp.hp > 0) {
-                        const cDmg = this.takeCompanionMagicDmg(comp, Math.floor(baseEarth * 0.85));
+                        const cDmg = this.takeCompanionElementalDmg(comp, Math.floor(baseEarth * 0.85), 'earth');
                         msg += `、隊友 ${comp.name} 承受 ${cDmg} 點`;
                     }
                     const petId = this.state.activePet;
                     if (petId && this.isPetAlive && this.isPetAlive(petId)) {
-                        const petDmg = this.takePetMagicDmg(petId, Math.floor(baseEarth * 0.75));
+                        const petDmg = this.takePetElementalDmg(petId, Math.floor(baseEarth * 0.75), 'earth');
                         msg += `、寵物承受 ${petDmg} 點`;
                     }
                     this.logCombat(msg + '！', 'danger');
@@ -14027,38 +15363,58 @@ if(Math.random()*100 <= this.getER()) {
                 }
                 if (tmId === 'twilight_ancient_giant' && !(tm.debuffs?.sleep > 0) && !(tm.stunUntil && Date.now() < tm.stunUntil)) {
                     if (st % 10 === 0) {
-                        const resists = this.getElementalResists ? this.getElementalResists() : { wind: 0 };
-                        const windMult = Math.max(0.1, 1 - (resists.wind || 0) / 100);
-                        const baseWind = Math.floor((rollDice('7d10') + 350) * windMult);
-                        const pDmg = this.takeMagicDmg(baseWind);
-                        let msg = `🌪️ 古代巨人以恐怖怪力揮擊，猛烈的風壓對你造成 ${pDmg} 點風屬性魔法傷害`;
+                        const baseWind = rollDice('7d10') + 350;
+                        const pDmg = this.takeElementalDmg(baseWind, 'wind');
+                        let msg = `🌪️ 古代巨人以恐怖怪力揮擊，帶起刀刃般的剛風對你造成 ${pDmg} 點風屬性傷害`;
                         const comp = (this.state.level >= 30 && this.getActiveCompanion) ? this.getActiveCompanion() : null;
                         if (comp && comp.hp > 0) {
-                            const cDmg = this.takeCompanionMagicDmg(comp, Math.floor(baseWind * 0.85));
+                            const cDmg = this.takeCompanionElementalDmg(comp, Math.floor(baseWind * 0.85), 'wind');
                             msg += `、隊友 ${comp.name} 承受 ${cDmg} 點`;
                         }
                         const petId = this.state.activePet;
                         if (petId && this.isPetAlive && this.isPetAlive(petId)) {
-                            const petDmg = this.takePetMagicDmg(petId, Math.floor(baseWind * 0.75));
+                            const petDmg = this.takePetElementalDmg(petId, Math.floor(baseWind * 0.75), 'wind');
                             msg += `、寵物承受 ${petDmg} 點`;
                         }
                         this.logCombat(msg + '！', 'danger');
                         needUpdate = true; this.checkPlayerDeath();
                     }
                     if (st % 15 === 0) {
+                        const slamBase = rollDice('6d12') + 200;
+                        let pSlamDmg = Math.max(1, slamBase - this.getDamageReduction());
+                        if (this.state.buffs.immune_to_harm) pSlamDmg = Math.max(1, Math.floor(pSlamDmg * 0.7));
+                        this.state.hp -= pSlamDmg;
                         this.state.buffs.giant_slow = 6;
+                        let msg = `💥【撼地猛擊】古代巨人以巨錘猛擊地面，引發強烈震盪對你造成 ${pSlamDmg} 點傷害`;
                         const comp = (this.state.level >= 30 && this.getActiveCompanion) ? this.getActiveCompanion() : null;
                         if (comp && comp.hp > 0) {
+                            const gear = this.getCompanionGearStats ? this.getCompanionGearStats(comp) : { dr: 0 };
+                            let cSlam = Math.max(1, Math.floor(slamBase * 0.85) - (gear.dr || 0));
+                            if (comp.buffs?.immune_to_harm) cSlam = Math.max(1, Math.floor(cSlam * 0.7));
+                            comp.hp = Math.max(0, (comp.hp || 0) - cSlam);
                             comp.buffs = comp.buffs || {};
                             comp.buffs.giant_slow = 6;
+                            msg += `、隊友 ${comp.name} 承受 ${cSlam} 點`;
+                            if (comp.hp <= 0) this.takeCompanionMagicDmg(comp, 1, 1);
+                            else this.renderCompanionStatus();
                         }
-                        this.logCombat(`💥 古代巨人猛擊地面，劇烈的震盪使我方全體攻速暫時降低 50%（持續 6 秒）！`, 'danger');
-                        needUpdate = true;
+                        const petId = this.state.activePet;
+                        if (petId && this.isPetAlive && this.isPetAlive(petId)) {
+                            const petSlam = Math.max(1, Math.floor(slamBase * 0.7));
+                            const pData = this.state.pets[petId];
+                            pData.hp = Math.max(0, pData.hp - petSlam);
+                            msg += `、寵物承受 ${petSlam} 點`;
+                            if (pData.hp <= 0) this.killPet(petId, '承受古代巨人撼地猛擊。');
+                            else this.renderPets();
+                        }
+                        this.logCombat(msg + '，並使我方全體攻速暫時降低 50%（持續 6 秒）！', 'danger');
+                        needUpdate = true; this.checkPlayerDeath();
                     }
                 }
                 if (tmId === 'ice_queen' && st % 8 === 0) {
-                    this.logCombat(`冰之女王在你腳下立起冰錐圍籬，寒氣封住退路！`, 'danger');
-                    this.takeMagicDmg(rollDice('6d10') + 24); needUpdate = true; this.checkPlayerDeath();
+                const iqDmg = this.takeElementalDmg(rollDice('6d10') + 24, 'water');
+                this.logCombat(`冰之女王在你腳下立起冰錐圍籬，造成 ${iqDmg} 點水屬性傷害！`, 'danger');
+                needUpdate = true; this.checkPlayerDeath();
                 }
                 if (tmId === 'lindvior' && st % 7 === 0) {
                     let spellText = ['暴風龍捲', '亡者雷鳴', '撕裂靈魂的風刃'][Math.floor(Math.random() * 3)];
@@ -14071,7 +15427,6 @@ if(Math.random()*100 <= this.getER()) {
                     needUpdate = true; this.checkPlayerDeath();
                 }
 
-                
                 if (st % 5 === 0 && !(tm.debuffs?.sleep > 0) && tmId === 'hellhound') {
                     this.logCombat(`地獄犬發動噴火，造成 ${this.takeMagicDmg(rollDice('3d8'))} 點魔法傷害！`, 'danger');
                     needUpdate = true; this.checkPlayerDeath();
@@ -14097,8 +15452,6 @@ if(Math.random()*100 <= this.getER()) {
                         needUpdate = true;
                     }
                 }
-
-            
 
                if (st % 10 === 0 && !(tm.debuffs?.sleep > 0) && tmId === 'arian') {
                     if (this.getMR() < 75 && Math.random() * 100 < Math.max(5, Math.floor(50 * (1 - this.getMrReductionRate())))) {
@@ -14131,8 +15484,9 @@ if(Math.random()*100 <= this.getER()) {
                 }
 
                 if (['ifrit','valakas','phoenix'].includes(tmId) && st % 16 === 0 && this.canCurrentWeaponBeDamaged()) {
-                    this.state.buffs.player_weapon_break = 18;
-                    this.logCombat(`${tm.name} 施展了壞物術，你的武器傷害降低了！`, 'danger');
+                    const breakSec = tmId === 'ifrit' ? 22 : 18;
+                    this.state.buffs.player_weapon_break = breakSec;
+                    this.logCombat(`${tm.name} 施展了${tmId === 'ifrit' ? '強化' : ''}壞物術，使你的武器傷害降低（持續 ${breakSec} 秒）！`, 'danger');
                     needUpdate = true;
                 }
                 
@@ -14179,19 +15533,24 @@ if(Math.random()*100 <= this.getER()) {
                     }
                 }
 
-                if (tm.isBoss && ['antaras','death_knight','black_elder','valakas','fafurion','ice_queen','demon'].includes(tmId) && st % 18 === 0 && Math.random() < 0.35) {
+                if (tm.isBoss && ['antaras','death_knight','black_elder','valakas','fafurion','ice_queen'].includes(tmId) && st % 18 === 0 && Math.random() < 0.35) {
                     ['immune_to_harm','shield','dex_buff','str_buff','enchant_weapon','berserkers','elf_fire_weapon','elf_elemental_fire','elf_dance_of_fire','elf_triple_arrow','elf_storm_shot','elf_iron_skin','knight_counter_barrier','knight_reduction_armor','knight_solid_carriage','de_shadow_armor','de_double_break','de_uncanny_dodge','de_burning_spirit','de_armor_break'].forEach(b => delete this.state.buffs[b]);
                     this.logCombat(`${tm.name} 施展魔法相消術，強制洗掉了你的主要增益狀態！`, 'danger');
                     needUpdate = true;
                 }
             }
             
-            
             if (this.state.buffs.aranea_poison > 0) {
                 const resists = this.getElementalResists ? this.getElementalResists() : { poison: 0 };
                 const poisonTick = Math.max(4, Math.floor(Math.max(12, this.state.maxHp * 0.012) * Math.max(0.1, 1 - (resists.poison || 0) / 100)));
                 this.state.hp -= poisonTick;
                 this.logCombat(`阿勒尼亞殘留的毒液使你損失 ${poisonTick} 點體力。`, 'danger');
+                needUpdate = true; this.checkPlayerDeath();
+            }
+            if (this.state.buffs.demon_brand > 0 && this.state.buffs.demon_brand % 3 === 0) {
+                const fireTick = this.takeElementalDmg(rollDice('2d10') + 30, 'fire', { ignoreDodge: true });
+                const pctTick = this.takeMagicDmg(Math.max(1, Math.floor(this.state.maxHp * 0.05)));
+                this.logCombat(`🔥 地獄烙印持續灼燒，造成 ${fireTick} 點火屬性傷害與 ${pctTick} 點惡魔邪法傷害！`, 'danger');
                 needUpdate = true; this.checkPlayerDeath();
             }
             if (this.state.buffs.poison_storm > 0 && this.state.buffs.poison_storm % 3 === 0) {
@@ -14237,6 +15596,7 @@ if(Math.random()*100 <= this.getER()) {
                 }
 
                 const helmetAutoBuffs = this.getEquippedMagicHelmetAutoBuffs ? this.getEquippedMagicHelmetAutoBuffs() : [];
+                if (!(this.state.buffs.buff_seal > 0)) {
                 for(let sId of Array.from(new Set([...(this.state.settings.autoBuffs || []), ...helmetAutoBuffs]))) {
                     let sp = SPELLS[sId];
                     if(availSpells.includes(sId) && this.state.level >= this.getSpellRequiredLevel(sId)) {
@@ -14264,6 +15624,7 @@ if(Math.random()*100 <= this.getER()) {
                     } else if (!availSpells.includes(sId) && !helmetAutoBuffs.includes(sId)) {
                         this.state.settings.autoBuffs = this.state.settings.autoBuffs.filter(bid => bid !== sId);
                     }
+                }
                 }
 
                 if (this.state.autoMpSkillCd > 0) this.state.autoMpSkillCd--;
@@ -14374,8 +15735,74 @@ if(Math.random()*100 <= this.getER()) {
                     }
                 }
 
+                if (this.state.settings.autoBuySecondHaste && (!this.state.buffs.second_haste || this.state.buffs.second_haste <= 0)) {
+                    const secondHasteId = this.state.classId === 'knight' ? 'potion_courage' : (this.state.classId === 'elf' ? 'elven_wafer' : (this.state.classId === 'dark_elf' ? 'honor_coin' : null));
+                    if (secondHasteId && ITEMS[secondHasteId]) {
+                        let secKey = Object.keys(this.state.inventory).find(k => this.state.inventory[k].itemId === secondHasteId);
+                        if (!secKey || this.state.inventory[secKey].count <= 0) {
+                            let secPrice = this.getShopPrice(ITEMS[secondHasteId].price);
+                            if (this.state.adena >= secPrice) {
+                                this.state.adena -= secPrice;
+                                this.addInventory(secondHasteId, 1, 0, false);
+                                secKey = Object.keys(this.state.inventory).find(k => this.state.inventory[k].itemId === secondHasteId);
+                                this.logSystem(`自動購買了 1 個 ${ITEMS[secondHasteId].name}。`);
+                            }
+                        }
+                        if (secKey && this.state.inventory[secKey].count > 0) {
+                            this.usePotion(secKey);
+                        }
+                    }
+                }
+
             }
 
+            if ((this.state.tiDungeon2fUnlockUntil || 0) > 0) {
+                const remainMs = this.state.tiDungeon2fUnlockUntil - Date.now();
+                if (remainMs > 0) {
+                    const timerEl = document.getElementById('ui-ti2f-timer');
+                    if (timerEl) {
+                        const totalSec = Math.ceil(remainMs / 1000);
+                        const mm = String(Math.floor(totalSec / 60)).padStart(2, '0');
+                        const ss = String(totalSec % 60).padStart(2, '0');
+                        timerEl.innerText = `[話島地監通行 ${mm}:${ss}]`;
+                    }
+                } else {
+                    this.state.tiDungeon2fUnlockUntil = 0;
+                    needUpdate = true;
+                    if (this.state.currentMap === 'talking_island_dungeon_2f') {
+                        this.state.currentMap = 'talking_island_dungeon_1f';
+                        this.state.targetMonster = null;
+                        if (typeof this.clearBattleMinions === 'function') this.clearBattleMinions();
+                        let mapSel = document.getElementById('map-select');
+                        if (mapSel) mapSel.value = 'talking_island_dungeon_1f';
+                        this.logSystem('話島地監 2F 被魔力重新封印，已自動傳送回說話之島地監 1F 繼續冒險。', 'warn');
+                        if (this.state.isPlaying) this.spawnMonster();
+                        if (this.getItemCount('gold_key') >= 1 && !document.getElementById('custom-confirm-modal')) {
+                            this.showCustomConfirmModal(
+                                '話島地監 2F 重新封印',
+                                '話島地監 2F即將被魔力重新封印 ，是否消耗 1 支【金鑰匙】延長解封時間 10 分鐘，並返回 2F？',
+                                () => {
+                                    if (this.getItemCount('gold_key') >= 1) {
+                                        this.removeItemById('gold_key', 1);
+                                        this.state.tiDungeon2fUnlockUntil = Date.now() + 10 * 60 * 1000;
+                                        this.state.currentMap = 'talking_island_dungeon_2f';
+                                        this.state.targetMonster = null;
+                                        if (typeof this.clearBattleMinions === 'function') this.clearBattleMinions();
+                                        let sel = document.getElementById('map-select');
+                                        if (sel) sel.value = 'talking_island_dungeon_2f';
+                                        this.logSystem('使用 1 支【金鑰匙】延長解除封印 10 分鐘，並返回說話之島地監 2F！', 'reward');
+                                        this.renderInventory();
+                                        this.updateUI();
+                                        if (this.state.isPlaying) this.spawnMonster();
+                                    }
+                                },
+                                '使用金鑰匙，並返回 2F',
+                                '留在 1F'
+                            );
+                        }
+                    }
+                }
+            }
             if(needUpdate) this.updateUI();
             if (this.state.companionGlobalCooldownUntil && Date.now() <= this.state.companionGlobalCooldownUntil + 1200 && !document.getElementById('tab-companion')?.classList.contains('hidden')) {
                 this.renderCompanions();
@@ -14427,6 +15854,15 @@ if(Math.random()*100 <= this.getER()) {
             if (bossOrTarget?.debuffs?.shield_bash > 0) speed += bossOrTarget.isBoss ? 300 : 700;
             if (bossOrTarget?.isReincarnationBoss && bossOrTarget.hellfireUntil && Date.now() < bossOrTarget.hellfireUntil) {
                 speed = Math.max(450, Math.floor(speed * 0.7));
+            }
+            if (bossOrTarget?.lostHpPassive?.atkSpeedBonusPerStack) {
+                const pState = this.getBossLostHpPassiveState(bossOrTarget);
+                if (pState.stacks > 0) {
+                    speed = Math.max(450, Math.floor(speed * Math.max(0.4, 1 - pState.stacks * bossOrTarget.lostHpPassive.atkSpeedBonusPerStack)));
+                }
+            }
+            if (bossOrTarget?.knightFormUntil && Date.now() < bossOrTarget.knightFormUntil) {
+                speed = Math.max(450, Math.floor(speed * 0.8));
             }
             this.state.monsterLoop = setTimeout(monsterLoopFn, Math.max(400, speed));
         };
@@ -15966,10 +17402,14 @@ getCompanionElementalResists: function(c) {
         const roll = rollDice('1d20');
         let isHit = isDrizztPierce || roll === 20 || (roll !== 1 && roll + hit + companionLevel - this.state.targetMonster.level >= 10 - this.state.targetMonster.ac);
         if (!isHit && roll !== 1 && Math.random() < 0.2) isHit = true;
-        if (isHit && c.buffs?.aranea_web > 0 && Math.random() < 0.25) {
-            this.logCombat(`${c.name} 被黏稠蛛絲纏住，導致攻擊失手！`, 'danger');
-            return false;
-        }
+         if (isHit && c.buffs?.aranea_web > 0 && Math.random() < 0.25) {
+         this.logCombat(`${c.name} 被黏稠蛛絲纏住，導致攻擊失手！`, 'danger');
+         return false;
+     }
+     if (isHit && (this.state.targetMonster.er || 0) > 0 && Math.random() * 100 < this.state.targetMonster.er) {
+         this.logCombat(`${this.state.targetMonster.name} 的虛幻身形飄忽不定，閃避了 ${c.name} 的攻擊！`);
+         return false;
+     }
         if (!isHit) {
             this.logCombat(`${c.name} 的攻擊落空。`, 'normal');
             return false;
@@ -15977,6 +17417,10 @@ getCompanionElementalResists: function(c) {
 
         const mainStat = weaponClass === 'bow' ? effDex + buffDex : effStr + buffStr;
         let dmg = rollDice(dice) + gear.dmg + Math.floor(mainStat / 3) + Math.floor(companionLevel / 8);
+        const cqKey = c.equipment?.quiver;
+        const cqDef = cqKey && this.state.inventory?.[cqKey] ? ITEMS[this.state.inventory[cqKey].itemId] : null;
+        const cMat = weaponClass === 'bow' ? (cqDef?.material || null) : (wDef?.material || (wDef?.isUndeadSlayer ? 'silver' : null));
+        dmg += this.getMaterialBonusDmg(cMat, this.state.targetMonster);
         if (weaponClass === 'bow' && passive.bowDmgBonus > 0) dmg += passive.bowDmgBonus;
         if (weaponClass === 'bow') dmg += (this.getCompanionBadgeBonuses(c).bowDmg || 0);
         if (passive.meleeIntDmgRatio > 0) dmg += Math.floor(effInt * passive.meleeIntDmgRatio);
@@ -16010,17 +17454,24 @@ getCompanionElementalResists: function(c) {
 
         const compBadgeDmgPct = this.getCompanionBadgeBonuses ? (this.getCompanionBadgeBonuses(c).dmgPct || 0) : 0;
         if (compBadgeDmgPct > 0) dmg = Math.max(1, Math.floor(dmg * (1 + compBadgeDmgPct)));
-        const finalDmg = Math.max(1, Math.floor(dmg * this.getEnemyMinionDamageMultiplier()));
+        if (c.buffs?.yuma_weak > 0) dmg = Math.max(1, Math.floor(dmg * 0.8));
+        const finalDmg = this.applyMonsterPassiveDamageMitigation(this.state.targetMonster, Math.max(1, Math.floor(dmg * this.getEnemyMinionDamageMultiplier())));
+        let cThiefBonus = 0;
+        if (this.hasThiefMasteryAmulet(c.equipment) && (this.state.adena || 0) >= 5) {
+            this.state.adena -= 5;
+            cThiefBonus = 15;
+        }
+        const cThiefTag = cThiefBonus > 0 ? `(+${cThiefBonus})` : '';
         this.tryTriggerArianStun(this.state.targetMonster);
         const monsterName = this.state.targetMonster.name;
-        this.state.targetMonster.hp -= finalDmg;
+        this.state.targetMonster.hp -= (finalDmg + cThiefBonus);
 
         if (isKasumiCrit) {
-            this.logCombat(`霞月漆的武器迸發炎光，攻擊 ${monsterName} 造成 ${finalDmg} 點暴擊傷害（熾焰暴擊）！`, 'skill-elf');
+            this.logCombat(`霞月漆的武器迸發炎光，攻擊 ${monsterName} 造成 ${finalDmg}${cThiefTag} 點暴擊傷害（熾焰暴擊）！`, 'skill-elf');
         } else if (isDrizztPierce) {
-            this.logCombat(`崔斯特破開 ${monsterName} 的防禦，直擊要害造成 ${finalDmg} 點傷害（幽影突襲）！`, 'skill-dark');
+            this.logCombat(`崔斯特破開 ${monsterName} 的防禦，直擊要害造成 ${finalDmg}${cThiefTag} 點傷害（幽影突襲）！`, 'skill-dark');
         } else {
-            this.logCombat(`${c.name} 攻擊 ${monsterName}，造成 ${finalDmg} 點傷害${tags.length ? `（${tags.join('、')}）` : ''}。`, 'success');
+            this.logCombat(`${c.name} 攻擊 ${monsterName}，造成 ${finalDmg}${cThiefTag} 點傷害${tags.length ? `（${tags.join('、')}）` : ''}。`, 'success');
         }
         this.updateMonsterHpBar();
 
@@ -16182,12 +17633,17 @@ getCompanionElementalResists: function(c) {
             const compBadgeDmgPct = (compBadges.dmgPct || 0) + (compBadges.magicDmgPct || 0);
             let totalDmg = damageHits.reduce((sum, dmg) => sum + dmg, 0);
             if (compBadgeDmgPct > 0) totalDmg = Math.max(1, Math.floor(totalDmg * (1 + compBadgeDmgPct)));
-            this.state.targetMonster.hp -= totalDmg;
+            let cSpellThief = 0;
+            if (this.hasThiefMasteryAmulet(c.equipment) && (this.state.adena || 0) >= 5) {
+                this.state.adena -= 5;
+                cSpellThief = 15;
+            }
+            const cSpellThiefTag = cSpellThief > 0 ? `(+${cSpellThief})` : '';
+            this.state.targetMonster.hp -= (totalDmg + cSpellThief);
             if (totalDmg > 0) this.tryTriggerArianStun(this.state.targetMonster, c);
-            if (totalDmg > 0) this.tryTriggerArianStun(this.state.targetMonster);
             if (spell.healDice) c.hp = Math.min(this.getCompanionMaxHp(c), (c.hp || 0) + rollDice(spell.healDice));
             const hitText = damageHits.length > 1 ? `${damageHits.length} 段共` : '';
-            this.logCombat(`${c.name} 施放 ${spell.name}，${hitText}造成 ${totalDmg} 點魔法傷害。`, spell.classes?.includes('elf') ? 'skill-elf' : 'magic');
+            this.logCombat(`${c.name} 施放 ${spell.name}，${hitText}造成 ${totalDmg}${cSpellThiefTag} 點魔法傷害。`, spell.classes?.includes('elf') ? 'skill-elf' : 'magic');
             this.updateMonsterHpBar();
             this.tryTriggerArianStun(this.state.targetMonster, c);
 
@@ -16435,6 +17891,7 @@ getCompanionElementalResists: function(c) {
             }
             reduction += (c ? (this.getCompanionBadgeBonuses?.(c)?.atkSpeedBonus || 0) : 0);
             if (c?.buffs?.giant_slow > 0) reduction -= 0.50;
+            if (c?.buffs?.ice_slow > 0) reduction -= 0.30;
             reduction = Math.min(0.75, reduction);
             const delay = Math.max(800, Math.round(2400 * (1 - reduction)));
             this.state.companionLoop = setTimeout(loop, delay);
