@@ -497,6 +497,12 @@
                     </div>
                 </div>
 
+                <!-- 4-B. 象牙塔的琳達：冰之結晶強化 -->
+                <div id="shop-panel-linda-ice" class="shop-panel hidden">
+                    <div class="c-sys text-sm mb-3">消耗【冰之結晶】強化冰之女皇耳環，或將冰之女皇仕女系列裝備昇華為冰之女皇系列裝備（請先將欲強化的裝備卸下至背包）。</div>
+                    <div id="linda-ice-craft-list" class="grid grid-cols-1 gap-3"></div>
+                </div>
+                
                 <!-- 5-A. 卡立普：寶石交換 -->
                 <div id="shop-panel-kalip-gem" class="shop-panel hidden">
                     <div id="gem-exchange-list" class="grid grid-cols-1 gap-3"></div>
@@ -1028,10 +1034,16 @@ const SHOP_NPCS = {
             '從前大家總愛笑我書呆子。唉……那現在的人該說是手機呆子，或AI呆子嗎？',
             '曾有顧客說買了魔法書回去讀，結果遇見一個自稱書中仙的老精靈呢。你要不要試試？',
             '不是說水晶會招財嗎……那我怎麼沒有發大財，是不是導演在騙我啊？'
-
         ],
-        type: 'direct',
-        targetPanel: 'shop-panel-linda'
+        type: 'menu',
+        menuOptions: [
+            { label: '購買精靈水晶或黑暗妖精水晶', target: 'shop-panel-linda' },
+            {
+                label: '詢問冰之結晶',
+                target: 'shop-panel-linda-ice',
+                subQuote: '冰之結晶是水晶宮殿區域才有的獨特物品，象牙塔學者們發現其中蘊藏有冰之女皇的魔力。如果你帶給我足夠的數量，就能利用這股力量來強化特定的裝備哦。'
+            }
+        ]
     },
     kalip: {
         id: 'kalip',
@@ -2298,8 +2310,8 @@ const DICKLE_BALANCE_040 = (() => {
     MAPS.oren_ivory.name = '象牙塔';
     lowerMap('oren_ivory', 5, 0.9, 0.92);
     let iceQueen = getM('oren_ivory', 'ice_queen') || null;
-    if (!iceQueen) iceQueen = { id: 'ice_queen', name: '冰之女王', level: 78, hp: 23000, ac: -82, mr: 98, exp: 7900, atkSpeed: 1500, dice: '8d12+28', hitBonus: 31, isBoss: true, weight: 4, adena: [1600,3200], magicProfile: { text: '召出冰矛圍籬，寒光從四面刺來', dice: '7d12+28', chance: 0.55 }, drops: [{id:'book_blizzard', rate:0.8}, {id:'ice_queen_staff', rate:0.25}, {id:'ice_queen_earring', rate:0.25}, {id:'scroll_armor_blessed', rate:0.35}, {id:'gem_high_sapphire', rate:1.5}, {id:'gem_high_diamond', rate:0.6}] };
-    Object.assign(iceQueen, { level: 78, hp: 23000, ac: -82, mr: 98, magicProfile: { text: '召出冰矛圍籬，寒光從四面刺來', dice: '7d12+28', chance: 0.55 } });
+    if (!iceQueen) iceQueen = { id: 'ice_queen', name: '冰之女王', level: 78, hp: 23000, ac: -82, mr: 98, exp: 7900, atkSpeed: 1500, dice: '8d12+28', hitBonus: 31, isBoss: true, weight: 4, adena: [1600,3200],　drops: [{id:'book_blizzard', rate:0.8}, {id:'ice_queen_staff', rate:0.25}, {id:'ice_queen_earring', rate:0.25}, {id:'scroll_armor_blessed', rate:0.35}, {id:'gem_high_sapphire', rate:1.5}, {id:'gem_high_diamond', rate:0.6}] };
+    Object.assign(iceQueen, { level: 78, hp: 23000, ac: -82, mr: 98, });
     MAPS.crystal_palace = { name: '水晶宮殿', monsters: [iceQueen] };
     MAPS.oren_field.monsters.push(
         { id: 'oren_elmor_soldier', name: '艾爾摩士兵', level: 49, hp: 1450, ac: -43, exp: 3100, atkSpeed: 1700, dice: '6d10+16', hitBonus: 18, weight: 62, adena: [360,640], drops: [{id:'gloves_normal', rate:1}, {id:'scroll_armor', rate:0.6}, {id:'fauchard', rate:1.2}, {id:'sword_silver_long', rate:0.7}, {id:'sword_damascus', rate:0.4}, {id:'sword_damascus_two_handed', rate:0.15}] },
@@ -2799,7 +2811,7 @@ const DICKLE_TOWER_OF_INSOLENCE_090 = (() => {
         mob(9, 'toi_9_bone_dragon', '不朽的骨龍', 83, 11000, -92, 105, 18100, 1500, '11d12+48', 48, 34, [{id:'wyrm_claw', rate:0.5}, {id:'ancient_scroll', rate:0.2}], { isUndead: true, magicProfile: { text: '吐出幽冥龍息', dice: '9d12+42', chance: 0.45 } }),
         mob(9, 'toi_9_death_mage', '不朽的死亡法師', 84, 8200, -86, 125, 17800, 1900, '9d12+42', 42, 36, [{id:'book_blizzard', rate:0.18}, {id:'book_fire_storm', rate:0.18}], { isUndead: true, magicProfile: { text: '吟唱死亡法術', dice: '10d10+42', chance: 0.52 } }),
         mob(9, 'toi_9_wraith', '不朽的幽魂', 84, 8600, -90, 120, 17600, 1300, '10d12+43', 45, 36, [{id:'ring_abyss', rate:0.08}], { isUndead: true, magicProfile: { text: '穿透你的精神', dice: '8d12+40', chance: 0.42 } }),
-        boss(9, 'toi_lich', '巫妖', 88, 82000, -102, 130, 52000, 1600, '11d12+50', 48, 6, 'lich', 'robe_lich', 0.18, [{id:'staff_lich', rate:0.18}, {id:'robe_black_elder', rate:0.35}, {id:'ice_queen_staff', rate:0.25}, {id:'ancient_robe_armor', rate:0.08}], { isUndead: true, magicProfile: { text: '展開末日魔法', dice: '11d12+48', chance: 0.55 } })
+        boss(9, 'toi_lich', '巫妖', 88, 82000, -102, 130, 52000, 1600, '11d12+50', 48, 6, 'lich', 'robe_lich', 0.18, [{id:'staff_lich', rate:0.18}, {id:'robe_black_elder', rate:0.35}, {id:'ancient_robe_armor', rate:0.08}], { isUndead: true, magicProfile: { text: '展開末日魔法', dice: '11d12+48', chance: 0.55 } })
     ]};
     MAPS.toi_10f = { name: '傲慢之塔10F', monsters: [
         mob(10, 'toi_10_reaper_shadow', '死神的影子', 85, 9800, -92, 120, 18600, 1250, '11d12+46', 47, 38, [{id:'toi_boss_soul', rate:0.05}], { isUndead: true, magicProfile: { text: '拖出黑色殘影', dice: '9d12+42', chance: 0.42 } }),
@@ -2898,7 +2910,7 @@ const BOSS_SKILLS_REGISTRY = {
         belt_small_body: { name: '小型身體腰帶', type: 'belt', safe: 0, ac: 0, hp: 30, dropRate: 0.25, desc: '穿戴時可稍微強健體魄的腰帶。' },
         belt_small_mind: { name: '小型精神腰帶', type: 'belt', safe: 0, ac: 0, mp: 30, dropRate: 0.25, desc: '穿戴時可稍微澄明精神的腰帶。' },
         belt_small_soul: { name: '小型靈魂腰帶', type: 'belt', safe: 0, ac: 0, hp: 15, mp: 15, dropRate: 0.25, desc: '穿戴時可稍微壯大靈魂的腰帶。' },
-        wind_dragon_scale: { name: '風龍鱗', type: 'quest', dropRate: 0.05, sellPrice: 1500, desc: '風龍林德拜爾掉落的鱗片，可用於製作高等裝備。' },
+        wind_dragon_scale: { name: '風龍鱗', type: 'quest', dropRate: 0.05, sellPrice: 1500, desc: '風龍林德拜爾掉落的鱗片，可用於高等裝備製作。' },
         belt_ancient_giant: { name: '古代巨人戒指', type: 'belt', safe: 0, ac: 0, str: 1, dmg: 2, dropRate: 0.05, legendary: true, desc: '古代巨人戴在手上的巨大戒指，尺寸對於冒險者而言，正好可作為腰帶使用。' },
         belt_titan: { name: '泰坦皮帶', type: 'belt', safe: 0, ac: -5, mr: 10, hp: 75, mp: 75, dropRate: 0.04, legendary: true, classes: ['knight'], desc: '遠古巨人族遺留下的沉重腰帶，僅有強壯力大的騎士能夠負荷。' }
     });
@@ -3196,7 +3208,7 @@ const BOSS_SKILLS_REGISTRY = {
         thiefThrowPassive: true,
         dropRate: 0.25,
         legendary: true,
-        desc: '沾染著血印的奇異項鍊，玩家或隊友裝備時，每次普攻或使用攻擊法術會消耗玩家 5 金幣，額外造成 15 點魔法傷害。'
+        desc: '沾染著血印的奇異項鍊，玩家或隊友裝備時，每次普攻或使用攻擊法術會消耗玩家 10 金幣，額外造成 10 點魔法傷害。'
     };
 
     // 2. 取得怪物參考工具
@@ -3419,6 +3431,220 @@ const BOSS_SKILLS_REGISTRY = {
     });
 })();
 
+// === 🐉【第二批 - 階段 A：龍之谷地監（淺／中／深三層）與地龍鱗】===
+(() => {
+    ITEMS.earth_dragon_scale = {
+        name: '地龍鱗',
+        type: 'quest',
+        dropRate: 0.05,
+        sellPrice: 1500,
+        desc: '地龍安塔瑞斯掉落的鱗片，可用於高等裝備製作。'
+    };
+
+    const getDvMob = (mapId, id) => MAPS[mapId]?.monsters?.find(m => m.id === id);
+    const cloneMob = (m, patch = {}) => m ? { ...m, drops: (m.drops || []).map(d => ({ ...d })), ...patch } : null;
+
+    const spartoi = cloneMob(getDvMob('dragon_valley_1f', 'spartoi'));
+    const yangolian = cloneMob(getDvMob('dragon_valley_1f', 'yangolian'));
+    if (yangolian) {
+        if (!yangolian.drops.some(d => d.id === 'scroll_armor')) {
+            yangolian.drops.push({ id: 'scroll_armor', rate: 1.1 });
+        }
+    }
+    const skelGuard = cloneMob(getDvMob('dragon_valley_1f', 'skeleton_guard'));
+    const skelMarksman = cloneMob(getDvMob('dragon_valley_1f', 'skeleton_marksman'));
+    const skelFighter = cloneMob(getDvMob('dragon_valley_1f', 'skeleton_fighter'));
+    const doro = cloneMob(getDvMob('dragon_valley_1f', 'doro'));
+    const monia = cloneMob(getDvMob('dragon_valley_2f', 'monia'), {
+        level: 34, hp: 560, ac: -22, er: 15, exp: 1280, atkSpeed: 1000, dice: '3d10+42', hitBonus: 12, weight: 65
+    });
+
+    const dvAruba = {
+        id: 'dv_aruba', name: '阿魯巴', level: 36, hp: 920, ac: -24, mr: 35, exp: 1450,
+        atkSpeed: 1700, dice: '3d8+30', hitBonus: 10, weight: 58, adena: [180, 310],
+        drops: [
+            { id: 'book_greater_haste', rate: 0.25 },
+            { id: 'book_quake', rate: 0.20 },
+            { id: 'book_full_heal', rate: 0.30 },
+            { id: 'earth_dragon_scale', rate: 0.04 },
+            { id: 'scroll_armor', rate: 0.6 },
+            { id: 'gem_quality_diamond', rate: 0.5 }
+        ]
+    };
+
+    const dvSuccubus = {
+        id: 'dv_succubus', name: '思克巴', level: 42, hp: 1150, ac: -30, mr: 65, exp: 2050,
+        atkSpeed: 1650, dice: '4d10+12', hitBonus: 14, weight: 52, adena: [250, 420],
+        magicProfile: { text: '送出【魅魔之吻】', dice: '5d10+25', chance: 0.40, element: 'water' },
+        drops: [
+            { id: 'crystal_elf_triple_arrow', rate: 0.12 },
+            { id: 'crystal_elf_life_fountain', rate: 0.22 },
+            { id: 'crystal_elf_aqua_protect', rate: 0.20 },
+            { id: 'crystal_elf_bless_of_life', rate: 0.12 },
+            { id: 'earth_dragon_scale', rate: 0.12 },
+            { id: 'potion_blue', rate: 4 },
+            { id: 'gem_quality_sapphire', rate: 0.7 }
+        ]
+    };
+
+    const dvSuccubusQueen = {
+        id: 'dv_succubus_queen', name: '思克巴女皇', level: 46, hp: 1650, ac: -36, mr: 80, exp: 2650,
+        atkSpeed: 1500, dice: '5d10+16', hitBonus: 17, weight: 32, adena: [340, 580],
+        magicProfile: { text: '送出【魅魔之吻】', dice: '6d10+35', chance: 0.45, element: 'water' },
+        drops: [
+            { id: 'crystal_elf_triple_arrow', rate: 0.22 },
+            { id: 'crystal_elf_life_fountain', rate: 0.35 },
+            { id: 'crystal_elf_aqua_protect', rate: 0.32 },
+            { id: 'crystal_elf_bless_of_life', rate: 0.20 },
+            { id: 'earth_dragon_scale', rate: 0.22 },
+            { id: 'scroll_weapon', rate: 0.6 },
+            { id: 'gem_high_sapphire', rate: 0.15 }
+        ]
+    };
+
+    if (MAPS.dragon_valley_1f) {
+        MAPS.dragon_valley_1f.name = '龍之谷地監淺層';
+        MAPS.dragon_valley_1f.monsters = [spartoi, yangolian, skelGuard, skelMarksman, skelFighter, doro].filter(Boolean);
+    }
+    if (MAPS.dragon_valley_2f) {
+        MAPS.dragon_valley_2f.name = '龍之谷地監中層';
+        MAPS.dragon_valley_2f.monsters = [
+            cloneMob(skelGuard),
+            cloneMob(skelMarksman),
+            cloneMob(skelFighter),
+            cloneMob(monia, { weight: 65 }),
+            cloneMob(dvAruba, { weight: 58, drops: [...dvAruba.drops, { id: 'earth_dragon_scale', rate: 0.04 }] })
+        ].filter(Boolean);
+    }
+    MAPS.dragon_valley_3f = {
+        name: '龍之谷地監深層',
+        monsters: [
+            cloneMob(monia, { weight: 58 }),
+            cloneMob(dvAruba, { weight: 55, drops: [...dvAruba.drops.filter(d => d.id !== 'earth_dragon_scale'), { id: 'earth_dragon_scale', rate: 0.10 }] }),
+            dvSuccubus,
+            dvSuccubusQueen
+        ].filter(Boolean)
+    };
+
+    addDropGlobally('dv_succubus_queen', 'badge_succubus_1', 1.8);
+})();
+
+// === ❄️【第二批 - 階段 B：水晶宮殿（外殿／內殿／寢宮）與冰之女皇套裝】===
+(() => {
+    const iceEarringIds = [
+        'ice_queen_earring',
+        'ice_queen_earring_1', 'ice_queen_earring_2', 'ice_queen_earring_3', 'ice_queen_earring_4',
+        'ice_queen_earring_5', 'ice_queen_earring_6', 'ice_queen_earring_7', 'ice_queen_earring_8'
+    ];
+    if (ITEMS.ice_queen_earring) {
+        ITEMS.ice_queen_earring.name = '冰之女皇耳環(0階)';
+        ITEMS.ice_queen_earring.desc = '蘊含微弱冰之氣息的耳環，可由「象牙塔的琳達」使用冰之結晶強化（最高 8 階）。';
+    }
+    const earringTiers = [
+        { lv: 1, ac: -1, mr: 5,  hp: 20, mp: 15, hpRegen: 0, mpRegen: 0, waterResist: 0,  mDmg: 0, int: 0 },
+        { lv: 2, ac: -2, mr: 7,  hp: 25, mp: 20, hpRegen: 0, mpRegen: 0, waterResist: 0,  mDmg: 1, int: 0 },
+        { lv: 3, ac: -2, mr: 9,  hp: 30, mp: 25, hpRegen: 0, mpRegen: 2, waterResist: 0,  mDmg: 1, int: 0 },
+        { lv: 4, ac: -3, mr: 11, hp: 35, mp: 30, hpRegen: 2, mpRegen: 2, waterResist: 0,  mDmg: 2, int: 0 },
+        { lv: 5, ac: -3, mr: 13, hp: 40, mp: 35, hpRegen: 2, mpRegen: 3, waterResist: 5,  mDmg: 2, int: 0 },
+        { lv: 6, ac: -4, mr: 15, hp: 45, mp: 40, hpRegen: 2, mpRegen: 4, waterResist: 5,  mDmg: 3, int: 0 },
+        { lv: 7, ac: -4, mr: 17, hp: 50, mp: 45, hpRegen: 3, mpRegen: 4, waterResist: 8,  mDmg: 3, int: 0 },
+        { lv: 8, ac: -5, mr: 20, hp: 55, mp: 50, hpRegen: 4, mpRegen: 5, waterResist: 10, mDmg: 4, int: 2 }
+    ];
+    earringTiers.forEach(t => {
+        ITEMS[`ice_queen_earring_${t.lv}`] = {
+            name: `冰之女皇耳環(${t.lv}階)`,
+            type: 'earring',
+            safe: 0,
+            ac: t.ac,
+            mr: t.mr,
+            hp: t.hp,
+            mp: t.mp,
+            ...(t.hpRegen ? { hpRegen: t.hpRegen } : {}),
+            ...(t.mpRegen ? { mpRegen: t.mpRegen } : {}),
+            ...(t.waterResist ? { waterResist: t.waterResist } : {}),
+            ...(t.mDmg ? { mDmg: t.mDmg } : {}),
+            ...(t.int ? { int: t.int } : {}),
+            legendary: true,
+            desc: `使用冰之結晶強化至第 ${t.lv} 階的冰之女皇耳環。`
+        };
+    });
+
+    if (ITEMS.ice_queen_staff) {
+        ITEMS.ice_queen_staff.name = '仕女的魔杖';
+        ITEMS.ice_queen_staff.desc = '仕女仿照女皇使用的魔杖，可由「象牙塔的琳達」使用 600個 冰之結晶升級為【冰之女皇魔杖】。';
+    }
+
+    Object.assign(ITEMS, {
+        ice_crystal: { name: '冰之結晶', type: 'quest', dropRate: 8, sellPrice: 300, desc: '蘊藏冰之女皇魔力的冰之晶石，可交由「象牙塔的琳達」強化冰之女皇耳環或仕女裝備。' },
+        ice_earring_fragment: { name: '冰之女皇耳環的碎片', type: 'key_material', dropRate: 2.5, sellPrice: 400, desc: '持有 100 個時點擊「使用」，可合成 1 個【冰之女皇耳環(0階)】。' },
+
+        helm_maid_ice: { name: '仕女的頭冠', type: 'helmet', safe: 4, ac: -1, mDmg: 1, dropRate: 0.25, classes: ['wizard'], desc: '仕女仿照女皇佩戴的頭冠，可由「象牙塔的琳達」消耗 300 個冰之結晶升級為【冰之女皇水晶頭冠】。' },
+        armor_maid_ice: { name: '仕女的禮服', type: 'armor', safe: 6, ac: -5, hp: 25, mDmg: 1, dropRate: 0.2, classes: ['wizard'], desc: '仕女仿照女皇剪裁的禮服，可由「象牙塔的琳達」消耗 500 個冰之結晶升級為【冰之女皇魅力禮服】。' },
+        boots_maid_ice: { name: '仕女的高跟鞋', type: 'boots', safe: 4, ac: -2, hp: 10, mp: 10, mDmg: 1, dropRate: 0.22, classes: ['wizard'], desc: '仕女仿照女皇穿著的高跟鞋，可由「象牙塔的琳達」消耗 400 冰之結晶升級為【冰之女皇高跟鞋】。' },
+
+        helm_ice_queen: { name: '冰之女皇水晶頭冠', type: 'helmet', safe: 4, ac: -3, mpRegen: 1, mDmg: 3, legendary: true, classes: ['wizard'], desc: '冰之女皇佩戴的水晶頭冠，閃射著璀璨耀眼的光輝。' },
+        armor_ice_queen: { name: '冰之女皇魅力禮服', type: 'armor', safe: 4, ac: -7, hp: 50, mpRegen: 5, mDmg: 3, legendary: true, classes: ['wizard'], desc: '散發高雅氣息的雍容禮服，更能襯托出女皇的華貴魅力。' },
+        boots_ice_queen: { name: '冰之女皇高跟鞋', type: 'boots', safe: 4, ac: -5, hp: 25, mp: 25, mpRegen: 1, mDmg: 2, legendary: true, classes: ['wizard'], desc: '如玻璃般晶澄的高跟鞋，更能顯出女皇的高佻身材。' },
+        ice_queen_staff_true: { name: '冰之女皇魔杖', type: 'weapon', hands: 1, speed: 950, safe: 6, dice: '1d7', hit: 3, mDmg: 4, legendary: true, classes: ['wizard'], desc: '冰之女皇使用的魔杖，普攻命中時有 9% 機率施展【冰錐】攻擊目標（每 +1 武捲額外 +1% 觸發率，上限 +6%）。' }
+    });
+
+    // 拆分水晶宮殿：外殿 (crystal_palace) / 內殿 (crystal_palace_inner) / 寢宮 (crystal_palace_sanctum)
+    const oldQueen = MAPS.crystal_palace?.monsters?.find(m => m.id === 'ice_queen');
+    const queenObj = oldQueen ? { ...oldQueen, drops: (oldQueen.drops || []).map(d => ({ ...d })) } : {
+        id: 'ice_queen', name: '冰之女皇', level: 78, hp: 23000, ac: -82, mr: 98, exp: 7900, atkSpeed: 1500, dice: '4d12+120', hitBonus: 31, isBoss: true, weight: 4, adena: [1600, 3200], drops: []
+    };
+    queenObj.name = '冰之女皇';
+    queenObj.regenPer5Sec = 350;
+    queenObj.spawnMsg = '水晶寢宮內散發出一股皇者威儀，高傲的女皇緩緩睜開冰藍雙眸，冷冷注視著你……';
+    queenObj.standoffDuration = 3500;
+    queenObj.standoffMsg = '【對峙】冰之女皇緩緩踏步而來，周身的寒氣令空氣幾乎凍結……';
+    queenObj.drops = [
+        { id: 'book_blizzard', rate: 0.9 },
+        { id: 'ice_crystal', rate: 100, count: 15 },
+        { id: 'ice_queen_staff_true', rate: 0.12 },
+        { id: 'helm_ice_queen', rate: 0.12 },
+        { id: 'armor_ice_queen', rate: 0.12 },
+        { id: 'boots_ice_queen', rate: 0.12 },
+        { id: 'scroll_armor_blessed', rate: 0.35 },
+        { id: 'gem_high_sapphire', rate: 1.5 },
+        { id: 'gem_high_diamond', rate: 0.6 }
+    ];
+
+    MAPS.crystal_palace = {
+        name: '水晶宮殿外殿',
+        monsters: [
+            { id: 'cp_guard_sword', name: '冰之女皇禁衛兵(劍)', level: 68, hp: 3100, ac: -62, mr: 65, exp: 5200, atkSpeed: 1150, dice: '7d10+22', hitBonus: 25, critChance: 0.15, weight: 65, adena: [520, 920], drops: [{ id: 'ice_crystal', rate: 12 }, { id: 'ice_earring_fragment', rate: 3.0 }, { id: 'scroll_weapon', rate: 0.5 }, { id: 'gem_quality_sapphire', rate: 0.9 }] },
+            { id: 'cp_guard_bow', name: '冰之女皇禁衛兵(弓)', level: 69, hp: 2700, ac: -58, mr: 65, exp: 5300, atkSpeed: 1450, dice: '7d12+28', hitBonus: 27, ranged: true, weight: 62, adena: [540, 950], drops: [{ id: 'ice_crystal', rate: 12 }, { id: 'ice_earring_fragment', rate: 3.0 }, { id: 'potion_haste_strong', rate: 1.2 }, { id: 'gem_quality_emerald', rate: 0.8 }] },
+            { id: 'cp_guard_spear', name: '冰之女皇禁衛兵(矛)', level: 70, hp: 3400, ac: -64, mr: 70, exp: 5500, atkSpeed: 1550, dice: '7d12+24', hitBonus: 26, cleaveTwoTargets: true, weight: 60, adena: [560, 980], drops: [{ id: 'ice_crystal', rate: 14 }, { id: 'ice_earring_fragment', rate: 3.2 }, { id: 'scroll_armor', rate: 0.7 }, { id: 'gem_quality_diamond', rate: 0.8 }] }
+        ]
+    };
+
+    MAPS.crystal_palace_inner = {
+        name: '水晶宮殿內殿',
+        monsters: [
+            { id: 'cp_royal_guard', name: '冰之女皇近衛', level: 73, hp: 4600, ac: -70, mr: 75, exp: 6300, atkSpeed: 1400, dice: '8d12+28', hitBonus: 28, weight: 58, adena: [680, 1180], drops: [{ id: 'ice_crystal', rate: 18 }, { id: 'ice_earring_fragment', rate: 3.5 }, { id: 'scroll_armor', rate: 0.9 }, { id: 'gem_high_sapphire', rate: 0.25 }] },
+            { id: 'cp_maid', name: '冰之女皇仕女', level: 74, hp: 3800, ac: -64, mr: 90, exp: 6400, atkSpeed: 1600, dice: '7d10+22', hitBonus: 26, weight: 54, adena: [700, 1220], magicProfile: { text: '揮動冰杖施放寒霜衝擊', dice: '6d12+45', chance: 0.45, element: 'water' }, drops: [{ id: 'ice_crystal', rate: 20 }, { id: 'ice_queen_staff', rate: 0.25 }, { id: 'ice_queen_earring', rate: 0.25 }, { id: 'helm_maid_ice', rate: 0.30 }, { id: 'armor_maid_ice', rate: 0.22 }, { id: 'boots_maid_ice', rate: 0.25 }, { id: 'potion_blue', rate: 6 }] }
+        ]
+    };
+
+    MAPS.crystal_palace_sanctum = {
+        name: '冰之女皇寢宮',
+        monsters: [queenObj]
+    };
+
+    if (typeof BOSS_SKILLS_REGISTRY !== 'undefined') {
+        BOSS_SKILLS_REGISTRY.ice_queen = [
+            { name: '仕女召喚', desc: '週期性召喚兩位貼身仕女助戰，仕女會施放【冰之祝福】恢復女皇體力並賦予增傷 10%，還有機率短暫幻形為冰之女皇。' },
+            { name: '霜雪', desc: '於 3 秒內對我方全體連續降下 3 波霜雪，造成水屬性傷害。' },
+            { name: '極凍凝結', desc: '冰封隊友或寵物７秒(被冰封時僅受20%傷害)，並對玩家造成 15% (玩家孤身作戰時為30%)最大生命的水屬性傷害；若魔防過低還會被凍結 2 秒。' },
+            { name: '寒冰化身（被動）', desc: '每 5 秒對我方全體造成 150 點水屬性傷害，並恢復自身 350 點體力。' }
+        ];
+    }
+
+    // 供全域查詢所有階級耳環 ID
+    window.ICE_QUEEN_EARRING_IDS = iceEarringIds;
+})();
+
 const LEVEL_BONUS_STAT_CAP = 35;
 const BACKGROUND_CATCHUP_MIN_SECONDS = 10;
 const BACKGROUND_CATCHUP_MAX_SECONDS = 12 * 60 * 60;
@@ -3461,12 +3687,14 @@ const game = {
             { id: 'antaras_lair', color: '#facc15' }
         ];
         const towerMaps = Array.from({ length: 10 }, (_, i) => `toi_${i + 1}f`);
-        const specialBottom = new Set(['crystal_palace', ...dragonMaps.map(m => m.id), 'forgotten_island', ...towerMaps]);
+        const specialBottom = new Set(['crystal_palace', 'crystal_palace_inner', 'crystal_palace_sanctum', ...dragonMaps.map(m => m.id), 'forgotten_island', ...towerMaps]);
         let keys = Object.keys(MAPS).filter(k => !specialBottom.has(k));
         keys.sort((a, b) => MAPS[a].name.localeCompare(MAPS[b].name, 'zh-TW'));
         select.innerHTML = '';
         keys.forEach(k => { select.innerHTML += `<option value="${k}">${MAPS[k].name}</option>`; });
-        if (MAPS.crystal_palace) select.innerHTML += `<option value="crystal_palace" style="color:#7dd3fc;font-weight:700;">${MAPS.crystal_palace.name}</option>`;
+        ['crystal_palace', 'crystal_palace_inner', 'crystal_palace_sanctum'].forEach(cpId => {
+            if (MAPS[cpId]) select.innerHTML += `<option value="${cpId}" style="color:#7dd3fc;font-weight:700;">${MAPS[cpId].name}</option>`;
+        });
         dragonMaps.forEach(({ id, color }) => {
             if (MAPS[id]) select.innerHTML += `<option value="${id}" style="color:${color};font-weight:700;">${MAPS[id].name}</option>`;
         });
@@ -3608,7 +3836,7 @@ const game = {
             companions: this.state.companions || {}, activeCompanion: this.state.activeCompanion || null, companionSeq: this.state.companionSeq || 0,
             adventure: this.state.adventure,
             buybackItems: this.state.buybackItems, buybackSeq: this.state.buybackSeq || 0,
-            settings: this.state.settings, currentMap: this.state.currentMap, antarasDeadUntil: this.state.antarasDeadUntil, tiDungeon2fUnlockUntil: this.state.tiDungeon2fUnlockUntil || 0, hiddenValleyArubaDefeated: this.state.hiddenValleyArubaDefeated, hiddenValleyArubaSummoned: this.state.hiddenValleyArubaSummoned, hiddenValleyReturnPassKills: this.state.hiddenValleyReturnPassKills || 0,
+            settings: this.state.settings, currentMap: this.state.currentMap, antarasDeadUntil: this.state.antarasDeadUntil, iceQueenDeadUntil: this.state.iceQueenDeadUntil || 0, tiDungeon2fUnlockUntil: this.state.tiDungeon2fUnlockUntil || 0, tiDungeon2fUnlockUntil: this.state.tiDungeon2fUnlockUntil || 0, hiddenValleyArubaDefeated: this.state.hiddenValleyArubaDefeated, hiddenValleyArubaSummoned: this.state.hiddenValleyArubaSummoned, hiddenValleyReturnPassKills: this.state.hiddenValleyReturnPassKills || 0,
             rebornCount: this.state.rebornCount || 0,
             rebornStats: this.state.rebornStats || { str: 0, dex: 0, con: 0, int: 0, wis: 0 },
             isRebornInfant: !!this.state.isRebornInfant,
@@ -3797,10 +4025,11 @@ const game = {
                 this.state.towerProgress = savedData.towerProgress || {};
                 this.ensureTowerProgressState();
                 this.state.antarasDeadUntil = savedData.antarasDeadUntil || 0;
+                this.state.iceQueenDeadUntil = Math.max(0, parseInt(savedData.iceQueenDeadUntil) || 0);
                 this.state.tiDungeon2fUnlockUntil = Math.max(0, parseInt(savedData.tiDungeon2fUnlockUntil) || 0);
                 if (this.state.currentMap === 'oren_ivory') {
                     this.state.currentMap = 'ivory_tower_low';
-                    this.logSystem('象牙塔已擴建為低／中／高三層，已自動為你傳送至【象牙塔低層】。', 'info');
+                    this.logSystem('象牙塔擴建為低／中／高三層，已自動將您傳送至【象牙塔低層】。', 'info');
                 }
                 if (this.state.currentMap === 'talking_island_dungeon_2f' && Date.now() >= this.state.tiDungeon2fUnlockUntil) {
                     this.state.currentMap = 'talking_island_dungeon_1f';
@@ -4983,11 +5212,14 @@ const game = {
             ]
         },
             {
-                name: '冰之女王套裝',
-                bonus: 'AC -2 / MR +10 / 魔法傷害 +2 / MP恢復 +3',
+                name: '冰之女皇套裝',
+                bonus: 'MP +100 / 魔法傷害 +5',
                 parts: [
-                    { id: 'ice_queen_staff', slots: ['weapon'] },
-                    { id: 'ice_queen_earring', slots: ['earring1','earring2'] }
+                    { id: 'ice_queen_staff_true', slots: ['weapon'] },
+                    { id: 'ice_queen_earring', slots: ['earring1','earring2'] },
+                    { id: 'helm_ice_queen', slots: ['helmet'] },
+                    { id: 'armor_ice_queen', slots: ['armor'] },
+                    { id: 'boots_ice_queen', slots: ['boots'] }
                 ]
             },
             {
@@ -6026,6 +6258,7 @@ const game = {
         if (this.state.combatPauseUntil && Date.now() < this.state.combatPauseUntil) return;
         const active = this.getActivePetData();
         if (!active || !this.state.targetMonster || this.state.hp <= 0 || !this.isPetAlive(this.state.activePet)) return;
+        if (active.data.frozenBlockUntil && Date.now() < active.data.frozenBlockUntil) return;
         const def = active.def;
         const petName = this.getPetDisplayName(this.state.activePet);
         const lvl = Math.max(1, parseInt(active.data.level) || 1);
@@ -6568,8 +6801,9 @@ const game = {
         if(eq.weapon === 'sword_red_knight' && eq.shield === 'shield_red_knight' && eq.helmet === 'bandana_red_knight') {
             sets.active.push('紅騎士套裝'); sets.ac += 3; sets.hp += 50; sets.dr += 2; sets.dmg += 2;
         }
-        if((eq.earring1 === 'ice_queen_earring' || eq.earring2 === 'ice_queen_earring') && eq.weapon === 'ice_queen_staff') {
-            sets.active.push('冰之女王套裝'); sets.ac += 2; sets.mr += 10; sets.mDmg += 2; sets.mpRegen += 3;
+        const hasIceEarring = (window.ICE_QUEEN_EARRING_IDS || ['ice_queen_earring']).some(eid => eq.earring1 === eid || eq.earring2 === eid);
+        if (hasIceEarring && eq.weapon === 'ice_queen_staff_true' && eq.helmet === 'helm_ice_queen' && eq.armor === 'armor_ice_queen' && eq.boots === 'boots_ice_queen') {
+            sets.active.push('冰之女皇套裝'); sets.mp += 100; sets.mDmg += 5;
         }
         if(eq.cloak === 'cloak_shadow' && eq.armor === 'armor_shadow') {
             sets.active.push('影子套裝'); sets.ac += 4; sets.mr += 5; sets.dmg += 2; sets.hit += 2; sets.critDmg += 0.25;
@@ -9101,17 +9335,25 @@ const game = {
         this.updateUI();
     },
     
-    useSilverKey: function(itemKey) {
-        const count = this.getItemCount('silver_key');
+   useSilverKey: function(itemKey) {
+        const item = this.state.inventory?.[itemKey];
+        const isIceFrag = item?.itemId === 'ice_earring_fragment';
+        const matId = isIceFrag ? 'ice_earring_fragment' : 'silver_key';
+        const resultId = isIceFrag ? 'ice_queen_earring' : 'gold_key';
+        const matName = ITEMS[matId]?.name || matId;
+        const resName = ITEMS[resultId]?.name || resultId;
+        const unitLabel = isIceFrag ? '個' : '支';
+
+        const count = this.getItemCount(matId);
         if (count < 100) {
-            this.showBadgeNoticeModal('銀鑰匙不足', `需要 100 支銀鑰匙才可合成 1 支【金鑰匙】（目前持有：${count} / 100）。`);
+            this.showBadgeNoticeModal(`${matName}不足`, `需要 100 ${unitLabel}${matName}才可合成 1 ${unitLabel}【${resName}】（目前持有：${count} / 100）。`);
             return;
         }
         const maxCraft = Math.floor(count / 100);
         if (count < 200) {
-            this.removeItemById('silver_key', 100);
-            this.addInventory('gold_key', 1, 0, false);
-            this.logSystem('使用 100 支銀鑰匙，合成了 1 支【金鑰匙】！', 'blessed');
+            this.removeItemById(matId, 100);
+            this.addInventory(resultId, 1, 0, false);
+            this.logSystem(`使用 100 ${unitLabel}${matName}，合成了 1 ${unitLabel}【${resName}】！`, 'blessed');
             this.renderInventory();
             this.updateUI();
             return;
@@ -9126,18 +9368,18 @@ const game = {
         modal.innerHTML = `
             <div class="bg-gray-900 border-2 border-yellow-500/80 rounded-xl max-w-sm w-full p-5 shadow-2xl space-y-4 text-center" onclick="event.stopPropagation()">
                 <div class="flex items-center justify-between border-b border-gray-700 pb-2.5">
-                    <span class="text-lg font-bold text-yellow-300">🔑 合成金鑰匙</span>
+                    <span class="text-lg font-bold text-yellow-300">✨ 合成${resName}</span>
                     <button type="button" class="text-gray-300 hover:text-white text-lg font-bold px-2" id="sk-close">✕</button>
                 </div>
                 <div class="text-sm text-gray-200 leading-relaxed">
-                    目前持有 <span class="text-white font-bold">${count}</span> 支銀鑰匙，最多可合成 <span class="text-yellow-300 font-bold">${maxCraft}</span> 支金鑰匙。
+                    目前持有 <span class="text-white font-bold">${count}</span> ${unitLabel}${matName}，最多可合成 <span class="text-yellow-300 font-bold">${maxCraft}</span> ${unitLabel}。
                 </div>
                 <div class="flex items-center justify-center gap-4 bg-black/40 border border-gray-800 rounded-lg py-3">
                     <button type="button" id="sk-minus" class="btn-ui !px-3.5 !py-1 text-base font-bold border-gray-600">-</button>
                     <span id="sk-qty" class="text-xl font-bold text-yellow-300 min-w-[3rem]">${craftQty}</span>
                     <button type="button" id="sk-plus" class="btn-ui !px-3.5 !py-1 text-base font-bold border-gray-600">+</button>
                 </div>
-                <div id="sk-cost-tip" class="text-xs text-gray-300">將消耗 ${craftQty * 100} 支銀鑰匙</div>
+                <div id="sk-cost-tip" class="text-xs text-gray-300">將消耗 ${craftQty * 100} ${unitLabel}${matName}</div>
                 <div class="flex justify-end gap-2.5 pt-1">
                     <button type="button" id="sk-cancel" class="btn-ui border-gray-600 text-gray-200 !px-4 !py-1.5 text-sm">取消</button>
                     <button type="button" id="sk-confirm" class="btn-ui border-yellow-500 bg-yellow-950/60 text-yellow-200 !px-5 !py-1.5 text-sm font-bold">確定合成</button>
@@ -9149,19 +9391,19 @@ const game = {
         const tipEl = modal.querySelector('#sk-cost-tip');
         const syncQty = () => {
             qtyEl.innerText = craftQty;
-            tipEl.innerText = `將消耗 ${craftQty * 100} 支銀鑰匙`;
+            tipEl.innerText = `將消耗 ${craftQty * 100} ${unitLabel}${matName}`;
         };
         modal.querySelector('#sk-minus').onclick = () => { if (craftQty > 1) { craftQty--; syncQty(); } };
         modal.querySelector('#sk-plus').onclick = () => { if (craftQty < maxCraft) { craftQty++; syncQty(); } };
         modal.querySelector('#sk-close').onclick = () => modal.remove();
         modal.querySelector('#sk-cancel').onclick = () => modal.remove();
         modal.querySelector('#sk-confirm').onclick = () => {
-            const latestCount = this.getItemCount('silver_key');
+            const latestCount = this.getItemCount(matId);
             const finalQty = Math.min(craftQty, Math.floor(latestCount / 100));
             if (finalQty > 0) {
-                this.removeItemById('silver_key', finalQty * 100);
-                this.addInventory('gold_key', finalQty, 0, false);
-                this.logSystem(`使用 ${finalQty * 100} 支銀鑰匙，合成了 ${finalQty} 支【金鑰匙】！`, 'blessed');
+                this.removeItemById(matId, finalQty * 100);
+                this.addInventory(resultId, finalQty, 0, false);
+                this.logSystem(`使用 ${finalQty * 100} ${unitLabel}${matName}，合成了 ${finalQty} ${unitLabel}【${resName}】！`, 'blessed');
                 this.renderInventory();
                 this.updateUI();
             }
@@ -10158,6 +10400,11 @@ const game = {
         this.shopNavState.currentSubTarget = null;
         this.hideAllShopPanels();
 
+        const quoteEl = document.getElementById('shop-dialog-quote');
+        if (quoteEl && npc && Array.isArray(npc.quotes) && npc.quotes.length > 0) {
+            quoteEl.innerText = `「${npc.quotes[Math.floor(Math.random() * npc.quotes.length)]}」`;
+        }
+
         const menuContainer = document.getElementById('shop-sub-menu-container');
         if (!menuContainer) return;
 
@@ -10190,6 +10437,11 @@ const game = {
         if (targetPanel) targetPanel.classList.remove('hidden');
 
         const npc = SHOP_NPCS[this.shopNavState.currentNpcId];
+        const opt = npc?.menuOptions?.find(o => o.target === panelId);
+        const quoteEl = document.getElementById('shop-dialog-quote');
+        if (quoteEl && opt?.subQuote) {
+            quoteEl.innerText = `「${opt.subQuote}」`;
+        }
         
         if (panelId === 'shop-panel-kalip-gem' && typeof this.renderGemExchange === 'function') {
             this.renderGemExchange();
@@ -10206,6 +10458,9 @@ const game = {
         if (panelId === 'shop-panel-pet-craft' && typeof this.renderPetCrafts === 'function') {
             this.renderPetCrafts();
         }
+        if (panelId === 'shop-panel-linda-ice' && typeof this.renderLindaIceCrafts === 'function') {
+            this.renderLindaIceCrafts();
+        }
         if (panelId === 'shop-panel-pandora') {
             if (typeof this.renderShopPrices === 'function') this.renderShopPrices();
             if (typeof this.renderShopBulkBuy === 'function') this.renderShopBulkBuy();
@@ -10216,6 +10471,149 @@ const game = {
         } else {
             this.renderShopNavButtons('hub_only', subTitle);
         }
+    },
+
+    getTotalUnequippedCountById: function(itemId) {
+        let total = 0;
+        for (let k in (this.state.inventory || {})) {
+            if (this.state.inventory[k]?.itemId === itemId) {
+                total += this.getUnequippedCount(k);
+            }
+        }
+        return total;
+    },
+
+    removeOneUnequippedById: function(itemId) {
+        for (let k of Object.keys(this.state.inventory || {})) {
+            const it = this.state.inventory[k];
+            if (it?.itemId === itemId && this.getUnequippedCount(k) > 0) {
+                const meta = { enchant: Number(it.enchant) || 0, isBlessed: !!it.isBlessed };
+                this.removeInventory(k, 1);
+                return meta;
+            }
+        }
+        return null;
+    },
+
+    setLindaEarringTier: function(tier) {
+        this.lindaSelectedEarringTier = Math.max(1, Math.min(8, parseInt(tier) || 1));
+        this.renderLindaIceCrafts();
+    },
+
+    renderLindaIceCrafts: function() {
+        const list = document.getElementById('linda-ice-craft-list');
+        if (!list) return;
+        const crystalCount = this.getItemCount('ice_crystal');
+        const tier = Math.max(1, Math.min(8, parseInt(this.lindaSelectedEarringTier) || 1));
+        const prevEarringId = tier === 1 ? 'ice_queen_earring' : `ice_queen_earring_${tier - 1}`;
+        const nextEarringId = `ice_queen_earring_${tier}`;
+        const reqCrystal = tier * 100;
+        const prevTotal = this.getItemCount(prevEarringId);
+        const prevIdle = this.getTotalUnequippedCountById(prevEarringId);
+        const canUpgradeEarring = prevIdle >= 1 && crystalCount >= reqCrystal;
+        const earringEquipHint = (prevTotal >= 1 && prevIdle < 1) ? ' <span class="text-yellow-400">(裝備中，請先卸下)</span>' : '';
+        const tierOptions = Array.from({ length: 8 }, (_, idx) => {
+            const lv = idx + 1;
+            return `<option value="${lv}" ${lv === tier ? 'selected' : ''}>強化為 ${lv} 階</option>`;
+        }).join('');
+
+        let html = `
+            <div class="list-item block bg-gray-950/80 border border-sky-900/50 rounded-lg p-3.5">
+                <div class="flex items-center justify-start gap-3 flex-wrap">
+                    <div class="c-legendary font-bold cursor-help text-base" title="${this.getItemTooltipText(nextEarringId)}">強化冰之女皇耳環</div>
+                    <select class="bg-black border border-sky-700 text-sky-200 py-1 px-2.5 rounded text-xs outline-none cursor-pointer" onchange="game.setLindaEarringTier(this.value)">
+                        ${tierOptions}
+                    </select>
+                </div>
+                <div class="text-xs c-sys mt-2.5">
+                    需求：${ITEMS[prevEarringId]?.name || prevEarringId} <span class="${prevIdle >= 1 ? 'c-success' : 'c-err'}">${prevTotal}/1</span>${earringEquipHint}、冰之結晶 <span class="${crystalCount >= reqCrystal ? 'c-success' : 'c-err'}">${crystalCount}/${reqCrystal}</span>
+                </div>
+                <div class="flex justify-start mt-3">
+                    <button class="btn-ui !px-4 !py-1 border-sky-600 text-sky-200" ${canUpgradeEarring ? '' : 'disabled'} onclick="game.craftLindaIceEarring(${tier})">強化</button>
+                </div>
+            </div>
+        `;
+
+        const maidRecipes = [
+            { title: '強化為冰之女皇水晶頭冠', matId: 'helm_maid_ice', resultId: 'helm_ice_queen', crystals: 300 },
+            { title: '強化為冰之女皇魅力禮服', matId: 'armor_maid_ice', resultId: 'armor_ice_queen', crystals: 500 },
+            { title: '強化為冰之女皇高跟鞋', matId: 'boots_maid_ice', resultId: 'boots_ice_queen', crystals: 400 },
+            { title: '強化為冰之女皇魔杖', matId: 'ice_queen_staff', resultId: 'ice_queen_staff_true', crystals: 600 }
+        ];
+
+        maidRecipes.forEach(rec => {
+            const matDef = ITEMS[rec.matId];
+            const resDef = ITEMS[rec.resultId];
+            if (!matDef || !resDef) return;
+            const totalOwned = this.getItemCount(rec.matId);
+            const idleOwned = this.getTotalUnequippedCountById(rec.matId);
+            const equipHint = (totalOwned >= 1 && idleOwned < 1) ? ' <span class="text-yellow-400">(裝備中，請先卸下)</span>' : '';
+            const canCraft = idleOwned >= 1 && crystalCount >= rec.crystals;
+            html += `
+                <div class="list-item block bg-gray-950/80 border border-gray-800 rounded-lg p-3.5">
+                    <div class="c-legendary font-bold cursor-help text-base" title="${this.getItemTooltipText(rec.resultId)}">${rec.title}</div>
+                    <div class="text-xs c-sys mt-2.5">
+                        需求：${matDef.name} <span class="${idleOwned >= 1 ? 'c-success' : 'c-err'}">${totalOwned}/1</span>${equipHint}、冰之結晶 <span class="${crystalCount >= rec.crystals ? 'c-success' : 'c-err'}">${crystalCount}/${rec.crystals}</span>
+                    </div>
+                    <div class="flex justify-start mt-3">
+                        <button class="btn-ui !px-4 !py-1 border-sky-600 text-sky-200" ${canCraft ? '' : 'disabled'} onclick="game.craftLindaMaidItem('${rec.matId}','${rec.resultId}',${rec.crystals})">強化</button>
+                    </div>
+                </div>
+            `;
+        });
+
+        list.innerHTML = html;
+    },
+
+    craftLindaIceEarring: function(tier) {
+        const lv = Math.max(1, Math.min(8, parseInt(tier) || 1));
+        const prevId = lv === 1 ? 'ice_queen_earring' : `ice_queen_earring_${lv - 1}`;
+        const nextId = `ice_queen_earring_${lv}`;
+        const reqCrystal = lv * 100;
+        if (this.getItemCount(prevId) < 1) {
+            this.logSystem(`強化失敗：需要 ${ITEMS[prevId].name} x1。`, 'danger');
+            return;
+        }
+        if (this.getTotalUnequippedCountById(prevId) < 1) {
+            this.logSystem(`強化失敗：請先將【${ITEMS[prevId].name}】從身上卸下至背包。`, 'danger');
+            return;
+        }
+        if (this.getItemCount('ice_crystal') < reqCrystal) {
+            this.logSystem(`強化失敗：需要冰之結晶 x${reqCrystal}。`, 'danger');
+            return;
+        }
+        const meta = this.removeOneUnequippedById(prevId) || { enchant: 0, isBlessed: false };
+        this.removeItemById('ice_crystal', reqCrystal);
+        this.addInventory(nextId, 1, meta.enchant, meta.isBlessed);
+        const resName = this.getDisplayName({ itemId: nextId, enchant: meta.enchant, isBlessed: meta.isBlessed }, ITEMS[nextId]);
+        this.logSystem(`強化成功！獲得【${resName}】！`, meta.isBlessed ? 'blessed' : 'reward');
+        this.renderLindaIceCrafts();
+        this.renderInventory();
+        this.updateUI();
+    },
+
+    craftLindaMaidItem: function(matId, resultId, crystals) {
+        if (this.getItemCount(matId) < 1) {
+            this.logSystem(`強化失敗：需要 ${ITEMS[matId]?.name || matId} x1。`, 'danger');
+            return;
+        }
+        if (this.getTotalUnequippedCountById(matId) < 1) {
+            this.logSystem(`強化失敗：請先將【${ITEMS[matId]?.name || matId}】從身上卸下至背包。`, 'danger');
+            return;
+        }
+        if (this.getItemCount('ice_crystal') < crystals) {
+            this.logSystem(`強化失敗：需要冰之結晶 x${crystals}。`, 'danger');
+            return;
+        }
+        const meta = this.removeOneUnequippedById(matId) || { enchant: 0, isBlessed: false };
+        this.removeItemById('ice_crystal', crystals);
+        const isBlessed = meta.isBlessed || Math.random() < 0.01;
+        this.addInventory(resultId, 1, meta.enchant, isBlessed);
+        const resName = this.getDisplayName({ itemId: resultId, enchant: meta.enchant, isBlessed }, ITEMS[resultId]);
+        this.logSystem(`冰之結晶昇華完成：${resName}${(!meta.isBlessed && isBlessed) ? '！昇華時綻放出祝福金光！' : '。'}`, isBlessed ? 'blessed' : 'reward');
+        this.renderLindaIceCrafts();
+        this.renderInventory();
+        this.updateUI();
     },
 
     // 🔘 大小姐親授：上下垂直雙軌圓鈕（加粗白色實心箭頭 ← / ↑，正下方標注灰色說明）
@@ -11616,6 +12014,7 @@ const game = {
         if (!data) return 0;
         const evolvedMult = data.evolved ? 0.82 : 1;
         let dmg = Math.max(10, Math.floor((Number(base) || 0) * evolvedMult));
+        if (data.frozenBlockUntil && Date.now() < data.frozenBlockUntil) dmg = Math.max(1, Math.floor(dmg * 0.20));
         data.hp = Math.max(0, data.hp - dmg);
         if (data.hp <= 0) this.killPet(petId, '被屬性攻擊擊倒。');
         else this.renderPets();
@@ -12441,13 +12840,26 @@ const game = {
             this.stopBattle();
             this.state.currentMap = mapId;
             const mapSel = document.getElementById('map-select');
-        if (mapSel) mapSel.value = mapId;
+            if (mapSel) mapSel.value = mapId;
             document.getElementById('target-name').innerText = `安塔瑞斯尚未重生... (${Math.ceil((this.state.antarasDeadUntil - Date.now()) / 1000)}秒)`;
             document.getElementById('target-name').className = 'c-warn font-bold text-2xl mb-4';
             document.getElementById('target-hp-container').classList.add('hidden');
             this.logSystem(`移動到了 ${MAPS[mapId].name}。但安塔瑞斯尚未重生。`);
             clearTimeout(this.state.mapChangeLoop);
             this.state.mapChangeLoop = setTimeout(() => { if(this.state.isPlaying && this.state.currentMap === 'antaras_lair') this.spawnMonster(); }, 5000);
+            return;
+        }
+        if (mapId === 'crystal_palace_sanctum' && this.state.iceQueenDeadUntil && Date.now() < this.state.iceQueenDeadUntil) {
+            this.stopBattle();
+            this.state.currentMap = mapId;
+            const mapSel = document.getElementById('map-select');
+            if (mapSel) mapSel.value = mapId;
+            document.getElementById('target-name').innerText = `冰之女皇尚未重生... (${Math.ceil((this.state.iceQueenDeadUntil - Date.now()) / 1000)}秒)`;
+            document.getElementById('target-name').className = 'c-info font-bold text-2xl mb-4';
+            document.getElementById('target-hp-container').classList.add('hidden');
+            this.logSystem(`移動到了 ${MAPS[mapId].name}。但冰之女皇尚未重生。`);
+            clearTimeout(this.state.mapChangeLoop);
+            this.state.mapChangeLoop = setTimeout(() => { if(this.state.isPlaying && this.state.currentMap === 'crystal_palace_sanctum') this.spawnMonster(); }, 5000);
             return;
         }
         if (mapId === 'talking_island_dungeon_2f' && this.state.currentMap !== 'talking_island_dungeon_2f') {
@@ -12509,6 +12921,13 @@ const game = {
             document.getElementById('target-name').className = 'c-warn font-bold text-2xl mb-4';
             document.getElementById('target-hp-container').classList.add('hidden');
             setTimeout(() => { if(this.state.isPlaying && this.state.currentMap === 'antaras_lair') this.spawnMonster(); }, 5000);
+            return;
+        }
+        if (this.state.currentMap === 'crystal_palace_sanctum' && this.state.iceQueenDeadUntil && Date.now() < this.state.iceQueenDeadUntil) {
+            document.getElementById('target-name').innerText = `冰之女皇尚未重生... (${Math.ceil((this.state.iceQueenDeadUntil - Date.now()) / 1000)}秒)`;
+            document.getElementById('target-name').className = 'c-info font-bold text-2xl mb-4';
+            document.getElementById('target-hp-container').classList.add('hidden');
+            setTimeout(() => { if(this.state.isPlaying && this.state.currentMap === 'crystal_palace_sanctum') this.spawnMonster(); }, 5000);
             return;
         }
         if (!this.isTowerMapUnlocked(this.state.currentMap)) {
@@ -12640,7 +13059,22 @@ const game = {
                     magicElement: 'water'
                 });
             }
-            this.logCombat(`❄️【國之智將】兩名強化暗黑艾爾摩法師護衛著【狂風的夏斯奇】現身！`, 'danger');
+            this.logCombat(`❄️【國之智將】兩名強化暗黑艾爾摩法師隨【狂風的夏斯奇】現身護衛！`, 'danger');
+        }
+        if ((monsterClone.id === 'dv_succubus' || monsterClone.id === 'dv_succubus_queen') && Math.random() < 0.20) {
+            const summonQueen = Math.random() < 0.35;
+            const tplId = summonQueen ? 'dv_succubus_queen' : 'dv_succubus';
+            const tpl = MAPS.dragon_valley_3f?.monsters?.find(x => x.id === tplId);
+            if (tpl) {
+                this.spawnBattleMinion({
+                    ...tpl,
+                    drops: (tpl.drops || []).map(d => ({ ...d })),
+                    adena: Array.isArray(tpl.adena) ? [...tpl.adena] : [0, 0],
+                    magicElement: 'water',
+                    isIndependentEnemy: true
+                });
+                this.logCombat(`🦇 你不慎引怪，另一隻【${tpl.name}】瞬移過來加入圍攻！`, 'danger');
+            }
         }
         
         let availSpells = this.getAvailableSpells();
@@ -13063,9 +13497,9 @@ const game = {
                 this.logCombat(`【烈焰之魂】近戰命中引燃火焰，追加 ${fireDmg} 點魔法傷害。`, 'skill-elf');
             }
             let thiefBonus = 0;
-            if (this.hasThiefMasteryAmulet(this.state.equipment) && (this.state.adena || 0) >= 5) {
-                this.state.adena -= 5;
-                thiefBonus = 15;
+            if (this.hasThiefMasteryAmulet(this.state.equipment) && (this.state.adena || 0) >= 10) {
+                this.state.adena -= 10;
+                thiefBonus = 10;
             }
             const badgeDmgPct = this.getEquippedBadgeBonuses?.().dmgPct || 0;
             if (badgeDmgPct > 0) dmg = Math.max(1, Math.floor(dmg * (1 + badgeDmgPct)));
@@ -13127,6 +13561,15 @@ const game = {
                         this.logCombat(`巴風特魔杖發動了 地裂術，造成 ${finalDmg} 點傷害。`, 'magic');
                         this.state.targetMonster.hp -= finalDmg;
                     }
+                }
+            }
+
+            if (wpn && wpn.itemId === 'ice_queen_staff_true') {
+                let iqChance = 9 + Math.min(6, Math.max(0, Number(wpn.enchant) || 0));
+                if (Math.random() * 100 < iqChance) {
+                    let finalDmg = this.calcMagicDmgToMonster(rollDice('3d10') + 25 + this.getMagicDmg());
+                    this.logCombat(`冰之女皇魔杖發動了 冰錐，造成 ${finalDmg} 點傷害。`, 'magic');
+                    this.state.targetMonster.hp -= finalDmg;
                 }
             }
             this.state.targetMonster.hp -= (dmg + thiefBonus);
@@ -13272,9 +13715,9 @@ const game = {
                     this.logCombat(`法術暴擊！${spell.name} 觸發核爆斬殺。`, 'magic');
                 }
                 let thiefMagicBonus = 0;
-                if (i === 0 && this.hasThiefMasteryAmulet(this.state.equipment) && (this.state.adena || 0) >= 5) {
-                    this.state.adena -= 5;
-                    thiefMagicBonus = 15;
+                if (i === 0 && this.hasThiefMasteryAmulet(this.state.equipment) && (this.state.adena || 0) >= 10) {
+                    this.state.adena -= 10;
+                    thiefMagicBonus = 10;
                 }
                 totalDmg += finalDmg + thiefMagicBonus;
                 this.logCombat(`施放了 ${spell.name}，造成 ${finalDmg}${thiefMagicBonus > 0 ? `(+${thiefMagicBonus})` : ''} 點傷害。`, 'magic');
@@ -13572,9 +14015,51 @@ const game = {
                     this.checkPlayerDeath();
                 }
             } else if (m.id === 'bf_dark_elmor_mage_guard') {
-                const dmg = this.takeElementalDmg(Math.floor((rollDice('2d10') + 44) * dmgMult), 'water');
+                const dmg = this.takeElementalDmg(Math.floor((rollDice('6d10') + 24) * dmgMult), 'water');
                 this.logCombat(`❄️ ${m.name} 吟唱極寒冰錐，對你造成 ${dmg} 點水屬性傷害！`, 'danger');
                 this.checkPlayerDeath();
+            } else if (m.id === 'dv_succubus' || m.id === 'dv_succubus_queen') {
+                if (Math.random() < 0.45) {
+                    const dmg = this.takeElementalDmg(rollDice(m.id === 'dv_succubus_queen' ? '6d10+35' : '5d10+25'), 'water');
+                    this.logCombat(`💋 ${m.name} 施展【魅魔之吻】，對你造成 ${dmg} 點水屬性傷害！`, 'danger');
+                    this.checkPlayerDeath();
+                } else {
+                    const roll = rollDice('1d20');
+                    const hit = roll === 20 || (roll !== 1 && roll + (m.hitBonus || 14) + ((m.level || 42) - this.state.level) >= 10 - this.getAC());
+                    if (hit && Math.random() * 100 > this.getER()) {
+                        const parts = String(m.dice || '4d10+12').split('+');
+                        let dmg = Math.max(1, rollDice(parts[0]) + (parts[1] ? parseInt(parts[1]) : 0) - this.getDamageReduction());
+                        if (this.state.buffs.immune_to_harm) dmg = Math.max(1, Math.floor(dmg * 0.7));
+                        this.state.hp -= dmg;
+                        this.logCombat(`${m.name} 擊中了你，造成 ${dmg} 點傷害！`, 'danger');
+                        this.checkPlayerDeath();
+                    } else {
+                        this.logCombat(`${m.name} 的攻擊被你閃避！`);
+                    }
+                }
+            
+            } else if (m.id === 'cp_royal_maid') {
+                const boss = this.state.battleBoss;
+                if (!m._transformed && m.hp < m.maxHp * 0.75) {
+                    m._transformed = true;
+                    m._queenFormUntil = Date.now() + 6000;
+                    this.logCombat(`👑 ${m.name} 釋放極寒魔力，短暫變形為【冰之女皇】的姿態（6 秒）！`, 'danger');
+                }
+                if (boss && boss.hp > 0 && now - (m.lastBlessAt || 0) >= 12000) {
+                    m.lastBlessAt = now;
+                    const healAmt = Math.max(200, Math.floor(boss.maxHp * 0.025));
+                    boss.hp = Math.min(boss.maxHp, boss.hp + healAmt);
+                    boss.iceBlessUntil = now + 8000;
+                    this.logCombat(`❄️【冰之祝福】${m.name} 為冰之女皇恢復 ${healAmt} 點體力並提升 10% 傷害！`, 'danger');
+                    this.updateMonsterHpBar();
+                } else {
+                    const isQForm = !!(m._queenFormUntil && now < m._queenFormUntil);
+                    const raw = rollDice(isQForm ? '7d10+45' : '6d12+35');
+                    const dmg = this.takeElementalDmg(raw, 'water');
+                    this.logCombat(`❄️ ${m.name} 施放極寒魔彈，對你造成 ${dmg} 點水屬性傷害！`, 'danger');
+                    this.checkPlayerDeath();
+                }    
+            
             } else if (m.id === 'mf_dopple_boss_clone') {
                 const r = Math.random();
                 if (r < 0.32) {
@@ -13840,6 +14325,7 @@ const game = {
         let extraMod = 1;
         if (isPhoenixGold) extraMod *= 1.15;
         if (isPhoenixNirvana) extraMod *= 0.70;
+        if (tm.iceBlessUntil && Date.now() < tm.iceBlessUntil) extraMod *= 1.10;
         const elem = tm.basicAttackElement || null;
         const elemLabelMap = { fire: '火屬性', water: '水屬性', wind: '風屬性', earth: '地屬性', poison: '毒屬性' };
         const elemText = elem ? elemLabelMap[elem] : '';
@@ -13893,13 +14379,20 @@ const game = {
             // 大腳的幽瑪：暴風雪呼嘯期間普攻附帶水屬性傷害
             if (tm.id === 'oren_bigfoot_yuma' && tm.blizzardHowlUntil && Date.now() < tm.blizzardHowlUntil && this.state.hp > 0) {
                 const wDmg = this.takeElementalDmg(rollDice('4d8') + 60, 'water');
-                this.logCombat(`❄️ 寒氣隨著大腳的幽瑪攻擊迎面襲來，額外造成 ${wDmg} 點水屬性傷害！`, 'danger');
+                this.logCombat(`❄️ 寒氣隨著大腳幽瑪的攻擊迎面襲來，額外造成 ${wDmg} 點水屬性傷害！`, 'danger');
             }
             // 惡魔系怪物：普攻命中附帶 3% 最大生命魔法傷害
             if (tm.isDemon && this.state.hp > 0) {
                 const dPctDmg = this.takeMagicDmg(Math.max(1, Math.floor(this.state.maxHp * 0.03)));
                 this.logCombat(`😈 惡魔邪氣侵蝕，額外造成 ${dPctDmg} 點魔法傷害！`, 'danger');
             }
+            
+            // 冰之女皇禁衛兵(弓)：命中短暫減緩攻速 4 秒
+            if (tm.id === 'cp_guard_bow' && this.state.hp > 0) {
+                this.state.buffs.ice_slow = Math.max(this.state.buffs.ice_slow || 0, 4);
+                this.logCombat(`🏹 冰之女皇禁衛兵(弓) 射出寒冰箭矢，使你的攻速暫時降低！`, 'danger');
+            }
+            
             // 惡魔 BOSS：魔影幢幢（30% 機率召喚 2 名惡魔虛影，場上無虛影時觸發）
             if (tm.id === 'demon' && this.state.hp > 0) {
                 const hasShadows = (this.state.battleMinions || []).some(m => m && m.id === 'demon_shadow_minion' && m.hp > 0);
@@ -13912,7 +14405,7 @@ const game = {
                             dice: '6d10+20', hitBonus: 26, isDemon: true, expireAt, adena: [100, 200]
                         });
                     }
-                    this.logCombat(`👥【魔影幢幢】惡魔召出兩道短暫存在的惡魔虛影進行攻擊！`, 'danger');
+                    this.logCombat(`👥【魔影幢幢】惡魔召出兩抹短暫存在的惡魔虛影進行攻擊！`, 'danger');
                 }
             }
         };
@@ -14001,6 +14494,7 @@ const game = {
                 dmg = Math.max(1, raw - (gear.dr || 0));
                 if (comp.buffs?.immune_to_harm) dmg = Math.max(1, Math.floor(dmg * 0.7));
                 if (comp.buffs?.demon_deal_vuln > 0) dmg = Math.floor(dmg * 1.3);
+                if (comp.buffs?.frozen_block > 0) dmg = Math.max(1, Math.floor(dmg * 0.20));
                 comp.hp = Math.max(0, (comp.hp || 0) - dmg);
                 this.logCombat(`${tm.name} 命中了隊友 ${comp.name}，造成 ${dmg} 點傷害！`, 'danger');
                 if (comp.hp <= 0) this.takeCompanionMagicDmg(comp, 1, 1);
@@ -14019,6 +14513,7 @@ const game = {
             }
             let raw = calcMonsterBasicRawDmg(isCrit);
             let dmg = elem ? this.takePetElementalDmg(petId, raw, elem) : Math.max(1, raw - (active.data.evolved ? 2 : 0));
+            if (!elem && active.data.frozenBlockUntil && Date.now() < active.data.frozenBlockUntil) dmg = Math.max(1, Math.floor(dmg * 0.20));
             if (!elem) {
                 active.data.hp = Math.max(0, active.data.hp - dmg);
                 if (active.data.hp <= 0) this.killPet(petId, '承受怪物攻擊。');
@@ -14032,6 +14527,12 @@ const game = {
             hitPlayer();
             if (this.state.hp > 0 && tm.hp > 0) hitCompanion();
             if (this.state.hp > 0 && tm.hp > 0) hitPet();
+            this.updateUI();
+            return;
+        }
+        if (tm.cleaveTwoTargets) {
+            hitPlayer();
+            if (this.state.hp > 0 && tm.hp > 0) hitCompanion();
             this.updateUI();
             return;
         }
@@ -14168,10 +14669,10 @@ const game = {
         return true;
     },
     
-    monsterDied: function() {
+   monsterDied: function() {
         let m = this.state.targetMonster;
         if (!m) return;
-        if (m.isMinion) {
+        if (m.isMinion && !m.isIndependentEnemy) {
             this.state.battleMinions = (this.state.battleMinions || []).filter(x => x.uid !== m.uid);
             const expGainMinion = Math.max(1, Math.floor(m.exp || 10));
             this.state.exp += expGainMinion;
@@ -14196,8 +14697,14 @@ const game = {
             }
             return;
         }
-        this.state.battleBoss = null;
-        this.state.battleMinions = [];
+        if (m.isMinion && m.isIndependentEnemy) {
+            this.state.battleMinions = (this.state.battleMinions || []).filter(x => x.uid !== m.uid);
+        } else {
+            this.state.battleBoss = null;
+            if (m.isBoss || !(this.state.battleMinions || []).some(x => x && x.hp > 0 && x.isIndependentEnemy)) {
+                this.state.battleMinions = [];
+            }
+        }
         let towerUnlockBefore = this.getUnlockedTowerFloor();
         this.recordMonsterKill(this.state.currentMap, m);
         this.markTowerBossDefeated(m);
@@ -14287,6 +14794,7 @@ const game = {
         }
         
         if (m.id === 'antaras') this.state.antarasDeadUntil = Date.now() + 600000;
+        if (m.id === 'ice_queen' && this.state.currentMap === 'crystal_palace_sanctum') this.state.iceQueenDeadUntil = Date.now() + 180000;
         if (m.id === 'hv_cursed_aruba') this.state.hiddenValleyArubaDefeated = true;
         let towerUnlockAfter = this.getUnlockedTowerFloor();
         if (towerUnlockAfter > towerUnlockBefore) {
@@ -14298,6 +14806,19 @@ const game = {
         document.getElementById('target-name').className = 'c-err font-bold text-2xl mb-4';
         document.getElementById('target-hp-container').classList.add('hidden');
         
+        const remainEnemy = this.getAllLiveEnemies()[0] || null;
+        if (remainEnemy && !m.isBoss) {
+            this.state.targetMonster = remainEnemy;
+            this.checkLevelUp();
+            this.updateMonsterHpBar();
+            this.updateUI();
+            return;
+        }
+
+        document.getElementById('target-name').innerText = '尋找目標中...';
+        document.getElementById('target-name').className = 'c-err font-bold text-2xl mb-4';
+        document.getElementById('target-hp-container').classList.add('hidden');
+
         this.state.targetMonster = null;
         this.clearBattleMinions();
         this.checkLevelUp();
@@ -15033,6 +15554,21 @@ const game = {
                     }
                 }
 
+                // 阿魯巴：自我加速 (+30% 攻速，持續 8 秒)
+                if (tmId === 'dv_aruba' && st % 12 === 0 && tm.hp > 0 && !(tm.debuffs?.sleep > 0)) {
+                    tm.selfHasteUntil = Date.now() + 8000;
+                    this.logCombat(`⚡ 阿魯巴以棍棒敲擊頭部，施展自我加速，使攻擊速度提升 30%（持續 8 秒）！`, 'warn');
+                }
+                // 思克巴 / 思克巴女皇：吸血鬼之吻
+                if ((tmId === 'dv_succubus' || tmId === 'dv_succubus_queen') && st % 11 === 0 && tm.hp > 0 && !(tm.debuffs?.sleep > 0)) {
+                    const kissDmg = this.takeMagicDmg(rollDice('2d20') + (tmId === 'dv_succubus_queen' ? 50 : 30));
+                    const healAmt = Math.max(10, Math.floor(kissDmg * 2.5));
+                    tm.hp = Math.min(tm.maxHp, tm.hp + healAmt);
+                    this.logCombat(`🩸 ${tm.name} 施放【吸血鬼之吻】，造成 ${kissDmg} 點魔法傷害並恢復 ${healAmt} 點體力！`, 'danger');
+                    this.updateMonsterHpBar();
+                    needUpdate = true; this.checkPlayerDeath();
+                }
+                
                 // 強盜頭目：重劈斬 & 半血呼叫盜賊
                 if (tmId === 'giran_bandit_boss' && tm.hp > 0 && !(tm.debuffs?.sleep > 0) && !(tm.stunUntil && Date.now() < tm.stunUntil)) {
                     if (st % 10 === 0) {
@@ -15411,10 +15947,92 @@ const game = {
                         needUpdate = true; this.checkPlayerDeath();
                     }
                 }
-                if (tmId === 'ice_queen' && st % 8 === 0) {
-                const iqDmg = this.takeElementalDmg(rollDice('6d10') + 24, 'water');
-                this.logCombat(`冰之女王在你腳下立起冰錐圍籬，造成 ${iqDmg} 點水屬性傷害！`, 'danger');
-                needUpdate = true; this.checkPlayerDeath();
+                // 內殿冰之女皇仕女：血量低於 70% 時一次性變身為冰之女皇 6 秒（不召喚）
+                if (tmId === 'cp_maid' && !tm._transformed && tm.hp > 0 && tm.hp <= tm.maxHp * 0.70) {
+                    tm._transformed = true;
+                    tm._queenFormUntil = Date.now() + 6000;
+                    tm.magicProfile = { text: '冰之女皇仕女(女皇變身)釋放冰矛', dice: '7d12+55', chance: 0.65, element: 'water' };
+                    this.logCombat(`👑 冰之女皇仕女短暫化身為【冰之女皇】的姿態（6 秒）！`, 'danger');
+                }
+                if (tmId === 'cp_maid' && tm._queenFormUntil && Date.now() >= tm._queenFormUntil) {
+                    tm._queenFormUntil = 0;
+                    tm.magicProfile = { text: '冰之女皇仕女揮動魔杖，施放寒霜衝擊', dice: '6d12+45', chance: 0.45, element: 'water' };
+                }
+
+                // 冰之女皇：貼身仕女召喚、霜雪 3 波、極凍凝結、寒冰化身
+                if (tmId === 'ice_queen' && tm.hp > 0 && !(tm.debuffs?.sleep > 0) && !(tm.stunUntil && Date.now() < tm.stunUntil)) {
+                    // 寒冰化身（每 5 秒全體 150 水屬性傷害，回血已由 regenPer5Sec: 350 處理）
+                    if (st % 5 === 0) {
+                        const auraDmg = this.takeElementalDmg(150, 'water', { ignoreDodge: true });
+                        let msg = `❄️【寒冰化身】極寒氣息襲捲全場，你承受 ${auraDmg} 點水屬性傷害`;
+                        const comp = (this.state.level >= 30 && this.getActiveCompanion) ? this.getActiveCompanion() : null;
+                        if (comp && comp.hp > 0) msg += `、隊友 ${comp.name} 承受 ${this.takeCompanionElementalDmg(comp, 150, 'water')} 點`;
+                        const petId = this.state.activePet;
+                        if (petId && this.isPetAlive && this.isPetAlive(petId)) msg += `、寵物承受 ${this.takePetElementalDmg(petId, 150, 'water')} 點`;
+                        this.logCombat(msg + '！', 'danger');
+                        needUpdate = true; this.checkPlayerDeath();
+                    }
+                    // 召喚貼身仕女（最多同時存在 2 名）
+                    if (st === 6 || st % 24 === 0) {
+                        const liveMaids = (this.state.battleMinions || []).filter(m => m && m.id === 'cp_royal_maid' && m.hp > 0).length;
+                        const need = Math.max(0, 2 - liveMaids);
+                        for (let i = 0; i < need; i++) {
+                            this.spawnBattleMinion({
+                                id: 'cp_royal_maid', name: '貼身仕女', level: 74, hp: 3500, ac: -64, mr: 90,
+                                exp: 900, atkSpeed: 1600, dice: '6d12+35', hitBonus: 26, adena: [200, 350]
+                            });
+                        }
+                        if (need > 0) this.logCombat(`👑 冰之女皇召喚 ${need} 名【貼身仕女】！`, 'danger');
+                    }
+                    // 霜雪（每 14 秒啟動，3 秒內連降 3 波水屬性傷害）
+                    if (st % 14 === 0 && !(tm._frostSnowTicks > 0)) {
+                        tm._frostSnowTicks = 3;
+                        this.logCombat(`🌨️【霜雪】冰之女皇呼出冰霜吹息，接下來 3 秒內將降下 3 波霜雪打擊！`, 'danger');
+                    }
+                    if ((tm._frostSnowTicks || 0) > 0 && this.state.hp > 0) {
+                        tm._frostSnowTicks--;
+                        const waveMult = (tm.iceBlessUntil && Date.now() < tm.iceBlessUntil) ? 1.10 : 1;
+                        const rawWave = Math.floor((rollDice('5d10') + 130) * waveMult);
+                        const pDmg = this.takeElementalDmg(rawWave, 'water');
+                        let msg = `🌨️ 霜雪吹襲（你承受 ${pDmg} 點`;
+                        const comp = (this.state.level >= 30 && this.getActiveCompanion) ? this.getActiveCompanion() : null;
+                        if (comp && comp.hp > 0) msg += `、隊友 ${comp.name} 承受 ${this.takeCompanionElementalDmg(comp, Math.floor(rawWave * 0.85), 'water')} 點`;
+                        const petId = this.state.activePet;
+                        if (petId && this.isPetAlive && this.isPetAlive(petId)) msg += `、寵物承受 ${this.takePetElementalDmg(petId, Math.floor(rawWave * 0.75), 'water')} 點`;
+                        this.logCombat(msg + '水屬性傷害）！', 'danger');
+                        needUpdate = true; this.checkPlayerDeath();
+                    }
+                    // 極凍凝結（每 20 秒：優先冰封隊友 7 秒，次之寵物 7 秒；單刷改 30% 水傷）
+                    if (st % 20 === 0 && this.state.hp > 0) {
+                        const comp = (this.state.level >= 30 && this.getActiveCompanion) ? this.getActiveCompanion() : null;
+                        const petId = this.state.activePet;
+                        const hasPet = !!(petId && this.isPetAlive && this.isPetAlive(petId));
+                        if (comp && comp.hp > 0) {
+                            comp.buffs = comp.buffs || {};
+                            comp.buffs.frozen_block = 7;
+                            const pDmg = this.takeElementalDmg(Math.max(10, Math.floor(this.state.maxHp * 0.15)), 'water');
+                            let pFrozenText = '';
+                         if (this.canApplyPlayerCc() && this.getMR() < 120) {
+                             this.state.buffs.frozen = Math.max(this.state.buffs.frozen || 0, 2);
+                             pFrozenText = '（你因魔防不足，同時被凍結 2 秒）';
+                         }
+                         this.logCombat(`🧊【極凍凝結】冰之女皇將 ${comp.name} 冰封 7 秒（期間僅受 20% 傷害），並對你造成 ${pDmg} 點水屬性傷害${pFrozenText}！`, 'danger');
+                        } else if (hasPet) {
+                         this.state.pets[petId].frozenBlockUntil = Date.now() + 7000;
+                         const pDmg = this.takeElementalDmg(Math.max(10, Math.floor(this.state.maxHp * 0.15)), 'water');
+                         let pFrozenText = '';
+                         if (this.canApplyPlayerCc() && this.getMR() < 120) {
+                             this.state.buffs.frozen = Math.max(this.state.buffs.frozen || 0, 2);
+                             pFrozenText = '（你因魔防不足同時被凍結 2 秒）';
+                         }
+                         this.logCombat(`🧊【極凍凝結】冰之女皇將 ${this.getPetDisplayName(petId)} 冰封 7 秒，並對你造成 ${pDmg} 點水屬性傷害${pFrozenText}！`, 'danger');
+                        } else {
+                            const pDmg = this.takeElementalDmg(Math.max(10, Math.floor(this.state.maxHp * 0.30)), 'water');
+                            if (this.canApplyPlayerCc()) this.state.buffs.frozen = Math.max(this.state.buffs.frozen || 0, 2);
+                            this.logCombat(`🧊【極凍凝結】極寒襲向孤立的你，造成 ${pDmg} 點水屬性傷害並凍結 2 秒！`, 'danger');
+                        }
+                        needUpdate = true; this.checkPlayerDeath();
+                    }
                 }
                 if (tmId === 'lindvior' && st % 7 === 0) {
                     let spellText = ['暴風龍捲', '亡者雷鳴', '撕裂靈魂的風刃'][Math.floor(Math.random() * 3)];
@@ -15457,14 +16075,6 @@ const game = {
                     if (this.getMR() < 75 && Math.random() * 100 < Math.max(5, Math.floor(50 * (1 - this.getMrReductionRate())))) {
                         this.state.buffs.petrified = 4;
                         this.logCombat(`亞力安施展了石化攻擊，你陷入了石化！`, 'danger');
-                        needUpdate = true;
-                    }
-                }
-
-                if (tmId === 'ice_queen' && st % 12 === 0 && !(tm.debuffs?.sleep > 0)) {
-                    if (this.getMR() < 200 && Math.random() * 100 < Math.max(5, Math.floor(65 * (1 - this.getMrReductionRate())))) {
-                        this.state.buffs.frozen = 4;
-                        this.logCombat(`${tm.name} 施展了極寒凍結，你暫時無法行動！`, 'danger');
                         needUpdate = true;
                     }
                 }
@@ -15533,7 +16143,7 @@ const game = {
                     }
                 }
 
-                if (tm.isBoss && ['antaras','death_knight','black_elder','valakas','fafurion','ice_queen'].includes(tmId) && st % 18 === 0 && Math.random() < 0.35) {
+                if (tm.isBoss && ['antaras','death_knight','black_elder','valakas','fafurion',].includes(tmId) && st % 18 === 0 && Math.random() < 0.35) {
                     ['immune_to_harm','shield','dex_buff','str_buff','enchant_weapon','berserkers','elf_fire_weapon','elf_elemental_fire','elf_dance_of_fire','elf_triple_arrow','elf_storm_shot','elf_iron_skin','knight_counter_barrier','knight_reduction_armor','knight_solid_carriage','de_shadow_armor','de_double_break','de_uncanny_dodge','de_burning_spirit','de_armor_break'].forEach(b => delete this.state.buffs[b]);
                     this.logCombat(`${tm.name} 施展魔法相消術，強制洗掉了你的主要增益狀態！`, 'danger');
                     needUpdate = true;
@@ -15863,6 +16473,9 @@ const game = {
             }
             if (bossOrTarget?.knightFormUntil && Date.now() < bossOrTarget.knightFormUntil) {
                 speed = Math.max(450, Math.floor(speed * 0.8));
+            }
+            if (bossOrTarget?.selfHasteUntil && Date.now() < bossOrTarget.selfHasteUntil) {
+                speed = Math.max(450, Math.floor(speed * 0.7));
             }
             this.state.monsterLoop = setTimeout(monsterLoopFn, Math.max(400, speed));
         };
@@ -17457,9 +18070,9 @@ getCompanionElementalResists: function(c) {
         if (c.buffs?.yuma_weak > 0) dmg = Math.max(1, Math.floor(dmg * 0.8));
         const finalDmg = this.applyMonsterPassiveDamageMitigation(this.state.targetMonster, Math.max(1, Math.floor(dmg * this.getEnemyMinionDamageMultiplier())));
         let cThiefBonus = 0;
-        if (this.hasThiefMasteryAmulet(c.equipment) && (this.state.adena || 0) >= 5) {
-            this.state.adena -= 5;
-            cThiefBonus = 15;
+        if (this.hasThiefMasteryAmulet(c.equipment) && (this.state.adena || 0) >= 10) {
+            this.state.adena -= 10;
+            cThiefBonus = 10;
         }
         const cThiefTag = cThiefBonus > 0 ? `(+${cThiefBonus})` : '';
         this.tryTriggerArianStun(this.state.targetMonster);
@@ -17634,9 +18247,9 @@ getCompanionElementalResists: function(c) {
             let totalDmg = damageHits.reduce((sum, dmg) => sum + dmg, 0);
             if (compBadgeDmgPct > 0) totalDmg = Math.max(1, Math.floor(totalDmg * (1 + compBadgeDmgPct)));
             let cSpellThief = 0;
-            if (this.hasThiefMasteryAmulet(c.equipment) && (this.state.adena || 0) >= 5) {
-                this.state.adena -= 5;
-                cSpellThief = 15;
+            if (this.hasThiefMasteryAmulet(c.equipment) && (this.state.adena || 0) >= 10) {
+                this.state.adena -= 10;
+                cSpellThief = 10;
             }
             const cSpellThiefTag = cSpellThief > 0 ? `(+${cSpellThief})` : '';
             this.state.targetMonster.hp -= (totalDmg + cSpellThief);
@@ -17754,6 +18367,11 @@ getCompanionElementalResists: function(c) {
         if (this.state.combatPauseUntil && Date.now() < this.state.combatPauseUntil) return;
         let c = this.getActiveCompanion();
         if (!c || !this.state.targetMonster || this.state.hp <= 0) return;
+        if (c.buffs?.frozen_block > 0) {
+            this.advanceCompanionBuffs(c, 2);
+            this.renderCompanionStatus();
+            return;
+        }
         this.normalizeCompanionVitals(c);
         this.advanceCompanionBuffs(c, 2);
         c = this.applyCompanionConsumables(c) || c;
