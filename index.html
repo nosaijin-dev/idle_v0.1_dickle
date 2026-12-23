@@ -2040,7 +2040,7 @@ Object.assign(ITEMS, {
     crossbow_dark: { name: '黑暗十字弓', type: 'weapon', weaponClass: 'bow', hands: 2, speed: 920, safe: 6, dice: '1d6', hit: 4, dropRate: 0.2, classes: ['elf','dark_elf'] },
     crossbow_shadow: { name: '幽暗十字弓', type: 'weapon', weaponClass: 'bow', hands: 2, speed: 940, safe: 6, dice: '1d8', hit: 5, dmg: 2, dropRate: 0.12, classes: ['elf','dark_elf'] },
     sword_damascus: { name: '大馬士革刀', type: 'weapon', hands: 1, speed: 1000, safe: 6, dice: '1d10', hit: 1, unbreakable: true, dropRate: 0.3, classes: ['knight','elf','dark_elf'], desc: '不會損壞。' },
-    sword_damascus_two_handed: { name: '大馬士革雙手劍', type: 'weapon', hands: 2, speed: 1100, safe: 6, dice: '1d24', hit: 2, unbreakable: true, dropRate: 0.12, classes: ['knight'], desc: '不會損壞，反擊屏障與衝擊之暈可用。' },
+    sword_damascus_two_handed: { name: '大馬士革雙手劍', type: 'weapon', hands: 2, speed: 1100, safe: 6, dice: '1d18', hit: 2, unbreakable: true, dropRate: 0.12, classes: ['knight'], desc: '不會損壞，反擊屏障與衝擊之暈可用。' },
     amulet_orc_warrior: { name: '妖魔戰士項鍊', type: 'amulet', safe: 0, ac: 0, hp: 30, dropRate: 0.5, desc: 'HP+30' },
     elven_breastplate: { name: '精靈護胸金屬板', type: 'armor', safe: 4, ac: -5, dropRate: 3, classes: ['elf','dark_elf'] },
     elven_wafer: { name: '精靈餅乾', type: 'potion_buff', buffId: 'second_haste', duration: 600, price: 1200, classes: ['elf'], desc: '二段加速，增加攻速 15%（妖精專用）。' },
@@ -3634,15 +3634,284 @@ const BOSS_SKILLS_REGISTRY = {
 
     if (typeof BOSS_SKILLS_REGISTRY !== 'undefined') {
         BOSS_SKILLS_REGISTRY.ice_queen = [
-            { name: '仕女召喚', desc: '週期性召喚兩位貼身仕女助戰，仕女會施放【冰之祝福】恢復女皇體力並賦予增傷 10%，還有機率短暫幻形為冰之女皇。' },
+            { name: '仕女召喚', desc: '週期性召喚兩位貼身仕女助戰，仕女會施放【冰之祝福】恢復女皇體力並賦予增傷 10%，且有機率短暫幻形為冰之女皇。' },
             { name: '霜雪', desc: '於 3 秒內對我方全體連續降下 3 波霜雪，造成水屬性傷害。' },
-            { name: '極凍凝結', desc: '冰封隊友或寵物７秒(被冰封時僅受20%傷害)，並對玩家造成 15% (玩家孤身作戰時為30%)最大生命的水屬性傷害；若魔防過低還會被凍結 2 秒。' },
+            { name: '極凍凝結', desc: '冰封隊友或寵物７秒(被冰封時僅受20%傷害)，並對玩家造成 15% (玩家孤身作戰時為30%)最大生命的水屬性傷害；若玩家魔防過低還會被凍結 2 秒。' },
             { name: '寒冰化身（被動）', desc: '每 5 秒對我方全體造成 150 點水屬性傷害，並恢復自身 350 點體力。' }
         ];
     }
 
     // 供全域查詢所有階級耳環 ID
     window.ICE_QUEEN_EARRING_IDS = iceEarringIds;
+})();
+
+// === 🏴‍☠️【第二批 - 階段 C：海賊島（北岸／南岸／地監 1F～3F）與裝備資料】===
+(() => {
+    
+    // 1. 新增道具：胡蘿蔔、藏寶圖碎片與成品、羽毛、庫曼裝、藍海賊套裝、船長四件套
+    Object.assign(ITEMS, {
+        mambo_carrot: {
+            name: '曼波胡蘿蔔',
+            type: 'mambo_carrot',
+            dropRate: 35,
+            sellPrice: 2500,
+            desc: '散發香甜氣息的神祕胡蘿蔔，玩家食用後可獲得經驗值與 1 種獨特兔子祝福（持續300~600秒），亦可餵給寵物增加經驗值並短暫提升能力。'
+        },
+        treasure_frag_north: {
+            name: '北岸藏寶圖碎片',
+            type: 'key_material',
+            dropRate: 4.0,
+            sellPrice: 300,
+            desc: '似乎記載著海賊島北岸藏寶地點的殘破羊皮紙。蒐集 10 張並點擊「使用」可合成【北岸藏寶圖】。'
+        },
+        treasure_frag_south: {
+            name: '南岸藏寶圖碎片',
+            type: 'key_material',
+            dropRate: 4.0,
+            sellPrice: 350,
+            desc: '似乎記載著海賊島南岸藏寶地點的殘破羊皮紙。蒐集 10 張點擊「使用」可合成【南岸藏寶圖】。'
+        },
+        treasure_map_north: {
+            name: '北岸藏寶圖',
+            type: 'treasure_map',
+            sellPrice: 6000,
+            desc: '以暗號標記海賊島北岸藏寶地點的藏寶圖，點擊「使用」以解謎尋寶（若同時持有南岸藏寶圖，可選擇合併使用）。'
+        },
+        treasure_map_south: {
+            name: '南岸藏寶圖',
+            type: 'treasure_map',
+            sellPrice: 7000,
+            desc: '以暗號標記海賊島南岸藏寶地點的藏寶圖，點擊「使用」以解謎尋寶（若同時持有北岸藏寶圖，可選擇合併使用）。'
+        },
+        treasure_map_drake: {
+            name: '海賊秘寶圖',
+            type: 'treasure_map',
+            legendary: true,
+            sellPrice: 15000,
+            desc: '以複雜暗語寫成的藏寶圖，若成功解謎尋寶，可獲得更豐厚的獎勵。'
+        },
+        parrot_gold_feather: {
+            name: '鸚鵡的金色羽毛',
+            type: 'quest',
+            dropRate: 0.4,
+            sellPrice: 3500,
+            desc: '奇異鸚鵡身上的閃亮金羽，可能有著意想不到的作用。'
+        },
+        sword_lizard_king: {
+            name: '蜥蜴王勇士之劍',
+            type: 'weapon',
+            hands: 2,
+            speed: 1100,
+            safe: 6,
+            dice: '1d23',
+            dmg: 2,
+            hit: -5,
+            dropRate: 0.35,
+            legendary: true,
+            classes: ['knight'],
+            desc: '只有蜥蜴人部族勇士才有資格使用的戰刃，巨大的劍身威力十足，但對冒險者而言不易揮舞。'
+        },
+        gloves_lizard_king: {
+            name: '蜥蜴王手套',
+            type: 'gloves',
+            safe: 0,
+            ac: -2,
+            dex: 1,
+            hit: 1,
+            hp: -30,
+            dropRate: 0.35,
+            legendary: true,
+            desc: '寄宿著蜥蜴人先祖之靈的手套，能庇佑部族獵手，冒險者使用時卻會略微受到反噬。'
+        },
+        helm_blue_pirate: { name: '藍海賊頭巾', type: 'helmet', safe: 4, ac: -2, dropRate: 0.35, desc: '海賊標誌性的藍色頭巾，綁上後彷彿能聽到金幣叮咚作響的聲音。' },
+        armor_blue_pirate: { name: '藍海賊皮盔甲', type: 'armor', safe: 4, ac: -5, dropRate: 0.30, desc: '海賊愛用的輕便藍色皮甲，披上後彷彿能提升對財寶的感應直覺。' },
+        gloves_blue_pirate: { name: '藍海賊手套', type: 'gloves', safe: 4, ac: -1, dropRate: 0.35, desc: '海賊挖寶時用的藍色手套，套上後彷彿能掘地三尺尋找秘寶。' },
+        boots_blue_pirate: { name: '藍海賊長靴', type: 'boots', safe: 4, ac: -2, dropRate: 0.35, desc: '海賊攻船時用的藍色長靴，穿上後彷彿能翻山越嶺追尋寶藏。' },
+
+        hat_captain: { name: '船長之帽', type: 'helmet', safe: 4, ac: -2, dropRate: 0.5, noBulkSell: true, desc: '船長德雷克的三角海盜帽，戴上後彷彿能感受到他曾經的意氣風發，卻也有著幾絲孤獨與落寞的味道。' },
+        coat_captain: { name: '船長大衣', type: 'armor', safe: 4, ac: -5, dropRate: 0.5, noBulkSell: true, desc: '船長德雷克的深色大衣，衣襟上殘留著海鹽與硝煙味，見證他的每一段驚奇歷險。' },
+        ring_captain: { name: '船長之戒', type: 'ring', safe: 0, ac: 0, hp: 15, dropRate: 0.5, noBulkSell: true, desc: '船長德雷克的銀戒，彷彿乘載著與某位海賊團成員昔日的美好與約定。' },
+        cutlass_captain: { name: '船長彎刀', type: 'weapon', hands: 1, speed: 950, safe: 6, dice: '1d10', hit: 1, dropRate: 0.5, noBulkSell: true, desc: '船長德雷克佩帶的彎刀，雖不再光亮，卻仍十分鋒利。' }
+    });
+
+    // 3. 保留舊 ID（高等蜥蜴人、狂暴蜥蜴人、海賊骷髏、海賊骷髏士兵、船長德雷克）並拆分海賊島三區
+    const oldPirate = MAPS.pirate_island?.monsters || [];
+    const findOld = id => oldPirate.find(m => m.id === id);
+    const cloneOld = (m, patch = {}) => m ? { ...m, drops: (m.drops || []).map(d => ({ ...d })), ...patch } : null;
+
+    const bluePirateDrops = [
+        { id: 'helm_blue_pirate', rate: 0.30 },
+        { id: 'armor_blue_pirate', rate: 0.25 },
+        { id: 'gloves_blue_pirate', rate: 0.30 },
+        { id: 'boots_blue_pirate', rate: 0.30 }
+    ];
+
+    // 前半部（北岸）：pirate_island
+    MAPS.pirate_island = {
+        name: '海賊島北岸',
+        monsters: [
+            {
+                id: 'pirate_kiwi_parrot', name: '奇異鸚鵡', level: 40, hp: 680, ac: -26, exp: 1650,
+                atkSpeed: 1350, dice: '4d10+20', hitBonus: 12, critChance: 0.12, weight: 72, adena: [180, 320],
+                drops: [{ id: 'parrot_gold_feather', rate: 0.6 }, { id: 'treasure_frag_north', rate: 4.5 }, { id: 'potion_haste', rate: 3 }, { id: 'gem_emerald', rate: 2 }, ...bluePirateDrops]
+            },
+            {
+                id: 'pirate_blue_lizard', name: '藍尾蜥蜴', level: 42, hp: 780, ac: -28, mr: 35, exp: 1820,
+                atkSpeed: 1600, dice: '4d10+22', hitBonus: 13, weight: 68, adena: [210, 360],
+                magicProfile: { text: '張口射出灼熱火箭', dice: '4d10+22', chance: 0.30, element: 'fire' },
+                drops: [{ id: 'treasure_frag_north', rate: 5.0 }, { id: 'scroll_armor', rate: 0.45 }, { id: 'gem_sapphire', rate: 2 }, ...bluePirateDrops]
+            },
+            {
+                id: 'pirate_wild_fang', name: '狂野毒牙', level: 44, hp: 900, ac: -32, exp: 2050,
+                atkSpeed: 1450, dice: '5d10+13', hitBonus: 15, weight: 64, adena: [230, 400],
+                drops: [{ id: 'treasure_frag_north', rate: 5.5 }, { id: 'potion_haste_strong', rate: 0.8 }, { id: 'gem_quality_diamond', rate: 0.4 }, ...bluePirateDrops]
+            },
+            {
+                id: 'pirate_wild_venom', name: '狂野之毒', level: 45, hp: 950, ac: -34, exp: 2150,
+                atkSpeed: 1500, dice: '5d10+14', hitBonus: 15, weight: 62, adena: [240, 420],
+                drops: [{ id: 'treasure_frag_north', rate: 5.5 }, { id: 'crystal_dark_enchant_venom', rate: 0.2 }, { id: 'gem_quality_emerald', rate: 0.45 }, ...bluePirateDrops]
+            },
+            {
+                id: 'pirate_wild_magic', name: '狂野之魔', level: 46, hp: 980, ac: -32, mr: 55, exp: 2250,
+                atkSpeed: 1650, dice: '5d8+14', hitBonus: 15, weight: 60, adena: [250, 440],
+                drops: [{ id: 'treasure_frag_north', rate: 6.0 }, { id: 'potion_blue', rate: 4 }, { id: 'book_high_heal', rate: 0.3 }, ...bluePirateDrops]
+            },
+            {
+                id: 'pirate_mambo', name: '海賊曼波兔', level: 48, hp: 3600, ac: -38, mr: 50, er: 15, magicDodge: 15, exp: 3400,
+                atkSpeed: 1300, dice: '4d8+12', hitBonus: 18, isBoss: true, weight: 6, regenPer5Sec: 150,
+                spawnMsg: '一陣急促的蹦跳聲傳來，一隻戴著海盜帽的可愛兔子扛著巨型胡蘿蔔跳了出來！',
+                adena: [900, 1800],
+                drops: [{ id: 'mambo_carrot', rate: 75, count: 1 }, { id: 'badge_mambo_1', rate: 3.5 }, { id: 'treasure_frag_north', rate: 100, count: 4 }, { id: 'potion_haste_strong', rate: 10 }]
+            }
+        ]
+    };
+
+    // 後半部（南岸 Lv.50~60）：pirate_island_deep
+    const highLizard = cloneOld(findOld('lizardman_warrior'), {
+        name: '高等蜥蜴人', level: 54, hp: 1650, ac: -45, mr: 65, exp: 3050,
+        atkSpeed: 1650, dice: '6d10+18', hitBonus: 19, weight: 60, adena: [340, 580],
+        magicProfile: { text: '揮灑古代蜥蜴人的咒火', dice: '5d12+28', chance: 0.38, element: 'fire' }
+    }) || { id: 'lizardman_warrior', name: '高等蜥蜴人', level: 54, hp: 1650, ac: -45, mr: 65, exp: 3050, atkSpeed: 1650, dice: '6d10+18', hitBonus: 19, weight: 60, adena: [340, 580], drops: [] };
+    highLizard.drops.push({ id: 'treasure_frag_south', rate: 6.5 }, ...bluePirateDrops);
+
+    const furyLizard = cloneOld(findOld('kiwi_parrot'), {
+        name: '狂暴蜥蜴人', level: 56, hp: 1900, ac: -48, exp: 3350,
+        atkSpeed: 1350, dice: '6d12+20', hitBonus: 21, weight: 58, adena: [380, 640]
+    }) || { id: 'kiwi_parrot', name: '狂暴蜥蜴人', level: 56, hp: 1900, ac: -48, exp: 3350, atkSpeed: 1350, dice: '6d12+20', hitBonus: 21, weight: 58, adena: [380, 640], drops: [] };
+    furyLizard.drops.push({ id: 'treasure_frag_south', rate: 7.0 }, ...bluePirateDrops);
+
+    MAPS.pirate_island_deep = {
+        name: '海賊島南岸',
+        monsters: [
+            {
+                id: 'pirate_heavy_lizard', name: '重裝蜥蜴人', level: 52, hp: 2250, ac: -52, dr: 12, exp: 2950,
+                atkSpeed: 1850, dice: '6d10+16', hitBonus: 18, weight: 64, adena: [320, 550],
+                drops: [{ id: 'treasure_frag_south', rate: 6.0 }, { id: 'armor_metal', rate: 0.7 }, { id: 'scroll_armor', rate: 0.8 }, ...bluePirateDrops]
+            },
+            highLizard,
+            furyLizard,
+            {
+                id: 'pirate_kuman', name: '庫曼', level: 60, hp: 9200, ac: -60, mr: 65, exp: 5800,
+                atkSpeed: 1450, dice: '8d10+26', hitBonus: 25, isBoss: true, weight: 8, regenPer5Sec: 200,
+                spawnMsg: '叢林深處傳來急促的腳步聲，統率海賊島蜥蜴人部族的勇猛戰士【庫曼】擋在了你前方！',
+                standoffDuration: 3500,
+                standoffMsg: '【對峙】庫曼拔出厚重戰刃，眼中燃燒著守護族人的怒火……',
+                adena: [1200, 2300],
+                drops: [{ id: 'sword_lizard_king', rate: 1.8 }, { id: 'gloves_lizard_king', rate: 1.8 }, { id: 'treasure_frag_south', rate: 100, count: 5 }, { id: 'scroll_weapon_blessed', rate: 0.25 }, { id: 'gem_high_emerald', rate: 1.0 }]
+            }
+        ]
+    };
+
+    // 海賊島地監 1F～3F
+    MAPS.pirate_dungeon_1f = {
+        name: '海賊島地監1F',
+        monsters: [
+            cloneOld(MAPS.pirate_island.monsters[1], { weight: 68, drops: [...MAPS.pirate_island.monsters[1].drops, { id: 'treasure_frag_south', rate: 3.0 }] }),
+            cloneOld(MAPS.pirate_island.monsters[2], { weight: 64, drops: [...MAPS.pirate_island.monsters[2].drops, { id: 'treasure_frag_south', rate: 3.0 }] }),
+            cloneOld(MAPS.pirate_island_deep.monsters[0], { weight: 55, drops: [...MAPS.pirate_island_deep.monsters[0].drops, { id: 'treasure_frag_north', rate: 3.0 }] })
+        ]
+    };
+
+    const pirateSkel = cloneOld(findOld('pirate_skeleton'), { level: 52, hp: 1450, ac: -42, exp: 2650, isUndead: true, weight: 64 });
+    if (pirateSkel) pirateSkel.drops.push({ id: 'treasure_frag_north', rate: 4.0 }, { id: 'treasure_frag_south', rate: 4.0 }, ...bluePirateDrops);
+    const pirateSkelSoldier = cloneOld(findOld('pirate_skeleton_soldier'), { level: 54, hp: 1550, ac: -44, exp: 2850, isUndead: true, weight: 60 });
+    if (pirateSkelSoldier) pirateSkelSoldier.drops.push({ id: 'treasure_frag_north', rate: 4.0 }, { id: 'treasure_frag_south', rate: 4.0 }, ...bluePirateDrops);
+
+    MAPS.pirate_dungeon_2f = {
+        name: '海賊島地監2F',
+        monsters: [
+            pirateSkel,
+            pirateSkelSoldier,
+            {
+                id: 'pirate_skel_gunner', name: '海賊骷髏砲手', level: 56, hp: 1700, ac: -46, exp: 3150,
+                atkSpeed: 1700, dice: '6d12+22', hitBonus: 21, isUndead: true, ranged: true, weight: 55, adena: [360, 620],
+                drops: [{ id: 'treasure_frag_north', rate: 4.5 }, { id: 'treasure_frag_south', rate: 4.5 }, { id: 'scroll_weapon', rate: 0.6 }, { id: 'gem_quality_ruby', rate: 0.7 }, ...bluePirateDrops]
+            }
+        ].filter(Boolean)
+    };
+
+    const drakeBoss = cloneOld(findOld('drake_pirate'), {
+        name: '船長德雷克', level: 68, hp: 13500, ac: -66, mr: 75, exp: 6400,
+        atkSpeed: 1450, dice: '8d10+26', hitBonus: 27, isBoss: true, isUndead: true, weight: 8, regenPer5Sec: 300,
+        spawnMsg: '海賊島地監裡縈繞不散的怨念陰呼號，亡靈船長【德雷克】暴怒的身形凝聚出現！',
+        standoffDuration: 3500,
+        standoffMsg: '【對峙】「叛徒……全是群叛徒！你這傢伙……也想來奪走我的卡蜜拉嗎？」船長德雷克咆嘯著舉起生鏽佩刀，慘白眼裡滿是無盡的恨意……',
+        adena: [1400, 2600]
+    }) || { id: 'drake_pirate', name: '船長德雷克', level: 68, hp: 13500, ac: -66, mr: 75, exp: 6400, atkSpeed: 1450, dice: '8d10+26', hitBonus: 27, isBoss: true, isUndead: true, weight: 8, regenPer5Sec: 250, adena: [1400, 2600], drops: [] };
+    drakeBoss.drops = (drakeBoss.drops || []).filter(d => d.id !== 'bow_flame');
+    drakeBoss.drops.push(
+        { id: 'crystal_elf_storm_shot', rate: 0.5 },
+        { id: 'crystal_elf_triple_arrow', rate: 0.25 },
+        { id: 'crystal_dark_double_break', rate: 0.25 },
+        { id: 'hat_captain', rate: 3.5 },
+        { id: 'coat_captain', rate: 3.5 },
+        { id: 'ring_captain', rate: 3.5 },
+        { id: 'cutlass_captain', rate: 3.5 },
+        { id: 'treasure_frag_north', rate: 100, count: 4 },
+        { id: 'treasure_frag_south', rate: 100, count: 4 },
+        { id: 'gem_high_diamond', rate: 1.0 }
+    );
+
+    MAPS.pirate_dungeon_3f = {
+        name: '海賊島地監3F',
+        monsters: [
+            cloneOld(pirateSkel, { level: 57, hp: 1950, ac: -48, exp: 3400 }),
+            cloneOld(pirateSkelSoldier, { level: 58, hp: 2050, ac: -50, exp: 3600 }),
+            {
+                id: 'pirate_skel_assassin', name: '海賊骷髏暗殺者', level: 60, hp: 1900, ac: -54, er: 15, exp: 3900,
+                atkSpeed: 1200, dice: '7d10+22', hitBonus: 24, isUndead: true, weight: 50, adena: [420, 720],
+                drops: [{ id: 'treasure_frag_north', rate: 5.5 }, { id: 'treasure_frag_south', rate: 5.5 }, { id: 'dual_shadow', rate: 0.3 }, { id: 'claw_shadow', rate: 0.3 }, ...bluePirateDrops]
+            },
+            {
+                id: 'pirate_skel_leader', name: '海賊骷髏首領', level: 62, hp: 2550, ac: -56, exp: 4300,
+                atkSpeed: 1400, dice: '7d12+24', hitBonus: 25, isUndead: true, weight: 42, adena: [480, 820],
+                drops: [{ id: 'treasure_frag_north', rate: 6.5 }, { id: 'treasure_frag_south', rate: 6.5 }, { id: 'scroll_weapon', rate: 0.8 }, { id: 'scroll_armor', rate: 1.0 }, ...bluePirateDrops]
+            },
+            drakeBoss
+        ].filter(Boolean)
+    };
+
+    if (typeof BOSS_SKILLS_REGISTRY !== 'undefined') {
+        Object.assign(BOSS_SKILLS_REGISTRY, {
+            pirate_mambo: [
+                { name: '巨大胡蘿蔔（被動）', desc: '攻擊力 +200% 但攻速較慢，每次普攻傷害將由我方所有目標均分。' },
+                { name: '蹦蹦炸彈', desc: '連續跳起撞擊地面 3 次，於 3 秒內，每秒對我方全體造成火屬性傷害（期間不會普攻）。' },
+                { name: '緊急食糧（一次性）', desc: '血量低於 30% 時吃下胡蘿蔔，失去巨大胡蘿蔔 (被動)的效果，但瞬間恢復 50% 生命，且傷害與攻速提升 20% 至戰鬥結束。' },
+                { name: '可愛吉祥物（被動）', desc: '15% 機率閃避物理與魔法攻擊，並每 5 秒恢復 150 點體力。' }
+            ],
+            pirate_kuman: [
+                { name: '部族統領（被動）', desc: '登場時有 2 名隨機蜥蜴人護衛，每當護衛死亡，庫曼回復 5% 體力並永久 +5% 傷害（可疊加），且 10 秒後再次呼喚直至有 2 名護衛。【重裝護衛】: 每 1 名使庫曼獲得７%減傷。【狂暴護衛】: 每 1 名使庫曼獲得７%增傷。【高等護衛】: 使用咒術造成火屬性傷害，並減少目標雙防。 ' },
+                { name: '先祖之靈（被動）', desc: '登場時隨機獲得一位先祖之靈協助，之後每 20 秒隨機切換為另一名先祖之靈，並回復 10 %體力。【戰士之靈】: 庫曼的傷害-10，但獲得15點減傷。【獵手之靈】:　庫曼的傷害+20，並強化毒矢技能。【巫師之靈】:　庫曼的攻速下降，但普攻變為彈跳 3 次的風屬性傷害閃電鍊，每次彈跳傷害+10%。' },
+                { name: '毒矢／強化毒矢', desc: '對一名目標造成毒屬性傷害，後續 4 秒內攻速減緩 30% 並受到持續毒傷；【獵手之靈】期間傷害 +20%，且一次命中兩名目標。' }
+            ],
+            drake_pirate: [
+                { name: '鬼靈彎刀（被動）', desc: '登場時伴隨 2 把會自動攻擊的鬼靈彎刀 (無法被選取)，且每 3 秒彎刀傷害 +5。' },
+                { name: '破甲劍斬', desc: '對我方全體造成物理傷害，並使接下來 6 秒內受到的物理傷害 +15%。' },
+                { name: '朗姆烈酒', desc: '飲下烈酒恢復 15% 體力，並將鬼靈彎刀累積的傷害加成吸收至自身，但命中率降低 40%，持續 10 秒。' },
+                { name: '不死船長（被動）', desc: '不死系受銀／奧里哈魯根武器剋制；每 5 秒恢復 300 點體力。' }
+            ]
+        });
+    }
 })();
 
 const LEVEL_BONUS_STAT_CAP = 35;
@@ -4602,7 +4871,8 @@ const game = {
         const badgeDrop = (this.getEquippedBadgeBonuses?.().dropRate || 0) + (activeCompDrop ? (this.getCompanionBadgeBonuses?.(activeCompDrop)?.dropRate || 0) : 0);
         let bonus = Math.max(0, (this.getAchievementPassiveBonuses().dropRate || 0) + badgeDrop);
         let titleMult = Math.max(1, Number(this.getEquippedTitleBonuses?.().dropRateMult) || 1);
-        return Math.min(100, Math.max(0, Number(rate) || 0) * (1 + bonus) * titleMult);
+        const carrotDropMult = (this.state.buffs?.carrot_inaba > 0) ? 2.0 : 1.0;
+        return Math.min(100, Math.max(0, Number(rate) || 0) * (1 + bonus) * titleMult * carrotDropMult);
     },
 
     getShopDiscountRate: function() {
@@ -5236,6 +5506,16 @@ const game = {
                 parts: [
                     { id: 'gloves_shadow', slots: ['gloves'] },
                     { id: 'boots_shadow', slots: ['boots'] }
+                ]
+            },
+            {
+                name: '藍海賊套裝',
+                bonus: '裝備 2/3/4 件時，藏寶圖碎片掉落率提升 1.5 / 2.0 / 2.5 倍',
+                parts: [
+                    { id: 'helm_blue_pirate', slots: ['helmet'] },
+                    { id: 'armor_blue_pirate', slots: ['armor'] },
+                    { id: 'gloves_blue_pirate', slots: ['gloves'] },
+                    { id: 'boots_blue_pirate', slots: ['boots'] }
                 ]
             },
        // 👑【神諭】D 神的永恆共鳴（名稱完全咬合金色 Buff，啟動即亮金框！）
@@ -5928,16 +6208,18 @@ const game = {
         
         // 🛡️ 防禦雙軌加總（防具 ac 與武器 petAc 共同生效，沿用原廠減法）
         const totalAc = (armor?.ac || 0) + (weapon?.petAc || 0);
+        const hasCarrotBuff = (this.state.pets?.[petId]?.carrotPetUntil || 0) > Date.now();
+        const cBonus = hasCarrotBuff ? 4 : 0;
 
         return {
-            hit: (weapon?.petHit || 0) + (bonus.petHit || 0),
-            dmg: (weapon?.petDmg || 0) + (bonus.petDmg || 0),
-            mDmg: (weapon?.petMDmg || 0) + (bonus.petMDmg || 0),
+            hit: (weapon?.petHit || 0) + (bonus.petHit || 0) + cBonus,
+            dmg: (weapon?.petDmg || 0) + (bonus.petDmg || 0) + cBonus,
+            mDmg: (weapon?.petMDmg || 0) + (bonus.petMDmg || 0) + cBonus,
             ac: totalAc - (bonus.petAc || 0),
             // 🐾 四象新屬性貫穿
             hp: (weapon?.petHp || 0) + (armor?.petHp || 0),
             hpRegen: (weapon?.petHpRegen || 0) + (armor?.petHpRegen || 0),
-            mpRegen: (weapon?.petMpRegen || 0) + (armor?.petMpRegen || 0),
+            mpRegen: (weapon?.petMpRegen || 0) + (armor?.petMpRegen || 0) + cBonus,
             magicPen: (weapon?.petMagicPen || 0) + (armor?.petMagicPen || 0),
             weaponName: weapon?.name || '無',
             armorName: armor?.name || '無'
@@ -6055,6 +6337,635 @@ const game = {
         this.renderPets();
         this.updateUI();
     },
+
+   // === 🗺️【海賊島三合一益智尋寶小遊戲引擎】===
+    openTreasureMapModal: function(itemKey) {
+        const item = this.state.inventory?.[itemKey];
+        if (!item) return;
+        const mapId = item.itemId;
+        if (!['treasure_map_north', 'treasure_map_south', 'treasure_map_drake'].includes(mapId)) return;
+
+        const northCnt = this.getItemCount('treasure_map_north');
+        const southCnt = this.getItemCount('treasure_map_south');
+        const drakeCnt = this.getItemCount('treasure_map_drake');
+        const pairCnt = Math.min(northCnt, southCnt);
+
+        const existing = document.getElementById('treasure-map-modal');
+        if (existing) existing.remove();
+
+        const modal = document.createElement('div');
+        modal.id = 'treasure-map-modal';
+        modal.className = 'fixed inset-0 z-50 flex items-center justify-center bg-black/80 px-4';
+        modal.onclick = (e) => { if (e.target === modal) modal.remove(); };
+
+        const isSingleNorth = mapId === 'treasure_map_north';
+        const singleCnt = mapId === 'treasure_map_drake' ? drakeCnt : (isSingleNorth ? northCnt : southCnt);
+        const singleName = ITEMS[mapId].name;
+        const otherName = isSingleNorth ? '南岸藏寶圖' : '北岸藏寶圖';
+
+        const makeQtyBtns = (mode, avail) => [1, 5, 10].map(q => {
+            const ok = avail >= q;
+            const diffTag = q === 1 ? '簡單' : (q === 5 ? '進階' : '困難');
+            return `<button type="button" ${ok ? '' : 'disabled'} class="btn-ui !px-3 !py-1.5 text-xs ${ok ? 'border-yellow-600 text-yellow-200 hover:bg-yellow-950/50' : 'opacity-35 cursor-not-allowed'}" onclick="game.startTreasurePuzzle('${mode}', ${q})">使用 ${q} ${mode === 'drake_pair' ? '組' : '張'} (${diffTag})</button>`;
+        }).join('');
+
+        const pairHtml = (mapId !== 'treasure_map_drake' && pairCnt >= 1) ? `
+            <div class="bg-yellow-950/30 border border-yellow-600/70 rounded-lg p-3.5 space-y-2">
+                <div class="text-sm font-bold text-yellow-300">✨ 持有【${otherName}】，可將兩邊地圖合併為【海賊秘寶圖】！</div>
+                <div class="text-xs text-gray-200">合併挖寶將同時消耗北岸與南岸藏寶圖各 N 張，成功尋寶的獎勵更為豐厚！（目前最多可合併 ${pairCnt} 組）</div>
+                <div class="flex flex-wrap gap-2 pt-1">${makeQtyBtns('drake_pair', pairCnt)}</div>
+            </div>
+        ` : '';
+
+        modal.innerHTML = `
+            <div class="bg-gray-900 border-2 border-yellow-600/80 rounded-xl max-w-lg w-full p-5 shadow-2xl space-y-4" onclick="event.stopPropagation()">
+                <div class="flex items-center justify-between border-b border-gray-700 pb-2.5">
+                    <span class="text-lg font-bold text-yellow-300">🗺️ ${singleName}</span>
+                    <button type="button" class="text-gray-300 hover:text-white text-lg font-bold px-2" onclick="document.getElementById('treasure-map-modal')?.remove()">✕</button>
+                </div>
+                <div class="bg-black/40 border border-gray-800 rounded-lg p-3.5 space-y-2">
+                    <div class="text-sm font-bold text-sky-300">單獨使用【${singleName}】（持有：${singleCnt} 張）</div>
+                    <div class="text-xs text-gray-300">選擇一次使用的張數：張數越多謎題難度越高，但解開後可領取對應倍數寶藏！</div>
+                    <div class="flex flex-wrap gap-2 pt-1">${makeQtyBtns(mapId === 'treasure_map_drake' ? 'drake_item' : (isSingleNorth ? 'north' : 'south'), singleCnt)}</div>
+                </div>
+                ${pairHtml}
+                <div class="flex justify-end"><button type="button" class="btn-ui border-gray-600 text-gray-300 text-xs !px-4 !py-1" onclick="document.getElementById('treasure-map-modal')?.remove()">取消</button></div>
+            </div>
+        `;
+        document.body.appendChild(modal);
+    },
+
+    consumeTreasureForAttempt: function(mode, qty) {
+        if (mode === 'north') return this.removeItemById('treasure_map_north', qty);
+        if (mode === 'south') return this.removeItemById('treasure_map_south', qty);
+        if (mode === 'drake_item') return this.removeItemById('treasure_map_drake', qty);
+        if (mode === 'drake_pair') {
+            if (this.getItemCount('treasure_map_north') < qty || this.getItemCount('treasure_map_south') < qty) return false;
+            this.removeItemById('treasure_map_north', qty);
+            this.removeItemById('treasure_map_south', qty);
+            return true;
+        }
+        return false;
+    },
+
+    startTreasurePuzzle: function(mode, qty) {
+        const modal = document.getElementById('treasure-map-modal');
+        if (!modal) return;
+        const container = modal.firstElementChild;
+        if (!container) return;
+
+        if (mode === 'north') {
+            this.renderNorthMinesweeperPuzzle(container, qty);
+        } else if (mode === 'south') {
+            this.renderSouth1A2BPuzzle(container, qty);
+        } else {
+            this.renderDrakeLogicPuzzle(container, mode, qty);
+        }
+    },
+
+    // 北岸：踩地雷殘局推理（4x4 / 5x5 / 6x6 各 8 組必定可邏輯推論之模板 ＋ 隨機旋轉鏡像）
+    renderNorthMinesweeperPuzzle: function(container, qty) {
+        const size = qty === 1 ? 4 : (qty === 5 ? 5 : 6);
+        const templates = {
+            4: [
+                ['R*..', 'RR..', '..R*', '...R'],
+                ['R..*', 'RR..', '.*R.', '....'],
+                ['.R..', 'R*R.', '..*.', 'R..R'],
+                ['R*R.', 'RR..', '..*.', '.R..'],
+                ['*R..', 'R.R.', '..R*', '....'],
+                ['R..R', '.*..', 'RR..', '*..R'],
+                ['.R*R', '..R.', 'R*..', 'R...'],
+                ['RR..', '*R..', '..*R', '....']
+            ],
+            5: [
+                ['R*...', 'RRR..', '...*R', '..RR.', '.....'],
+                ['R..*R', 'RR...', '.*R..', '...R*', '.....'],
+                ['*RR..', 'R.R..', '..R*R', '.....', '.R*..'],
+                ['.RR*.', 'R*R..', '...R.', '..*RR', '.....'],
+                ['R*R..', 'RRR..', '...*.', '.R..R', '..*..'],
+                ['..R*R', 'R*R..', 'RR...', '...*.', '....R'],
+                ['R..R.', '.*RR.', 'R*...', '..RR*', '.....'],
+                ['RR*..', '*RR..', '...*R', '..RR.', '.....']
+            ],
+            6: [
+                ['R*....', 'RRR...', '....*R', '...RRR', '.*....', '....*.'],
+                ['*RRR..', 'R.RR..', '...*RR', '..RR..', '....*.', '.R*...'],
+                ['R..*RR', 'RR....', '.*RR..', '...*R.', '....RR', '..*...'],
+                ['.RR*..', 'R*RR..', '....R*', '...RRR', '.*....', '...*..'],
+                ['R*RR..', 'RRRR..', '....*.', '..R*R.', '...RR.', '*.....'],
+                ['..RR*R', 'R*RR..', 'RRR...', '....*.', '.R..R.', '..*...'],
+                ['R..RR.', '.*RRR.', 'R*....', '...RR*', '....RR', '..*...'],
+                ['RRR*..', '*RRR..', '....*R', '...RRR', '.*....', '....*.']
+            ]
+        };
+        const rawTpl = templates[size][Math.floor(Math.random() * templates[size].length)].map(r => r.split(''));
+        const rot = Math.floor(Math.random() * 4);
+        const flip = Math.random() < 0.5;
+        const grid = Array.from({ length: size }, (_, r) => Array.from({ length: size }, (_, c) => {
+            let rr = r, cc = c;
+            if (flip) cc = size - 1 - cc;
+            for (let k = 0; k < rot; k++) { const tmp = rr; rr = size - 1 - cc; cc = tmp; }
+            return rawTpl[rr][cc];
+        }));
+        const countAdj = (r, c) => {
+            let n = 0;
+            for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) {
+                if (dr === 0 && dc === 0) continue;
+                const nr = r + dr, nc = c + dc;
+                if (nr >= 0 && nr < size && nc >= 0 && nc < size && grid[nr][nc] === '*') n++;
+            }
+            return n;
+        };
+
+        let html = `
+            <div class="flex items-center justify-between border-b border-gray-700 pb-2">
+                <span class="text-base font-bold text-yellow-300">💣 北岸尋寶（地雷推理 × ${qty} 張）</span>
+                <button type="button" class="text-gray-300 hover:text-white text-lg font-bold px-2" onclick="document.getElementById('treasure-map-modal')?.remove()">✕</button>
+            </div>
+            <div class="text-xs text-gray-200 leading-relaxed">
+                數字代表周圍 8 格內的炸彈數。請利用邏輯推理選出 <span class="text-green-300 font-bold">任意 1 個安全格</span> 挖掘！（選對可挖掘 ${qty} 處寶藏，選中炸彈則僅損毀 1 張藏寶圖）
+            </div>
+            <div class="grid gap-1.5 mx-auto" style="grid-template-columns: repeat(${size}, minmax(0, 1fr)); max-width: ${size * 46}px;">
+        `;
+        for (let r = 0; r < size; r++) {
+            for (let c = 0; c < size; c++) {
+                const cell = grid[r][c];
+                if (cell === 'R') {
+                    const adj = countAdj(r, c);
+                    html += `<div class="h-10 rounded bg-gray-800 border border-gray-600 flex items-center justify-center text-sm font-bold text-sky-300 select-none">${adj}</div>`;
+                } else {
+                    html += `<button type="button" class="h-10 rounded bg-amber-950/60 border border-yellow-600/70 hover:bg-yellow-900/60 text-yellow-200 font-bold text-sm" onclick="game.resolveNorthMineCell('${cell}', ${qty})">?</button>`;
+                }
+            }
+        }
+        html += `</div>`;
+        container.innerHTML = html;
+    },
+
+    resolveNorthMineCell: function(cellType, qty) {
+        document.getElementById('treasure-map-modal')?.remove();
+        if (cellType === '*') {
+            this.consumeTreasureForAttempt('north', 1);
+            this.logSystem(`💥 挖到炸彈！尋寶失敗，1 張【北岸藏寶圖】碎裂化為灰燼。`, 'danger');
+            this.renderInventory();
+            this.updateUI();
+            return;
+        }
+        if (this.consumeTreasureForAttempt('north', qty)) {
+            this.grantTreasureMapRewards('north', qty);
+        }
+    },
+
+    // 南岸：1A2B 互動猜數字（免費 2 組提示 ＋ 4 次 / 3 次互動輸入機會）
+    renderSouth1A2BPuzzle: function(container, qty) {
+        const len = qty === 1 ? 3 : 4;
+        const maxTries = qty === 10 ? 3 : 4;
+
+        const genCode = () => {
+            const digits = ['0','1','2','3','4','5','6','7','8','9'];
+            for (let i = digits.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [digits[i], digits[j]] = [digits[j], digits[i]];
+            }
+            return digits.slice(0, len).join('');
+        };
+        const evalAB = (guess, ans) => {
+            let a = 0, b = 0;
+            for (let i = 0; i < len; i++) {
+                if (guess[i] === ans[i]) a++;
+                else if (ans.includes(guess[i])) b++;
+            }
+            return { a, b };
+        };
+
+        const secret = genCode();
+        const history = [];
+        for (let i = 0; i < 2; i++) {
+            let g = genCode();
+            while (g === secret || history.some(h => h.g === g) || evalAB(g, secret).a >= len - 1) {
+                g = genCode();
+            }
+            const res = evalAB(g, secret);
+            history.push({ g, a: res.a, b: res.b, free: true });
+        }
+
+        this._southPuzzleState = { secret, len, maxTries, triesLeft: maxTries, history, qty };
+        this.drawSouth1A2BUI(container);
+    },
+
+    drawSouth1A2BUI: function(container) {
+        const st = this._southPuzzleState;
+        if (!st) return;
+        const histHtml = st.history.map((h, idx) => `
+            <div class="bg-black/50 border border-gray-800 rounded px-3 py-1.5 text-sm flex justify-between items-center">
+                <span>${h.free ? `線索 ${idx + 1}` : `猜測 ${idx - 1}`}：<strong class="text-white font-mono tracking-widest">${h.g}</strong></span>
+                <span class="text-yellow-300 font-bold">${h.a}A${h.b}B</span>
+            </div>
+        `).join('');
+
+        const keypadBtns = ['1','2','3','4','5','6','7','8','9','0'].map(d =>
+            `<button type="button" class="btn-ui !py-1.5 text-sm font-mono font-bold border-gray-600 text-white hover:border-yellow-500" onclick="game.appendSouthDigit('${d}')">${d}</button>`
+        ).join('');
+
+        container.innerHTML = `
+            <div class="flex items-center justify-between border-b border-gray-700 pb-2">
+                <span class="text-base font-bold text-yellow-300">🔢 南岸尋寶（1A2B 互動推理 × ${st.qty} 張）</span>
+                <button type="button" class="text-gray-300 hover:text-white text-lg font-bold px-2" onclick="document.getElementById('treasure-map-modal')?.remove()">✕</button>
+            </div>
+            <div class="text-xs text-gray-200 leading-relaxed">
+                請輸入 <span class="text-yellow-300 font-bold">${st.len} 位不重複數字</span>（A=數字與位置皆對，B=數字對位置錯）。剩餘猜測次數：<span class="text-green-300 font-bold text-sm">${st.triesLeft}</span> 次
+            </div>
+            <div class="space-y-1.5 max-h-44 overflow-y-auto custom-scroll pr-1">${histHtml}</div>
+            <div id="south-1a2b-err" class="text-xs text-red-400 min-h-[16px]"></div>
+            <div class="flex items-center gap-2">
+                <input id="south-1a2b-input" type="text" maxlength="${st.len}" inputmode="numeric" placeholder="輸入${st.len}位不重複數字" class="flex-1 bg-black border border-yellow-600/80 text-white text-center font-mono text-lg tracking-widest py-1.5 rounded outline-none" onkeydown="if(event.key==='Enter') game.submitSouth1A2BGuess()">
+                <button type="button" class="btn-ui border-green-600 text-green-200 !px-4 !py-1.5 font-bold" onclick="game.submitSouth1A2BGuess()">送出</button>
+            </div>
+            <div class="grid grid-cols-6 gap-1.5 pt-1">
+                ${keypadBtns}
+                <button type="button" class="btn-ui !py-1.5 text-xs border-gray-700 text-gray-300" onclick="game.backspaceSouthDigit()">退格</button>
+                <button type="button" class="btn-ui !py-1.5 text-xs border-red-800 text-red-200" onclick="document.getElementById('south-1a2b-input').value=''">清除</button>
+            </div>
+        `;
+        const inp = document.getElementById('south-1a2b-input');
+        if (inp) inp.focus();
+    },
+
+    appendSouthDigit: function(d) {
+        const st = this._southPuzzleState;
+        const inp = document.getElementById('south-1a2b-input');
+        if (!st || !inp) return;
+        if (inp.value.length >= st.len || inp.value.includes(d)) return;
+        inp.value += d;
+    },
+
+    backspaceSouthDigit: function() {
+        const inp = document.getElementById('south-1a2b-input');
+        if (inp && inp.value.length > 0) inp.value = inp.value.slice(0, -1);
+    },
+
+    submitSouth1A2BGuess: function() {
+        const st = this._southPuzzleState;
+        const inp = document.getElementById('south-1a2b-input');
+        const errEl = document.getElementById('south-1a2b-err');
+        const modal = document.getElementById('treasure-map-modal');
+        if (!st || !inp || !modal) return;
+
+        const guess = inp.value.trim();
+        if (!/^\d+$/.test(guess) || guess.length !== st.len || new Set(guess.split('')).size !== st.len) {
+            if (errEl) errEl.innerText = `請輸入 ${st.len} 位不重複的數字！`;
+            return;
+        }
+
+        let a = 0, b = 0;
+        for (let i = 0; i < st.len; i++) {
+            if (guess[i] === st.secret[i]) a++;
+            else if (st.secret.includes(guess[i])) b++;
+        }
+
+        if (a === st.len) {
+            modal.remove();
+            if (this.consumeTreasureForAttempt('south', st.qty)) {
+                this.grantTreasureMapRewards('south', st.qty);
+            }
+            return;
+        }
+
+        st.triesLeft--;
+        st.history.push({ g: guess, a, b, free: false });
+        if (st.triesLeft <= 0) {
+            modal.remove();
+            this.consumeTreasureForAttempt('south', 1);
+            this.logSystem(`❌ 猜測次數用盡！正確密碼為【${st.secret}】，1 張【南岸藏寶圖】損壞無法使用。`, 'danger');
+            this.renderInventory();
+            this.updateUI();
+            return;
+        }
+        this.drawSouth1A2BUI(modal.firstElementChild);
+    },
+
+    // 德雷克秘寶圖：15 題海賊邏輯推理題庫 ＋ 動態人名抽換（絕無普朗克）＋ 選項洗牌
+    renderDrakeLogicPuzzle: function(container, mode, qty) {
+        const bank = {
+            1: [
+                {
+                    need: 4,
+                    q: '船艙共有 1～4 號四間房，依線索找出「誰住在 3 號房」？',
+                    clues: ['1. {P2} 不住在 1 號也不住在 4 號。', '2. {P1} 住在 1 號房。', '3. {P3} 的房號比 {P2} 大。'],
+                    options: ['{P1}', '{P2}', '{P3}', '{P4}'],
+                    ans: '{P2}'
+                },
+                {
+                    need: 3,
+                    q: '甲板上擺著紅、藍、綠、金四個酒桶，依線索找出「哪個酒桶藏著寶藏鑰匙」？',
+                    clues: ['1. {P1} 確認鑰匙不在紅桶，也不在金桶。', '2. {P2} 剛把藍桶灌滿了朗姆酒，裡面沒有鑰匙。', '3. {P3} 看見鑰匙在剩下的木桶裡。'],
+                    options: ['紅桶', '藍桶', '綠桶', '金桶'],
+                    ans: '綠桶'
+                },
+                {
+                    need: 3,
+                    q: '{P1}、{P2}、{P3} 三人輪流看守北岸、南岸、地監，請問「誰負責看守地監」？',
+                    clues: ['1. {P1} 怕黑，絕不去地監，也不想去北岸。', '2. {P2} 今天被派往北岸巡邏。', '3. 三人各自負責不同區域。'],
+                    options: ['{P1}', '{P2}', '{P3}', '無人看守'],
+                    ans: '{P3}'
+                },
+                {
+                    need: 4,
+                    q: '四件戰利品（金杯、珍珠、銀匕首、古海圖）分給四人，請問「{P2} 拿到什麼」？',
+                    clues: ['1. {P1} 拿走了金杯。', '2. {P3} 拿的不是銀匕首也不是古海圖。', '3. {P4} 拿走了銀匕首。'],
+                    options: ['金杯', '珍珠', '銀匕首', '古海圖'],
+                    ans: '古海圖'
+                },
+                {
+                    need: 3,
+                    q: '海賊旗、藏寶箱、舵輪、鐵錨四樣物品排成一排，請問「最右邊第 4 個是哪一樣」？',
+                    clues: ['1. 海賊旗在最左邊第 1 個。', '2. {P1} 把鐵錨放在舵輪的右邊。', '3. 藏寶箱在海賊旗與舵輪之間。'],
+                    options: ['海賊旗', '藏寶箱', '舵輪', '鐵錨'],
+                    ans: '鐵錨'
+                }
+            ],
+            5: [
+                {
+                    need: 5,
+                    q: '{P1}、{P2}、{P3}、{P4}、{P5} 五人在酒館排成 1～5 號座位，請問「3 號座位是誰」？',
+                    clues: [
+                        '1. {P1} 坐在最左邊的 1 號位。',
+                        '2. {P4} 坐在最右邊的 5 號位。',
+                        '3. {P2} 坐在 {P3} 的左邊，但 {P2} 不是 2 號位。',
+                        '4. {P5} 只坐在 2 號位。'
+                    ],
+                    options: ['{P1}', '{P2}', '{P3}', '{P4}', '{P5}'],
+                    ans: '{P2}'
+                },
+                {
+                    need: 2,
+                    q: '五只寶箱（鐵、銅、銀、金、水晶）排成一列，唯一沒上鎖的寶箱是哪一個？',
+                    clues: [
+                        '1. {P1} 說鐵箱和銅箱都上了厚重鐵鎖。',
+                        '2. 金箱左邊緊鄰著水晶箱，且兩者之中只有一個上鎖。',
+                        '3. 銀箱上了鎖。',
+                        '4. {P2} 確認水晶箱的鎖已經被徹底鎖死。'
+                    ],
+                    options: ['鐵箱', '銅箱', '銀箱', '金箱', '水晶箱'],
+                    ans: '金箱'
+                },
+                {
+                    need: 5,
+                    q: '五名海賊比試射擊得分各不相同，請問「誰得到第 2 名」？',
+                    clues: [
+                        '1. {P1} 的分數比 {P2} 高，但比 {P3} 低。',
+                        '2. {P4} 拿了最後一名（第 5 名）。',
+                        '3. {P5} 的分數高於 {P3}。',
+                        '4. 五人沒有同分的情況。'
+                    ],
+                    options: ['{P1}', '{P2}', '{P3}', '{P4}', '{P5}'],
+                    ans: '{P3}'
+                },
+                {
+                    need: 5,
+                    q: '船長室有五個抽屜（上、中、下、左、右），秘寶藏在哪個抽屜？',
+                    clues: [
+                        '1. {P1} 檢查了上抽屜和下抽屜，都是空的。',
+                        '2. {P2} 說秘寶不在中間，也不在左邊。',
+                        '3. {P3} 與 {P4} 同時在右抽屜外發現了金色蠟封。',
+                        '4. {P5} 證實只有 1 個抽屜有蠟封且藏有秘寶。'
+                    ],
+                    options: ['上抽屜', '中抽屜', '下抽屜', '左抽屜', '右抽屜'],
+                    ans: '右抽屜'
+                },
+                {
+                    need: 4,
+                    q: '五艘海盜船（黑潮號、紅帆號、幽靈號、海鷗號、狂風號）依序靠岸，第 3 艘靠岸的是？',
+                    clues: [
+                        '1. {P1} 駕駛的黑潮號第一個靠岸。',
+                        '2. {P2} 的紅帆號緊跟在黑潮號之後。',
+                        '3. {P3} 的狂風號最後一個才進港（第 5 艘）。',
+                        '4. {P4} 的海鷗號比幽靈號晚靠岸。'
+                    ],
+                    options: ['黑潮號', '紅帆號', '幽靈號', '海鷗號', '狂風號'],
+                    ans: '幽靈號'
+                }
+            ],
+            10: [
+                {
+                    need: 6,
+                    q: '六名海賊（{P1}～{P6}）瓜分六樣戰利品（彎刀、羅盤、珍珠、金杯、火槍、海圖），請問「拿走羅盤的是誰」？',
+                    clues: [
+                        '1. {P1} 拿的是彎刀，{P2} 拿的是金杯。',
+                        '2. {P3} 沒有拿珍珠，也沒有拿火槍。',
+                        '3. {P6} 拿了海圖，{P5} 拿了火槍。',
+                        '4. {P4} 拿的東西不是羅盤。',
+                        '5. 每位海賊恰好拿走 1 樣不同的戰利品。'
+                    ],
+                    options: ['{P1}', '{P2}', '{P3}', '{P4}', '{P5}', '{P6}'],
+                    ans: '{P3}'
+                },
+                {
+                    need: 3,
+                    q: '船長室有 1～6 號六個暗格，請問「真正藏著秘寶的暗格是幾號」？',
+                    clues: [
+                        '1. {P1} 打開 1 號與 2 號暗格，裡面全是毒蜘蛛。',
+                        '2. 偶數號暗格中，只有比 4 號大的那一個不是空的。',
+                        '3. {P2} 在 5 號暗格只找到一張假藏寶圖。',
+                        '4. 3 號暗格與 5 號暗格一樣都是陷阱。',
+                        '5. {P3} 確認唯一的秘寶就藏在尚未被排除的號碼中。'
+                    ],
+                    options: ['1號', '2號', '3號', '4號', '5號', '6號'],
+                    ans: '6號'
+                },
+                {
+                    need: 6,
+                    q: '六位海賊圍坐圓桌 1～6 號位（1 對面是 4，2 對面是 5，3 對面是 6），請問「誰坐在 4 號位」？',
+                    clues: [
+                        '1. {P1} 坐在 1 號位。',
+                        '2. {P2} 坐在 2 號位，且 {P3} 坐在 {P2} 的正對面。',
+                        '3. {P4} 坐在 3 號位。',
+                        '4. {P5} 不坐在 {P1} 的正對面，他坐在 6 號位。',
+                        '5. 六個人各佔一個座位。'
+                    ],
+                    options: ['{P1}', '{P2}', '{P3}', '{P4}', '{P5}', '{P6}'],
+                    ans: '{P6}'
+                },
+                {
+                    need: 6,
+                    q: '六人各自說了一句話，其中「只有 1 人說真話」，請問「秘寶究竟在誰手上」？',
+                    clues: [
+                        '1. {P1}：「秘寶不在我身上。」',
+                        '2. {P2}：「秘寶在 {P1} 身上。」',
+                        '3. {P3}：「{P2} 說的是假話。」',
+                        '4. {P4}：「秘寶在 {P3} 身上。」',
+                        '5. {P5} 與 {P6}：「我們兩個都沒有拿秘寶。」（提示：若 P5、P6 說假話代表他們其中一人拿了，但只有 1 人說真話！）'
+                    ],
+                    options: ['{P1}', '{P2}', '{P3}', '{P4}', '{P5}', '{P6}'],
+                    ans: '{P3}'
+                },
+                {
+                    need: 6,
+                    q: '六位海賊依 1～6 號順序登船，請問「第 4 個登船的是誰」？',
+                    clues: [
+                        '1. {P1} 第一個登船。',
+                        '2. {P2} 緊接在 {P1} 之後（第 2 個）。',
+                        '3. {P3} 比 {P4} 早登船，但比 {P5} 晚。',
+                        '4. {P6} 是最後一個登船的（第 6 個）。',
+                        '5. {P5} 是第 3 個登船的。'
+                    ],
+                    options: ['{P1}', '{P2}', '{P3}', '{P4}', '{P5}', '{P6}'],
+                    ans: '{P3}'
+                }
+            ]
+        };
+
+        const charPool = ['德雷克', '豪勢', '福朗克', '卡蜜拉', '迪哥', '庫曼', '曼波兔'];
+        for (let i = charPool.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [charPool[i], charPool[j]] = [charPool[j], charPool[i]];
+        }
+        const replaceNames = str => String(str).replace(/\{P(\d+)\}/g, (_, idx) => charPool[(parseInt(idx) - 1) % charPool.length]);
+
+        const list = bank[qty] || bank[1];
+        const rawPuzzle = list[Math.floor(Math.random() * list.length)];
+        const qText = replaceNames(rawPuzzle.q);
+        const clues = rawPuzzle.clues.map(replaceNames);
+        const ansText = replaceNames(rawPuzzle.ans);
+        const opts = rawPuzzle.options.map(replaceNames);
+        for (let i = opts.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [opts[i], opts[j]] = [opts[j], opts[i]];
+        }
+
+        const cluesHtml = clues.map(c => `<div class="text-xs text-gray-200 bg-black/40 border border-gray-800 rounded px-3 py-1.5">${c}</div>`).join('');
+        const optsHtml = opts.map(opt => `<button type="button" class="btn-ui !py-2 text-sm font-bold border-yellow-600/80 text-yellow-200 hover:bg-yellow-950/50" onclick="game.resolveDrakeLogic('${mode}', ${qty}, '${opt === ansText ? 'ok' : 'fail'}')">${opt}</button>`).join('');
+
+        container.innerHTML = `
+            <div class="flex items-center justify-between border-b border-gray-700 pb-2">
+                <span class="text-base font-bold text-yellow-300">☠️ 海賊秘寶圖（邏輯推理 × ${qty} ${mode === 'drake_pair' ? '組' : '張'}）</span>
+                <button type="button" class="text-gray-300 hover:text-white text-lg font-bold px-2" onclick="document.getElementById('treasure-map-modal')?.remove()">✕</button>
+            </div>
+            <div class="text-sm font-bold text-white leading-relaxed">${qText}</div>
+            <div class="space-y-1.5">${cluesHtml}</div>
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 pt-1">${optsHtml}</div>
+        `;
+    },
+
+    resolveDrakeLogic: function(mode, qty, res) {
+        document.getElementById('treasure-map-modal')?.remove();
+        if (res !== 'ok') {
+            this.consumeTreasureForAttempt(mode, 1);
+            this.logSystem(`❌ 推理錯誤，觸動了機關！1 份秘寶圖被毀壞了。`, 'danger');
+            this.renderInventory();
+            this.updateUI();
+            return;
+        }
+        if (this.consumeTreasureForAttempt(mode, qty)) {
+            this.grantTreasureMapRewards('drake', qty);
+        }
+    },
+
+    grantTreasureMapRewards: function(tier, qty) {
+        const isDrake = tier === 'drake';
+        let totalAdena = 0;
+        const gained = {};
+        const normalPool = [
+            { id: 'gem_quality_diamond', w: 18 }, { id: 'gem_quality_ruby', w: 18 }, { id: 'gem_quality_sapphire', w: 18 }, { id: 'gem_quality_emerald', w: 18 },
+            { id: 'scroll_weapon', w: 12 }, { id: 'scroll_armor', w: 16 }, { id: 'potion_haste_strong', w: 20 },
+            { id: 'mambo_carrot', w: 6 }, { id: 'helm_blue_pirate', w: 4 }, { id: 'armor_blue_pirate', w: 3 },
+            { id: 'gloves_blue_pirate', w: 4 }, { id: 'boots_blue_pirate', w: 4 }, { id: 'scroll_weapon_blessed', w: 1.5 }, { id: 'scroll_armor_blessed', w: 2.0 }
+        ];
+        const drakePool = [
+            { id: 'gem_high_diamond', w: 22 }, { id: 'gem_high_ruby', w: 22 }, { id: 'gem_high_sapphire', w: 22 }, { id: 'gem_high_emerald', w: 22 },
+            { id: 'scroll_weapon_blessed', w: 6 }, { id: 'scroll_armor_blessed', w: 7 }, { id: 'mambo_carrot', w: 12 },
+            { id: 'sword_lizard_king', w: 1.5 }, { id: 'gloves_lizard_king', w: 1.5 },
+            { id: 'hat_captain', w: 2.0 }, { id: 'coat_captain', w: 2.0 }, { id: 'ring_captain', w: 2.0 }, { id: 'cutlass_captain', w: 2.0 }
+        ];
+        const pool = isDrake ? drakePool : normalPool;
+        const pickFromPool = () => {
+            const total = pool.reduce((s, r) => s + r.w, 0);
+            let r = Math.random() * total;
+            for (const row of pool) { r -= row.w; if (r <= 0) return row.id; }
+            return pool[0].id;
+        };
+
+        for (let i = 0; i < qty; i++) {
+            totalAdena += isDrake ? (45000 + Math.floor(Math.random() * 45001)) : (15000 + Math.floor(Math.random() * 20001));
+            const dropsCount = isDrake ? 2 : 1;
+            for (let d = 0; d < dropsCount; d++) {
+                const rewardId = pickFromPool();
+                gained[rewardId] = (gained[rewardId] || 0) + 1;
+            }
+        }
+        this.state.adena = (this.state.adena || 0) + totalAdena;
+        Object.entries(gained).forEach(([id, cnt]) => this.addInventory(id, cnt, 0, false));
+        const itemSummary = Object.entries(gained).map(([id, cnt]) => `${ITEMS[id]?.name || id} x${cnt}`).join('、');
+        this.logSystem(`🎉 尋寶成功（${qty} 處）！獲得 ${totalAdena.toLocaleString()} 金幣、${itemSummary}！`, 'blessed');
+        this.showBadgeNoticeModal(
+            `尋寶大成功（${qty} 處）`,
+            `你成功破解了藏寶圖的秘密！\n\n獲得金幣：${totalAdena.toLocaleString()} 金幣\n獲得戰利品：${itemSummary}`
+        );
+        this.renderInventory();
+        this.updateUI();
+    },
+
+   
+    useMamboCarrot: function(itemKey) {
+        const item = this.state.inventory?.[itemKey];
+        if (!item || item.itemId !== 'mambo_carrot') return;
+        this.removeInventory(itemKey, 1);
+
+        let expMsg = '';
+        if (this.state.level < 90) {
+            const req = EXP_TABLE[this.state.level] || LATE_EXP_CAP;
+            const gainExp = Math.max(500, Math.floor(req * 0.08));
+            this.state.exp += gainExp;
+            expMsg = `獲得 ${gainExp.toLocaleString()} 點經驗值`;
+            this.checkLevelUp();
+        } else {
+            expMsg = '已達最高等級（無法再獲得經驗值）';
+        }
+
+        const pool = [
+            { id: 'carrot_cunning', name: '狡兔三窟', desc: '額外 ER+25（對法術有效）' },
+            { id: 'carrot_lion', name: '兔搏獅子', desc: '攻擊或法術命中時，30% 機率造成目標 3% 最大生命傷害（對BOSS為 0.5%，上限 300點）' },
+            { id: 'carrot_jade', name: '玉兔賜藥', desc: '力/敏/智當中最高者 +10，體質與精神 +10' },
+            { id: 'carrot_stump', name: '守株待兔', desc: 'AC-15、魔防+25，受擊損血時，反彈 30% 傷害' },
+            { id: 'carrot_inaba', name: '因幡白兔', desc: '最大生命 -30%，但掉寶率 +100%' }
+        ];
+        pool.forEach(b => delete this.state.buffs[b.id]);
+        const picked = pool[Math.floor(Math.random() * pool.length)];
+        const dur = 300 + Math.floor(Math.random() * 301);
+        this.state.buffs[picked.id] = dur;
+        this.calculateMaxHpMp();
+        this.logSystem(`🥕 吃下了曼波胡蘿蔔！${expMsg}，並獲得【${picked.name}】祝福（${dur}秒：${picked.desc}）！`, 'reward');
+        this.renderInventory();
+        this.updateUI();
+    },
+
+    feedPetMamboCarrot: function(itemKey) {
+        const item = this.state.inventory?.[itemKey];
+        const active = this.getActivePetData ? this.getActivePetData() : null;
+        if (!item || item.itemId !== 'mambo_carrot' || !active || !this.isPetAlive(this.state.activePet)) {
+            this.logSystem('目前沒有存活的出戰寵物可餵食。', 'danger');
+            return;
+        }
+        this.removeInventory(itemKey, 1);
+        const petId = this.state.activePet;
+        const maxLv = active.data.evolved ? 90 : 50;
+        let expMsg = '';
+        if (active.data.level < maxLv) {
+            const req = this.getPetExpReq(active.data.level);
+            const gain = Math.max(50, Math.floor(req * 0.15));
+            this.gainPetExp(gain);
+            expMsg = `寵物經驗 +${gain.toLocaleString()}`;
+        } else {
+            expMsg = '寵物已達等級上限';
+        }
+        const dur = 300 + Math.floor(Math.random() * 301);
+        active.data.carrotPetUntil = Date.now() + dur * 1000;
+        this.logSystem(`🥕 餵食 ${this.getPetDisplayName(petId)} 曼波胡蘿蔔！${expMsg}，獲得【胡蘿蔔元氣】（傷害/命中/魔攻/回魔 +4，持續 ${dur} 秒）！`, 'reward');
+        this.renderInventory();
+        this.renderPets();
+        this.updateUI();
+    },
+
     equipPetItem: function(itemKey) {
         const item = this.state.inventory[itemKey], def = item ? ITEMS[item.itemId] : null;
         const active = this.getActivePetData();
@@ -6739,7 +7650,7 @@ const game = {
     },
 
     // 計算第 1 軌（100% 線性全額：基礎 + 轉生點 + 非徽章裝備 + 徽章 + Buff）
-    getLinearStatBase: function(stat) {
+    getLinearStatBase: function(stat, skipJade = false) {
         if (!stat) return 0;
         this.normalizeElixirStats();
         let val = (parseInt(this.state.baseStats[stat]) || 0) + (parseInt(this.state.rebornStats?.[stat]) || 0);
@@ -6755,6 +7666,16 @@ const game = {
         }
         if (typeof this.getEquippedBadgeBonuses === 'function') {
             val += this.getEquippedBadgeBonuses()[stat] || 0;
+        }
+        if (!skipJade && this.state.buffs.carrot_jade > 0) {
+            if (stat === 'con' || stat === 'wis') val += 10;
+            else if (stat === 'str' || stat === 'dex' || stat === 'int') {
+                const sVal = this.getLinearStatBase('str', true);
+                const dVal = this.getLinearStatBase('dex', true);
+                const iVal = this.getLinearStatBase('int', true);
+                const top = (sVal >= dVal && sVal >= iVal) ? 'str' : (dVal >= iVal ? 'dex' : 'int');
+                if (stat === top) val += 10;
+            }
         }
         return val;
     },
@@ -6784,7 +7705,7 @@ const game = {
             let k = this.state.equipment[slot];
             if(k && this.state.inventory[k]) eq[slot] = this.state.inventory[k].itemId;
         }
-        let sets = { active: [], ac: 0, hp: 0, mp: 0, dmg: 0, hit: 0, dr: 0, mr: 0, mDmg: 0, mpRegen: 0, critDmg: 0, er: 0, expBonus: 0.0 };
+        let sets = { active: [], ac: 0, hp: 0, mp: 0, dmg: 0, hit: 0, dr: 0, mr: 0, mDmg: 0, mpRegen: 0, critDmg: 0, er: 0, expBonus: 0.0, treasureFragMult: 1.0 };
         
         if(eq.helmet === 'helm_dk' && eq.armor === 'armor_dk' && eq.gloves === 'gloves_dk' && eq.boots === 'boots_dk') {
             sets.active.push('死亡騎士套裝'); sets.ac += 6; sets.dr += 3; sets.dmg += 3; sets.hit += 3;
@@ -6827,6 +7748,17 @@ const game = {
             }
         }
 
+        const bluePirateCnt = [
+            eq.helmet === 'helm_blue_pirate',
+            eq.armor === 'armor_blue_pirate',
+            eq.gloves === 'gloves_blue_pirate',
+            eq.boots === 'boots_blue_pirate'
+        ].filter(Boolean).length;
+        if (bluePirateCnt >= 2) {
+            sets.treasureFragMult = bluePirateCnt === 2 ? 1.5 : (bluePirateCnt === 3 ? 2.0 : 2.5);
+            sets.active.push(`藍海賊套裝(${bluePirateCnt}件)`);
+        }
+
         return sets;
     },
 
@@ -6854,6 +7786,7 @@ const game = {
         let titleBonus = this.getEquippedTitleBonuses ? this.getEquippedTitleBonuses() : {};
      　　calcMaxHp += titleBonus.hp || 0;
         if (this.state.buffs.soul_ascension) calcMaxHp = Math.floor(calcMaxHp * 1.2);
+        if (this.state.buffs.carrot_inaba) calcMaxHp = Math.max(1, Math.floor(calcMaxHp * 0.70));
         this.state.maxHp = calcMaxHp;
         
         let effWis = this.getEffStat('wis');
@@ -6935,6 +7868,8 @@ const game = {
         if (this.state.buffs.pet_blessing) ac -= 5;
         if(this.state.buffs.knight_reduction_armor && this.isKnightOneHandShieldStyle()) ac -= 2;
         if(this.state.buffs.berserkers) ac += 10;
+        if (this.state.buffs.carrot_stump) ac -= 15;
+        if (this.state.buffs.kuman_hex > 0) ac += 6 * Math.min(2, this.state.kumanHexStacks || 1);
         
         return ac;
     },
@@ -7254,6 +8189,8 @@ const game = {
         if (this.state.buffs.knight_solid_carriage && this.isKnightOneHandShieldStyle()) mr += 8;
         mr += this.getSetBonuses().mr || 0;
         mr += this.getAchievementPassiveBonuses().mr || 0;
+        if (this.state.buffs.carrot_stump) mr += 25;
+        if (this.state.buffs.kuman_hex > 0) mr -= 10 * Math.min(2, this.state.kumanHexStacks || 1);
         return Math.max(0, mr);
     },
 
@@ -7270,6 +8207,7 @@ const game = {
         if (this.state.buffs.knight_solid_carriage) er += this.isKnightOneHandShieldStyle() ? 20 : 15;
         if (this.state.buffs.de_uncanny_dodge) er += 10;
         if (this.state.buffs.elf_aqua_protect) er += 18 + Math.floor(this.state.level / 20);
+        if (this.state.buffs.carrot_cunning) er += 25;
         return er;
     },
     
@@ -7542,6 +8480,14 @@ const game = {
         if(this.state.buffs.buff_seal) buffHtml += '<span class="c-err mr-2">[魔炎封鎖]</span>';
         if(this.state.buffs.demon_deal_vuln) buffHtml += '<span class="c-err mr-2">[詭詐代價]</span>';
         if(this.state.buffs.demon_brand) buffHtml += '<span class="c-err mr-2">[地獄烙印]</span>';
+        if(this.state.buffs.carrot_cunning) buffHtml += '<span class="c-potion-wafer mr-2">[狡兔三窟]</span>';
+        if(this.state.buffs.carrot_lion) buffHtml += '<span class="c-potion-wafer mr-2">[兔搏獅子]</span>';
+        if(this.state.buffs.carrot_jade) buffHtml += '<span class="c-potion-wafer mr-2">[玉兔賜藥]</span>';
+        if(this.state.buffs.carrot_stump) buffHtml += '<span class="c-potion-wafer mr-2">[守株待兔]</span>';
+        if(this.state.buffs.carrot_inaba) buffHtml += '<span class="c-potion-wafer mr-2">[因幡白兔]</span>';
+        if(this.state.buffs.drake_armor_break) buffHtml += '<span class="c-err mr-2">[破甲劍]</span>';
+        if(this.state.buffs.kuman_hex) buffHtml += '<span class="c-err mr-2">[蜥蜴咒術]</span>';
+        if(this.state.buffs.kuman_poison_slow) buffHtml += '<span class="c-err mr-2">[毒矢減速]</span>';
         if(this.state.buffs.soul_ascension) buffHtml += '<span class="c-skill-wizard mr-2">[靈魂昇華]</span>';
         document.getElementById('ui-buffs').innerHTML = buffHtml || '無附加狀態';
         this.renderPetStatus();
@@ -7916,10 +8862,19 @@ const game = {
                 actions += `<button class="btn-ui c-info border-blue-800" onclick="game.revivePetWithScroll('${key}')">復活</button> `;
             } else if(def.type === 'pet_fruit') {
                 actions += `<button class="btn-ui c-magic border-purple-800" onclick="game.usePetEvolutionFruit('${key}')">使用</button> `;
+            } else if(def.type === 'mambo_carrot') {
+                actions += `<button class="btn-ui border-blue-700 text-blue-300" onclick="game.showItemDetail('${key}')">詳細</button> `;
+                actions += `<button class="btn-ui c-success border-green-800" onclick="game.useMamboCarrot('${key}')">使用</button> `;
+                if (this.state.activePet && this.isPetAlive && this.isPetAlive(this.state.activePet)) {
+                    actions += `<button class="btn-ui c-warn border-yellow-800" onclick="game.feedPetMamboCarrot('${key}')">餵給寵物</button> `;
+                }
             } else if(def.type === 'scroll') {
                 actions += `<button class="btn-ui border-blue-700 text-blue-300" onclick="game.showItemDetail('${key}')">詳細</button> `;
             } else if(def.type === 'gem') {
                 actions += `<button class="btn-ui border-blue-700 text-blue-300" onclick="game.showItemDetail('${key}')">詳細</button> `;
+           } else if (def.type === 'treasure_map') {
+                actions += `<button class="btn-ui border-blue-700 text-blue-300" onclick="game.showItemDetail('${key}')">詳細</button> `;
+                actions += `<button class="btn-ui c-warn border-yellow-700" onclick="game.openTreasureMapModal('${key}')">使用</button> `;
             } else if (def.type === 'key_material') {
                 actions += `<button class="btn-ui border-blue-700 text-blue-300" onclick="game.showItemDetail('${key}')">詳細</button> `;
                 actions += `<button class="btn-ui c-success border-green-800" onclick="game.useSilverKey('${key}')">使用</button> `;
@@ -9337,23 +10292,27 @@ const game = {
     
    useSilverKey: function(itemKey) {
         const item = this.state.inventory?.[itemKey];
-        const isIceFrag = item?.itemId === 'ice_earring_fragment';
-        const matId = isIceFrag ? 'ice_earring_fragment' : 'silver_key';
-        const resultId = isIceFrag ? 'ice_queen_earring' : 'gold_key';
+        const cfgMap = {
+            silver_key: { matId: 'silver_key', resultId: 'gold_key', req: 100, unit: '支' },
+            ice_earring_fragment: { matId: 'ice_earring_fragment', resultId: 'ice_queen_earring', req: 100, unit: '個' },
+            treasure_frag_north: { matId: 'treasure_frag_north', resultId: 'treasure_map_north', req: 10, unit: '張' },
+            treasure_frag_south: { matId: 'treasure_frag_south', resultId: 'treasure_map_south', req: 10, unit: '張' }
+        };
+        const cfg = cfgMap[item?.itemId] || cfgMap.silver_key;
+        const matId = cfg.matId, resultId = cfg.resultId, reqPer = cfg.req, unitLabel = cfg.unit;
         const matName = ITEMS[matId]?.name || matId;
         const resName = ITEMS[resultId]?.name || resultId;
-        const unitLabel = isIceFrag ? '個' : '支';
 
         const count = this.getItemCount(matId);
-        if (count < 100) {
-            this.showBadgeNoticeModal(`${matName}不足`, `需要 100 ${unitLabel}${matName}才可合成 1 ${unitLabel}【${resName}】（目前持有：${count} / 100）。`);
+        if (count < reqPer) {
+            this.showBadgeNoticeModal(`${matName}不足`, `需要 ${reqPer} ${unitLabel}${matName}才可合成 1 ${unitLabel}【${resName}】（目前持有：${count} / ${reqPer}）。`);
             return;
         }
-        const maxCraft = Math.floor(count / 100);
-        if (count < 200) {
-            this.removeItemById(matId, 100);
+        const maxCraft = Math.floor(count / reqPer);
+        if (count < reqPer * 2) {
+            this.removeItemById(matId, reqPer);
             this.addInventory(resultId, 1, 0, false);
-            this.logSystem(`使用 100 ${unitLabel}${matName}，合成了 1 ${unitLabel}【${resName}】！`, 'blessed');
+            this.logSystem(`使用 ${reqPer} ${unitLabel}${matName}，合成了 1 ${unitLabel}【${resName}】！`, 'blessed');
             this.renderInventory();
             this.updateUI();
             return;
@@ -9379,7 +10338,7 @@ const game = {
                     <span id="sk-qty" class="text-xl font-bold text-yellow-300 min-w-[3rem]">${craftQty}</span>
                     <button type="button" id="sk-plus" class="btn-ui !px-3.5 !py-1 text-base font-bold border-gray-600">+</button>
                 </div>
-                <div id="sk-cost-tip" class="text-xs text-gray-300">將消耗 ${craftQty * 100} ${unitLabel}${matName}</div>
+                <div id="sk-cost-tip" class="text-xs text-gray-300">將消耗 ${craftQty * reqPer} ${unitLabel}${matName}</div>
                 <div class="flex justify-end gap-2.5 pt-1">
                     <button type="button" id="sk-cancel" class="btn-ui border-gray-600 text-gray-200 !px-4 !py-1.5 text-sm">取消</button>
                     <button type="button" id="sk-confirm" class="btn-ui border-yellow-500 bg-yellow-950/60 text-yellow-200 !px-5 !py-1.5 text-sm font-bold">確定合成</button>
@@ -9391,7 +10350,7 @@ const game = {
         const tipEl = modal.querySelector('#sk-cost-tip');
         const syncQty = () => {
             qtyEl.innerText = craftQty;
-            tipEl.innerText = `將消耗 ${craftQty * 100} ${unitLabel}${matName}`;
+            tipEl.innerText = `將消耗 ${craftQty * reqPer} ${unitLabel}${matName}`;
         };
         modal.querySelector('#sk-minus').onclick = () => { if (craftQty > 1) { craftQty--; syncQty(); } };
         modal.querySelector('#sk-plus').onclick = () => { if (craftQty < maxCraft) { craftQty++; syncQty(); } };
@@ -9399,11 +10358,11 @@ const game = {
         modal.querySelector('#sk-cancel').onclick = () => modal.remove();
         modal.querySelector('#sk-confirm').onclick = () => {
             const latestCount = this.getItemCount(matId);
-            const finalQty = Math.min(craftQty, Math.floor(latestCount / 100));
+            const finalQty = Math.min(craftQty, Math.floor(latestCount / reqPer));
             if (finalQty > 0) {
-                this.removeItemById(matId, finalQty * 100);
+                this.removeItemById(matId, finalQty * reqPer);
                 this.addInventory(resultId, finalQty, 0, false);
-                this.logSystem(`使用 ${finalQty * 100} ${unitLabel}${matName}，合成了 ${finalQty} ${unitLabel}【${resName}】！`, 'blessed');
+                this.logSystem(`使用 ${finalQty * reqPer} ${unitLabel}${matName}，合成了 ${finalQty} ${unitLabel}【${resName}】！`, 'blessed');
                 this.renderInventory();
                 this.updateUI();
             }
@@ -10752,7 +11711,7 @@ const game = {
             function(item, def) { 
                 // 👑一鍵批量販賣時，絕對跳過 D 神神兵（只能玩家手動逐件販賣）！
                 const isDGod = item.itemId && item.itemId.startsWith('d_god_');
-                return equipTypes.includes(def.type) && !accessoryTypes.includes(def.type) && !isDGod; 
+                return equipTypes.includes(def.type) && !accessoryTypes.includes(def.type) && !isDGod && !def.noBulkSell;
             },
             this.getEquipmentSellPrice,
             '已裝備、已強化、及特殊神具會保留。'
@@ -10763,7 +11722,7 @@ const game = {
         const accessoryTypes = ['belt','amulet','earring','ring'];
         this.sellBulkItems(
             '未強化飾品',
-            function(item, def) { return accessoryTypes.includes(def.type); },
+            function(item, def) { return accessoryTypes.includes(def.type) && !def.noBulkSell; },
             this.getEquipmentSellPrice,
             '已裝備與強化過的飾品會保留。'
         );
@@ -11944,6 +12903,10 @@ const game = {
     },
 
     takeMagicDmg: function(base, mrIgnoreRate = 0) {
+       if (this.state.buffs.carrot_cunning && Math.random() < 0.25) {
+       this.logCombat(`🐇【狡兔三窟】你靈巧地閃開了魔法攻擊！`, 'success');
+       return 0;
+   }
         if (this.state.buffs.de_uncanny_dodge) {
             let dodgeChance = 0.25 + this.getDarkElfBackwaterRank() * 0.05;
             if (Math.random() < dodgeChance) {
@@ -11966,11 +12929,24 @@ const game = {
         if (this.state.buffs.demon_deal_vuln > 0) d = Math.floor(d * 1.3);
         d = Math.max(10, d);
         this.state.hp -= d;
+        if (this.state.buffs.carrot_stump > 0 && d > 0 && this.state.targetMonster && this.state.targetMonster.hp > 0) {
+        const refl = Math.floor(d * 0.30);
+        if (refl > 0) {
+           this.state.targetMonster.hp -= refl;
+           this.logCombat(`🐇【守株待兔】反彈了 ${refl} 點傷害給 ${this.state.targetMonster.name}！`, 'success');
+           this.updateMonsterHpBar();
+           if (this.state.targetMonster.hp <= 0) this.monsterDied();
+       }
+   }
         return d;
     },
 
     // 純屬性傷害軌道：不吃 MR，只吃對應屬抗 %、固定減傷 DR、聖結界與易傷，保底 10 點
     takeElementalDmg: function(base, element = 'fire', options = {}) {
+        if (this.state.buffs.carrot_cunning && !options.ignoreDodge && Math.random() < 0.25) {
+        this.logCombat(`🐇【狡兔三窟】你靈巧地閃開了元素攻擊！`, 'success');
+        return 0;
+        }
         if (this.state.buffs.de_uncanny_dodge && !options.ignoreDodge) {
             let dodgeChance = 0.25 + this.getDarkElfBackwaterRank() * 0.05;
             if (Math.random() < dodgeChance) {
@@ -11989,6 +12965,15 @@ const game = {
         if (this.state.buffs.demon_deal_vuln > 0) d = Math.floor(d * 1.3);
         d = Math.max(10, d);
         this.state.hp -= d;
+        if (this.state.buffs.carrot_stump > 0 && d > 0 && this.state.targetMonster && this.state.targetMonster.hp > 0) {
+        const refl = Math.floor(d * 0.30);
+        if (refl > 0) {
+        this.state.targetMonster.hp -= refl;
+        this.logCombat(`🐇【守株待兔】反彈了 ${refl} 點傷害給 ${this.state.targetMonster.name}！`, 'success');
+        this.updateMonsterHpBar();
+        if (this.state.targetMonster.hp <= 0) this.monsterDied();
+    }
+}
         return d;
     },
 
@@ -13076,7 +14061,20 @@ const game = {
                 this.logCombat(`🦇 你不慎引怪，另一隻【${tpl.name}】瞬移過來加入圍攻！`, 'danger');
             }
         }
-        
+        if (monsterClone.id === 'pirate_kuman') {
+            const spirits = [
+                { id: 'warrior', label: '蜥蜴人戰士之靈（傷害-10、減傷+15）' },
+                { id: 'hunter', label: '蜥蜴人獵手之靈（傷害+20、強化毒矢）' },
+                { id: 'wizard', label: '蜥蜴人巫師之靈（攻速降低、普攻變為彈跳閃電鍊）' }
+            ];
+            const picked = spirits[Math.floor(Math.random() * spirits.length)];
+            monsterClone._ancestorSpirit = picked.id;
+            monsterClone._kumanDeathStacks = 0;
+            this.logCombat(`🔮【先祖之靈】庫曼呼求先祖庇佑，獲得【${picked.label}】附體！`, 'danger');
+            for (let i = 0; i < 2; i++) {
+                this.spawnKumanGuard(monsterClone);
+            }
+        }
         let availSpells = this.getAvailableSpells();
         if (selected.name === '史巴托' && availSpells.includes('detection') && this.state.level >= this.getSpellRequiredLevel('detection')) {
             this.state.targetMonster.debuffs.sleep = 5;
@@ -13113,6 +14111,16 @@ const game = {
     },
 
 // === 🎯【多目標隨從戰鬥引擎】===
+　　spawnKumanGuard: function(kuman) {
+        const types = [
+            { id: 'kuman_guard_heavy', name: '重裝蜥蜴人護衛', level: 53, hp: 2450, ac: -54, dr: 14, exp: 950, atkSpeed: 1850, dice: '6d10+18', hitBonus: 19, adena: [180, 320] },
+            { id: 'kuman_guard_fury', name: '狂暴蜥蜴人護衛', level: 56, hp: 2100, ac: -48, exp: 1050, atkSpeed: 1350, dice: '6d12+22', hitBonus: 21, adena: [200, 360] },
+            { id: 'kuman_guard_mage', name: '高等蜥蜴人護衛', level: 55, hp: 1850, ac: -46, mr: 65, exp: 1000, atkSpeed: 1700, dice: '6d10+20', hitBonus: 20, adena: [190, 340] }
+        ];
+        const tpl = types[Math.floor(Math.random() * types.length)];
+        this.spawnBattleMinion(tpl);
+        this.logCombat(`🦎【部族統領】${tpl.name} 趕來護衛！`, 'danger');
+    },
     clearBattleMinions: function() {
         this.state.battleBoss = null;
         this.state.battleMinions = [];
@@ -13142,8 +14150,14 @@ const game = {
 
     applyMonsterPassiveDamageMitigation: function(monster, dmg) {
         let out = dmg;
+        if (monster && monster.furyUntil && Date.now() < monster.furyUntil) out = Math.max(1, Math.floor(out * 1.10));
         if (monster && monster.dr > 0) out = Math.max(1, out - monster.dr);
+        if (monster && monster.id === 'pirate_kuman' && monster._ancestorSpirit === 'warrior') out = Math.max(1, out - 15);
         if (monster && monster.dmgReducePct > 0) out = Math.max(1, Math.floor(out * (1 - monster.dmgReducePct)));
+        if (monster && monster.id === 'pirate_kuman') {
+            const heavyCnt = (this.state.battleMinions || []).filter(m => m && m.id === 'kuman_guard_heavy' && m.hp > 0).length;
+            if (heavyCnt > 0) out = Math.max(1, Math.floor(out * Math.max(0.5, 1 - heavyCnt * 0.07)));
+        }
         const { drBonus } = this.getBossLostHpPassiveState(monster);
         if (drBonus > 0) out = Math.max(1, Math.floor(out - drBonus));
         return out;
@@ -13572,6 +14586,12 @@ const game = {
                     this.state.targetMonster.hp -= finalDmg;
                 }
             }
+            if (this.state.buffs.carrot_lion > 0 && this.state.targetMonster.hp > 0 && Math.random() < 0.30) {
+            const lionRaw = Math.floor((this.state.targetMonster.maxHp || this.state.targetMonster.hp) * (this.state.targetMonster.isBoss ? 0.005 : 0.03));
+            const lionDmg = Math.max(1, this.state.targetMonster.isBoss ? Math.min(300, lionRaw) : lionRaw);
+            this.state.targetMonster.hp -= lionDmg;
+            this.logCombat(`🐇【兔搏獅子】兔子幻影猛撲向 ${this.state.targetMonster.name}，造成 ${lionDmg} 點額外傷害！`, 'warn');
+            }
             this.state.targetMonster.hp -= (dmg + thiefBonus);
             this.updateMonsterHpBar();
             if (this.state.targetMonster.hp <= 0) this.monsterDied();
@@ -13678,6 +14698,10 @@ const game = {
         }
 
         if (spell.dice) {
+            if ((this.state.targetMonster.magicDodge || 0) > 0 && Math.random() * 100 < this.state.targetMonster.magicDodge) {
+            this.logCombat(`${this.state.targetMonster.name} 靈活地閃開了你的 ${spell.name}！`);
+            return;
+            }
             let totalDmg = 0;
             let mDmg = this.getMagicDmg();
             let hits = 1;
@@ -13731,6 +14755,13 @@ const game = {
             }
             
             this.state.targetMonster.hp -= totalDmg;
+            if (this.state.buffs.carrot_lion > 0 && this.state.targetMonster.hp > 0 && Math.random() < 0.30) {
+            const lionRaw = Math.floor((this.state.targetMonster.maxHp || this.state.targetMonster.hp) * (this.state.targetMonster.isBoss ? 0.005 : 0.03));
+            const lionDmg = Math.max(1, this.state.targetMonster.isBoss ? Math.min(300, lionRaw) : lionRaw);
+            this.state.targetMonster.hp -= lionDmg;
+            this.logCombat(`🐇【兔搏獅子】兔子幻影隨法術猛撲 ${this.state.targetMonster.name}，造成 ${lionDmg} 點額外傷害！`, 'warn');
+            this.updateMonsterHpBar();
+            }
             this.updateMonsterHpBar();
             if(this.state.targetMonster.hp <= 0) this.monsterDied();
         }
@@ -14038,27 +15069,81 @@ const game = {
                     }
                 }
             
-            } else if (m.id === 'cp_royal_maid') {
+           } else if (m.id === 'cp_royal_maid') {
                 const boss = this.state.battleBoss;
-                if (!m._transformed && m.hp < m.maxHp * 0.75) {
-                    m._transformed = true;
-                    m._queenFormUntil = Date.now() + 6000;
-                    this.logCombat(`👑 ${m.name} 釋放極寒魔力，短暫變形為【冰之女皇】的姿態（6 秒）！`, 'danger');
-                }
-                if (boss && boss.hp > 0 && now - (m.lastBlessAt || 0) >= 12000) {
-                    m.lastBlessAt = now;
-                    const healAmt = Math.max(200, Math.floor(boss.maxHp * 0.025));
-                    boss.hp = Math.min(boss.maxHp, boss.hp + healAmt);
-                    boss.iceBlessUntil = now + 8000;
-                    this.logCombat(`❄️【冰之祝福】${m.name} 為冰之女皇恢復 ${healAmt} 點體力並提升 10% 傷害！`, 'danger');
+                if (!boss || boss.hp <= 0) return;
+
+                // 檢查幻影變身是否結束（6 秒到期 ➔ 還原並觸發 1.5 倍幻影反噬）
+                if (m._mirageBackup && now >= (m._mirageEndAt || 0)) {
+                    const bak = m._mirageBackup;
+                    const dealt = Math.max(0, m.maxHp - Math.max(0, m.hp));
+                    const backlash = Math.floor(dealt * 1.5);
+                    m.name = bak.name;
+                    m.maxHp = bak.maxHp;
+                    m.ac = bak.ac;
+                    m.mr = bak.mr;
+                    m.dice = bak.dice;
+                    m.hp = bak.hp - backlash;
+                    delete m._mirageBackup;
+                    m._mirageCdUntil = now + 15000;
+                    if (backlash > 0) {
+                        this.logCombat(`💥【幻影反噬】${m.name} 幻影消散，本體承受 ${backlash} 點反噬傷害！`, 'skill-wizard');
+                    }
+                    if (m.hp <= 0) {
+                        this.state.battleMinions = (this.state.battleMinions || []).filter(x => x.uid !== m.uid);
+                        this.logSystem(`【幻影反噬擊殺】反噬之力過於強大，${m.name} 直接被震碎消散！`, 'reward');
+                        if (this.state.targetMonster && this.state.targetMonster.uid === m.uid) {
+                            this.state.targetMonster = (boss && boss.hp > 0) ? boss : (this.getAllLiveEnemies()[0] || null);
+                        }
+                    }
                     this.updateMonsterHpBar();
+                    return;
+                }
+
+                // 每 6 秒獨立判定機率變身（28%，結束後冷卻 15 秒）
+                if (!m._mirageBackup && now >= (m._mirageCdUntil || 0) && now - (m._lastMirageRollAt || 0) >= 4000) {
+                    m._lastMirageRollAt = now;
+                    if (Math.random() < 0.28) {
+                        m._mirageBackup = {
+                            name: m.name, hp: m.hp, maxHp: m.maxHp, ac: m.ac, mr: m.mr, dice: m.dice
+                        };
+                        m.name = '冰之女皇(幻影)';
+                        m.maxHp = 13800;
+                        m.hp = 13800;
+                        m.ac = -49;
+                        m.mr = 59;
+                        m.dice = '5d12+17';
+                        m._mirageEndAt = now + 6000;
+                        this.logCombat(`👑 貼身仕女幻化為【冰之女皇(幻影)】！`, 'danger');
+                        this.updateMonsterHpBar();
+                    }
+                }
+
+                const isMirage = !!m._mirageBackup;
+                if (now - (m.lastBlessAt || 0) >= 12000) {
+                    m.lastBlessAt = now;
+                    const healPct = isMirage ? 0.08 : 0.04;
+                    const healAmt = Math.max(300, Math.floor(boss.maxHp * healPct));
+                    boss.hp = Math.min(boss.maxHp, boss.hp + healAmt);
+                    boss.iceBlessUntil = now + 20000;
+                    this.logCombat(`❄️【冰之祝福】${m.name} 為冰之女皇恢復 ${healAmt} 點體力（${Math.round(healPct * 100)}%），並提升其 10% 傷害（持續 20 秒）！`, 'danger');
+                    this.updateMonsterHpBar();
+                } else if (isMirage && Math.random() < 0.45) {
+                    const rawSnow = Math.floor((rollDice('5d10') + 130) * 0.60);
+                    const pDmg = this.takeElementalDmg(rawSnow, 'water');
+                    let msg = `🌨️【霜雪】${m.name} 降下寒雪，對你造成 ${pDmg} 點水屬性傷害`;
+                    const comp = (this.state.level >= 30 && this.getActiveCompanion) ? this.getActiveCompanion() : null;
+                    if (comp && comp.hp > 0) msg += `、隊友 ${comp.name} 承受 ${this.takeCompanionElementalDmg(comp, Math.floor(rawSnow * 0.85), 'water')} 點`;
+                    const petId = this.state.activePet;
+                    if (petId && this.isPetAlive && this.isPetAlive(petId)) msg += `、寵物承受 ${this.takePetElementalDmg(petId, Math.floor(rawSnow * 0.75), 'water')} 點`;
+                    this.logCombat(msg + '！', 'danger');
+                    needUpdate = true; this.checkPlayerDeath();
                 } else {
-                    const isQForm = !!(m._queenFormUntil && now < m._queenFormUntil);
-                    const raw = rollDice(isQForm ? '7d10+45' : '6d12+35');
+                    const raw = rollDice(isMirage ? '7d10+32' : '6d12+35');
                     const dmg = this.takeElementalDmg(raw, 'water');
                     this.logCombat(`❄️ ${m.name} 施放極寒魔彈，對你造成 ${dmg} 點水屬性傷害！`, 'danger');
                     this.checkPlayerDeath();
-                }    
+                }
             
             } else if (m.id === 'mf_dopple_boss_clone') {
                 const r = Math.random();
@@ -14094,6 +15179,21 @@ const game = {
                     } else {
                         this.logCombat(`${m.name} 的攻擊被你閃避！`);
                     }
+                }
+            } else if (m.id === 'kuman_guard_mage') {
+                const comp = (this.state.level >= 30 && this.getActiveCompanion) ? this.getActiveCompanion() : null;
+                const hitComp = !!(comp && comp.hp > 0 && Math.random() < 0.35);
+                if (hitComp) {
+                    const cDmg = this.takeCompanionElementalDmg(comp, rollDice('5d10') + 35, 'fire');
+                    comp.buffs = comp.buffs || {};
+                    comp.buffs.kuman_hex = 10;
+                    this.logCombat(`🔥 ${m.name} 施展古代蜥蜴族咒術，對 ${comp.name} 造成 ${cDmg} 點火屬性傷害！`, 'danger');
+                } else {
+                    const pDmg = this.takeElementalDmg(rollDice('5d10') + 35, 'fire');
+                    this.state.kumanHexStacks = Math.min(2, (this.state.buffs.kuman_hex > 0 ? (this.state.kumanHexStacks || 1) : 0) + 1);
+                    this.state.buffs.kuman_hex = 10;
+                    this.logCombat(`🔥 ${m.name} 施展古代蜥蜴族咒術，造成 ${pDmg} 點火屬性傷害，並附帶防禦弱化（${this.state.kumanHexStacks}/2 層）！`, 'danger');
+                    needUpdate = true; this.checkPlayerDeath();
                 }
             } else if (m.id === 'demon_shadow_minion') {
                 const comp = (this.state.level >= 30 && this.getActiveCompanion) ? this.getActiveCompanion() : null;
@@ -14264,7 +15364,9 @@ const game = {
             }
         }
         
-              const tm = this.state.targetMonster;
+        const tm = this.state.targetMonster;
+        if ((tm._bombTicks || 0) > 0) return;
+
         let specialMagic = tm.magicProfile;
         if (specialMagic && Math.random() < (specialMagic.chance || 0.35)) {
             const targetPetId = this.state.activePet;
@@ -14313,7 +15415,7 @@ const game = {
             tm._atkCounter = (tm._atkCounter || 0) + 1;
             if (tm._atkCounter % 3 === 0) {
                 forceStormAoe = true;
-                this.logCombat(`🌪️【鋼鐵暴雪】狂風的夏斯奇斬出一道橫掃全場的旋風！`, 'danger');
+                this.logCombat(`🌪️【鋼鐵暴雪】狂風的夏斯奇斬出一道橫掃全場的刃嵐！`, 'danger');
             }
         }
 
@@ -14326,6 +15428,13 @@ const game = {
         if (isPhoenixGold) extraMod *= 1.15;
         if (isPhoenixNirvana) extraMod *= 0.70;
         if (tm.iceBlessUntil && Date.now() < tm.iceBlessUntil) extraMod *= 1.10;
+        if (tm.id === 'pirate_mambo') {
+            extraMod *= tm._emergencyUsed ? 1.20 : 3.00;
+        }
+        if (tm.id === 'pirate_kuman') {
+            const furyCnt = (this.state.battleMinions || []).filter(m => m && m.id === 'kuman_guard_fury' && m.hp > 0).length;
+            extraMod *= (1 + furyCnt * 0.07 + (tm._kumanDeathStacks || 0) * 0.05);
+        }
         const elem = tm.basicAttackElement || null;
         const elemLabelMap = { fire: '火屬性', water: '水屬性', wind: '風屬性', earth: '地屬性', poison: '毒屬性' };
         const elemText = elem ? elemLabelMap[elem] : '';
@@ -14336,6 +15445,12 @@ const game = {
             let baseD = parts[1] ? parseInt(parts[1]) : 0;
             if (dbf.weapon_break > 0) baseD -= 10;
             if (isKnightForm) baseD += 30;
+            if (tm.furyUntil && Date.now() < tm.furyUntil) baseD += 20;
+            if (tm._drakeAbsorbedDmg > 0) baseD += tm._drakeAbsorbedDmg;
+            if (tm.id === 'pirate_kuman') {
+                if (tm._ancestorSpirit === 'warrior') baseD -= 10;
+                else if (tm._ancestorSpirit === 'hunter') baseD += 20;
+            }
             let raw = Math.max(1, Math.floor((dDmg + baseD) * bossDmgMult * extraMod * (tm.dmgMult || 1)));
             if (tm.critChance && Math.random() < tm.critChance) raw *= 2;
             if (tm.lostHpPassive?.critChancePerStack) {
@@ -14346,6 +15461,9 @@ const game = {
         };
 
         const rollMonsterHit = (targetLevel, targetAc) => {
+            if (tm.drunkUntil && Date.now() < tm.drunkUntil && Math.random() < 0.40) {
+                return { isHit: false, isCrit: false, isDrunkMiss: true };
+            }
             let roll = rollDice('1d20');
             let darknessPenalty = (dbf.darkness > 0) ? -5 : 0;
             let diseasePenalty = (dbf.disease > 0) ? -4 : 0;
@@ -14358,20 +15476,61 @@ const game = {
             return { isHit: hit, isCrit: false };
         };
 
+        // 庫曼：巫師之靈閃電鍊（風屬性彈跳 3 次，優先寵物起跳，單刷吃滿 70%+77%+84%）
+        if (tm.id === 'pirate_kuman' && tm._ancestorSpirit === 'wizard') {
+            const baseChain = Math.floor(calcMonsterBasicRawDmg(false) * 0.70);
+            const comp = (this.state.level >= 30 && this.getActiveCompanion) ? this.getActiveCompanion() : null;
+            const petId = this.state.activePet;
+            const hasPet = !!(petId && this.isPetAlive && this.isPetAlive(petId));
+            const hasComp = !!(comp && comp.hp > 0);
+            const order = [];
+            if (hasPet) order.push('pet');
+            if (hasComp) order.push('comp');
+            order.push('player');
+            const jumpResults = [];
+            for (let j = 0; j < 3; j++) {
+                const targetType = order[Math.min(j, order.length - 1)];
+                const hopRaw = Math.floor(baseChain * (1 + j * 0.10));
+                if (targetType === 'pet' && hasPet && this.isPetAlive(petId)) {
+                    const d = this.takePetElementalDmg(petId, Math.floor(hopRaw * 0.75), 'wind');
+                    jumpResults.push(`寵物 ${d}`);
+                } else if (targetType === 'comp' && hasComp && comp.hp > 0) {
+                    const d = this.takeCompanionElementalDmg(comp, Math.floor(hopRaw * 0.85), 'wind');
+                    jumpResults.push(`隊友 ${d}`);
+                } else {
+                    const d = this.takeElementalDmg(hopRaw, 'wind');
+                    jumpResults.push(`你 ${d}`);
+                }
+            }
+            this.logCombat(`⚡【先祖閃電鍊】庫曼引動風雷彈跳 3 次，造成（${jumpResults.join(' → ')} 點風屬性傷害）！`, 'danger');
+            this.updateUI();
+            if (this.state.hp <= 0) this.checkPlayerDeath();
+            return;
+        }
+
         const onMonsterBasicHitPlayer = () => {
+            if (tm.id === 'cp_guard_bow' && this.state.hp > 0) {
+                this.state.buffs.ice_slow = Math.max(this.state.buffs.ice_slow || 0, 4);
+                this.logCombat(`🏹 冰之女皇禁衛兵(弓) 的寒冰箭矢使你攻速暫時降低！`, 'danger');
+            }
+            // 狂野之毒：普攻命中 30% 中毒 5 秒
+            if (tm.id === 'pirate_wild_venom' && this.state.hp > 0 && Math.random() < 0.30) {
+                this.state.buffs.aranea_poison = Math.max(this.state.buffs.aranea_poison || 0, 5);
+                this.logCombat(`☠️ 狂野之毒的毒液隨著咬擊注入，使你陷入中毒狀態 5 秒！`, 'danger');
+            }
             // 強盜頭目：強取豪奪 & 乾坤一擲
             if (tm.id === 'giran_bandit_boss' && this.state.hp > 0) {
                 const steal = Math.min(100, this.state.adena || 0);
                 if (steal > 0) {
                     this.state.adena -= steal;
                     tm.stolenAdena = (tm.stolenAdena || 0) + steal;
-                    this.logCombat(`💰【強取豪奪】強盜頭目奪走了你 ${steal} 金幣！（目前累計 ${tm.stolenAdena}）`, 'warn');
+                    this.logCombat(`💰【強取豪奪】強盜頭目順手摸走了你 ${steal} 金幣！（目前累計 ${tm.stolenAdena}）`, 'warn');
                 }
                 if ((tm.stolenAdena || 0) >= 1000) {
                     tm.stolenAdena -= 1000;
                     this.state.adena = (this.state.adena || 0) + 1000;
                     const throwDmg = this.takeMagicDmg(rollDice('6d10') + 180);
-                    this.logCombat(`💸【乾坤一擲】強盜頭目砸出大把金幣，造成 ${throwDmg} 點傷害，但你順手把散落的金幣全撿了回來！`, 'danger');
+                    this.logCombat(`💸【乾坤一擲】強盜頭目把金幣作為武器擲出，對我方造成 ${throwDmg} 點傷害，但你順手把散落的金幣全撿了回來！`, 'danger');
                     const comp = (this.state.level >= 30 && this.getActiveCompanion) ? this.getActiveCompanion() : null;
                     if (comp && comp.hp > 0) this.takeCompanionMagicDmg(comp, rollDice('5d10') + 140);
                 }
@@ -14379,20 +15538,13 @@ const game = {
             // 大腳的幽瑪：暴風雪呼嘯期間普攻附帶水屬性傷害
             if (tm.id === 'oren_bigfoot_yuma' && tm.blizzardHowlUntil && Date.now() < tm.blizzardHowlUntil && this.state.hp > 0) {
                 const wDmg = this.takeElementalDmg(rollDice('4d8') + 60, 'water');
-                this.logCombat(`❄️ 寒氣隨著大腳幽瑪的攻擊迎面襲來，額外造成 ${wDmg} 點水屬性傷害！`, 'danger');
+                this.logCombat(`❄️ 凜冽寒氣隨著幽瑪的攻擊襲來，額外造成 ${wDmg} 點水屬性傷害！`, 'danger');
             }
             // 惡魔系怪物：普攻命中附帶 3% 最大生命魔法傷害
             if (tm.isDemon && this.state.hp > 0) {
                 const dPctDmg = this.takeMagicDmg(Math.max(1, Math.floor(this.state.maxHp * 0.03)));
                 this.logCombat(`😈 惡魔邪氣侵蝕，額外造成 ${dPctDmg} 點魔法傷害！`, 'danger');
             }
-            
-            // 冰之女皇禁衛兵(弓)：命中短暫減緩攻速 4 秒
-            if (tm.id === 'cp_guard_bow' && this.state.hp > 0) {
-                this.state.buffs.ice_slow = Math.max(this.state.buffs.ice_slow || 0, 4);
-                this.logCombat(`🏹 冰之女皇禁衛兵(弓) 射出寒冰箭矢，使你的攻速暫時降低！`, 'danger');
-            }
-            
             // 惡魔 BOSS：魔影幢幢（30% 機率召喚 2 名惡魔虛影，場上無虛影時觸發）
             if (tm.id === 'demon' && this.state.hp > 0) {
                 const hasShadows = (this.state.battleMinions || []).some(m => m && m.id === 'demon_shadow_minion' && m.hp > 0);
@@ -14405,23 +15557,23 @@ const game = {
                             dice: '6d10+20', hitBonus: 26, isDemon: true, expireAt, adena: [100, 200]
                         });
                     }
-                    this.logCombat(`👥【魔影幢幢】惡魔召出兩抹短暫存在的惡魔虛影進行攻擊！`, 'danger');
+                    this.logCombat(`👥【魔影幢幢】惡魔揮拳時，召出兩道短暫存在的惡魔虛影進行攻擊！`, 'danger');
                 }
             }
         };
 
-        const hitPlayer = () => {
+        const hitPlayer = (splitDiv = 1) => {
             if (Math.random() * 100 <= this.getER()) {
                 this.logCombat(`你閃避了 ${tm.name} 的攻擊！`, 'success');
                 if (this.state.buffs.de_armor_break && this.state.classId === 'dark_elf' && tm.isBoss) this.darkElfArmorBreakCounter();
                 return;
             }
-            const { isHit, isCrit } = rollMonsterHit(this.state.level, this.getAC());
+            const { isHit, isCrit, isDrunkMiss } = rollMonsterHit(this.state.level, this.getAC());
             if (!isHit) {
-                this.logCombat(`${tm.name} 的攻擊未命中。`);
+                this.logCombat(isDrunkMiss ? `🍺 受濃烈酒精影響，${tm.name} 這刀揮了個空！` : `${tm.name} 的攻擊未命中。`);
                 return;
             }
-            let raw = calcMonsterBasicRawDmg(isCrit);
+            let raw = Math.max(1, Math.floor(calcMonsterBasicRawDmg(isCrit) / Math.max(1, splitDiv)));
             let dmg = 0;
             if (elem) {
                 dmg = this.takeElementalDmg(raw, elem);
@@ -14437,6 +15589,7 @@ const game = {
                 }
                 if (this.state.buffs.knight_reduction_armor && this.state.classId === 'knight' && this.state.hp <= this.state.maxHp * 0.35) dmg = Math.max(1, Math.floor(dmg * 0.6));
                 if (this.state.buffs.demon_deal_vuln > 0) dmg = Math.floor(dmg * 1.3);
+                if (this.state.buffs.drake_armor_break > 0) dmg = Math.floor(dmg * 1.15);
                 const guardPetName = this.state.activePet ? this.getPetDisplayName(this.state.activePet) : '';
                 let petGuard = this.getPetGuardReduction(dmg);
                 if (petGuard > 0) {
@@ -14452,6 +15605,15 @@ const game = {
                     }
                 }
                 this.state.hp -= dmg;
+                if (this.state.buffs.carrot_stump > 0 && dmg > 0 && tm.hp > 0) {
+                    const refl = Math.floor(dmg * 0.30);
+                    if (refl > 0) {
+                        tm.hp -= refl;
+                        this.logCombat(`🐇【守株待兔】反彈了 ${refl} 點傷害給 ${tm.name}！`, 'success');
+                        this.updateMonsterHpBar();
+                        if (tm.hp <= 0) this.monsterDied();
+                    }
+                }
                 if (tm.isReincarnationBoss && tm.hellfireUntil && Date.now() < tm.hellfireUntil) {
                     const hfDmg = this.takeMagicDmg(rollDice('3d8+12'));
                     this.logCombat(`🔥 ${tm.name} 的地獄魔焰隨普攻爆發，額外造成 ${hfDmg} 點火焰傷害！`, 'danger');
@@ -14470,7 +15632,7 @@ const game = {
             if (this.state.hp <= 0) this.checkPlayerDeath();
         };
 
-        const hitCompanion = () => {
+        const hitCompanion = (splitDiv = 1) => {
             const comp = (this.state.level >= 30 && this.getActiveCompanion) ? this.getActiveCompanion() : null;
             if (!comp || (comp.hp || 0) <= 0) return;
             const summary = this.getCompanionCombatSummary ? this.getCompanionCombatSummary(comp) : { ac: 10, er: 0 };
@@ -14484,7 +15646,7 @@ const game = {
                 this.logCombat(`${tm.name} 對 ${comp.name} 的攻擊未命中。`);
                 return;
             }
-            let raw = calcMonsterBasicRawDmg(isCrit);
+            let raw = Math.max(1, Math.floor(calcMonsterBasicRawDmg(isCrit) / Math.max(1, splitDiv)));
             let dmg = 0;
             if (elem) {
                 dmg = this.takeCompanionElementalDmg(comp, raw, elem);
@@ -14494,6 +15656,7 @@ const game = {
                 dmg = Math.max(1, raw - (gear.dr || 0));
                 if (comp.buffs?.immune_to_harm) dmg = Math.max(1, Math.floor(dmg * 0.7));
                 if (comp.buffs?.demon_deal_vuln > 0) dmg = Math.floor(dmg * 1.3);
+                if (comp.buffs?.drake_armor_break > 0) dmg = Math.floor(dmg * 1.15);
                 if (comp.buffs?.frozen_block > 0) dmg = Math.max(1, Math.floor(dmg * 0.20));
                 comp.hp = Math.max(0, (comp.hp || 0) - dmg);
                 this.logCombat(`${tm.name} 命中了隊友 ${comp.name}，造成 ${dmg} 點傷害！`, 'danger');
@@ -14502,7 +15665,7 @@ const game = {
             }
         };
 
-        const hitPet = () => {
+        const hitPet = (splitDiv = 1) => {
             const petId = this.state.activePet;
             const active = this.getActivePetData();
             if (!active || !this.isPetAlive(petId)) return false;
@@ -14511,7 +15674,7 @@ const game = {
                 this.logCombat(`${tm.name} 攻擊 ${this.getPetDisplayName(petId)}，但沒有命中。`);
                 return true;
             }
-            let raw = calcMonsterBasicRawDmg(isCrit);
+            let raw = Math.max(1, Math.floor(calcMonsterBasicRawDmg(isCrit) / Math.max(1, splitDiv)));
             let dmg = elem ? this.takePetElementalDmg(petId, raw, elem) : Math.max(1, raw - (active.data.evolved ? 2 : 0));
             if (!elem && active.data.frozenBlockUntil && Date.now() < active.data.frozenBlockUntil) dmg = Math.max(1, Math.floor(dmg * 0.20));
             if (!elem) {
@@ -14522,6 +15685,19 @@ const game = {
             this.logCombat(`${tm.name} 命中了 ${this.getPetDisplayName(petId)}，造成 ${dmg} 點${elemText}傷害。`, 'danger');
             return true;
         };
+
+        // 海賊曼波兔：巨大胡蘿蔔（非緊急食糧期間，由我方存活目標均分傷害）
+        if (tm.id === 'pirate_mambo' && !tm._emergencyUsed) {
+            const comp = (this.state.level >= 30 && this.getActiveCompanion) ? this.getActiveCompanion() : null;
+            const hasComp = !!(comp && comp.hp > 0);
+            const hasPet = !!(this.state.activePet && this.isPetAlive && this.isPetAlive(this.state.activePet));
+            const div = 1 + (hasComp ? 1 : 0) + (hasPet ? 1 : 0);
+            hitPlayer(div);
+            if (this.state.hp > 0 && tm.hp > 0 && hasComp) hitCompanion(div);
+            if (this.state.hp > 0 && tm.hp > 0 && hasPet) hitPet(div);
+            this.updateUI();
+            return;
+        }
 
         if (tm.basicAttackAoe || forceStormAoe) {
             hitPlayer();
@@ -14591,6 +15767,9 @@ const game = {
         if (!drop || this.isRemovedSystemItem(drop.id) || !ITEMS[drop.id]) return false;
         if (m && m.isBoss && this.isBossTrashDrop(drop.id)) return false;
         let dropRate = this.applyAchievementDropBonus(drop.rate);
+        if (drop.id === 'treasure_frag_north' || drop.id === 'treasure_frag_south') {
+            dropRate = Math.min(100, dropRate * (this.getSetBonuses().treasureFragMult || 1.0));
+        }
         if (!forceDrop && Math.random() * 100 >= dropRate) return false;
 
         let def = ITEMS[drop.id];
@@ -14673,6 +15852,14 @@ const game = {
         let m = this.state.targetMonster;
         if (!m) return;
         if (m.isMinion && !m.isIndependentEnemy) {
+            if (m.id?.startsWith('kuman_guard_') && this.state.battleBoss?.id === 'pirate_kuman' && this.state.battleBoss.hp > 0) {
+                const km = this.state.battleBoss;
+                const kHeal = Math.floor(km.maxHp * 0.05);
+                km.hp = Math.min(km.maxHp, km.hp + kHeal);
+                km._kumanDeathStacks = (km._kumanDeathStacks || 0) + 1;
+                km._kumanNextGuardAt = km._kumanNextGuardAt || (Date.now() + 10000);
+                this.logCombat(`💢【部族統領】目睹${m.name} 倒下，庫曼暴怒不已，恢復 ${kHeal} 體力並提升 5% 傷害（目前已疊加 ${km._kumanDeathStacks} 層）！`, 'danger');
+            }
             this.state.battleMinions = (this.state.battleMinions || []).filter(x => x.uid !== m.uid);
             const expGainMinion = Math.max(1, Math.floor(m.exp || 10));
             this.state.exp += expGainMinion;
@@ -14715,6 +15902,7 @@ const game = {
         const activeCompExp = (this.state.level >= 30 && this.getActiveCompanion) ? this.getActiveCompanion() : null;
         const compBadgeExpBonus = activeCompExp ? (this.getCompanionBadgeBonuses?.(activeCompExp)?.expBonus || 0) : 0;
         let expGain = Math.floor(Math.max(0, m.exp || 0) * this.getAchievementExpMultiplier() * (1 + (setBonus.expBonus || 0) + (badgeBonus.expBonus || 0) + compBadgeExpBonus));
+        if (m._hadMirage) expGain = Math.floor(expGain * 1.15);
     
         this.state.exp += expGain;
         this.gainPetExp(Math.max(1, Math.floor(expGain * (m.isBoss ? 0.18 : 0.35))));
@@ -14738,6 +15926,7 @@ const game = {
                 if (adena <= 0) adena = Math.max(300, m.level * 80);
                 adena = Math.floor(adena * this.getBossAdenaMultiplier(m));
             }
+            if (m._hadMirage) adena = Math.floor(adena * 1.15);
             this.state.adena += adena;
             if (adena > 0) goldMsg = `獲得 ${adena} 金幣。`;
         }
@@ -14998,6 +16187,7 @@ const game = {
         reduction += (this.getEquippedBadgeBonuses?.().atkSpeedBonus || 0);
         if (this.state.buffs.giant_slow > 0) reduction -= 0.20;
         if (this.state.buffs.ice_slow > 0) reduction -= 0.30;
+        if (this.state.buffs.kuman_poison_slow > 0) reduction -= 0.30;
         reduction = Math.min(0.75, reduction);
         return Math.max(250, Math.round(speed * (1 - reduction)));
     },
@@ -15451,6 +16641,14 @@ const game = {
                         if (key === 'wind_vuln') bName = '壞滅之風';
                         if (key === 'demon_deal_vuln') bName = '詭詐代價';
                         if (key === 'demon_brand') bName = '地獄烙印';
+                        if (key === 'carrot_cunning') bName = '狡兔三窟';
+                        if (key === 'carrot_lion') bName = '兔搏獅子';
+                        if (key === 'carrot_jade') { bName = '玉兔賜藥'; this.calculateMaxHpMp(); }
+                        if (key === 'carrot_stump') bName = '守株待兔';
+                        if (key === 'carrot_inaba') { bName = '因幡白兔'; this.calculateMaxHpMp(); }
+                        if (key === 'drake_armor_break') bName = '破甲劍';
+                        if (key === 'kuman_hex') { bName = '蜥蜴咒術'; this.state.kumanHexStacks = 0; }
+                        if (key === 'kuman_poison_slow') bName = '毒矢減速';
                         if (key === 'buff_seal') {
                             bName = '魔炎封鎖';
                             if (this.state.sealedBuffs) {
@@ -15554,6 +16752,150 @@ const game = {
                     }
                 }
 
+                // 狂野之魔：血量低於 40% 時每 12 秒自補 15% 體力
+                if (tmId === 'pirate_wild_magic' && tm.hp > 0 && tm.hp <= tm.maxHp * 0.40 && !(tm.debuffs?.sleep > 0)) {
+                    const nowMs = Date.now();
+                    if (nowMs - (tm._lastSelfHealAt || 0) >= 12000) {
+                        tm._lastSelfHealAt = nowMs;
+                        const heal = Math.floor(tm.maxHp * 0.15);
+                        tm.hp = Math.min(tm.maxHp, tm.hp + heal);
+                        this.logCombat(`💚 狂野之魔使用初級治癒咒語，恢復了 ${heal} 點體力！`, 'danger');
+                        this.updateMonsterHpBar();
+                    }
+                }
+
+                // 狂暴蜥蜴人：每 12 秒機率進入 6 秒狂暴（攻+20、攻速+20%、承傷+10%）
+                if (tmId === 'kiwi_parrot' && st % 12 === 0 && tm.hp > 0 && !(tm.debuffs?.sleep > 0) && Math.random() < 0.45) {
+                    tm.furyUntil = Date.now() + 6000;
+                    this.logCombat(`💢 狂暴蜥蜴人雙眼赤紅，進入狂暴！（攻擊+20、攻速+20%、承傷+10%，持續 6 秒）`, 'warn');
+                }
+
+                // 海賊曼波兔：蹦蹦炸彈（3 秒連炸）、緊急食糧（HP<30% 一次性）
+                if (tmId === 'pirate_mambo' && tm.hp > 0 && !(tm.debuffs?.sleep > 0) && !(tm.stunUntil && Date.now() < tm.stunUntil)) {
+                    if (!tm._emergencyUsed && tm.hp <= tm.maxHp * 0.30) {
+                        tm._emergencyUsed = true;
+                        const heal = Math.floor(tm.maxHp * 0.50);
+                        tm.hp = Math.min(tm.maxHp, tm.hp + heal);
+                        this.logCombat(`🥕【緊急食糧】海賊曼波兔吞下巨大胡蘿蔔，恢復 ${heal} 點體力，傷害與攻速提升 20%！`, 'danger');
+                        this.updateMonsterHpBar();
+                    }
+                    if (st % 14 === 0 && !(tm._bombTicks > 0)) {
+                        tm._bombTicks = 3;
+                        this.logCombat(`💣【蹦蹦炸彈】海賊曼波兔高高躍起， 將於 3 秒之中猛撞地面引發火屬性爆破！`, 'danger');
+                    }
+                    if ((tm._bombTicks || 0) > 0 && this.state.hp > 0) {
+                        tm._bombTicks--;
+                        const rawBomb = rollDice('4d10') + 65;
+                        const pDmg = this.takeElementalDmg(rawBomb, 'fire');
+                        let msg = `💣 蹦蹦炸彈引爆（你承受 ${pDmg} 點`;
+                        const comp = (this.state.level >= 30 && this.getActiveCompanion) ? this.getActiveCompanion() : null;
+                        if (comp && comp.hp > 0) msg += `、隊友承受 ${this.takeCompanionElementalDmg(comp, Math.floor(rawBomb * 0.85), 'fire')} 點`;
+                        const petId = this.state.activePet;
+                        if (petId && this.isPetAlive && this.isPetAlive(petId)) msg += `、寵物承受 ${this.takePetElementalDmg(petId, Math.floor(rawBomb * 0.75), 'fire')} 點`;
+                        this.logCombat(msg + '火屬性傷害）！', 'danger');
+                        needUpdate = true; this.checkPlayerDeath();
+                    }
+                }
+
+                // 庫曼：10 秒補召護衛、20 秒切換先祖之靈、11 秒毒矢／強化毒矢
+                if (tmId === 'pirate_kuman' && tm.hp > 0 && !(tm.debuffs?.sleep > 0) && !(tm.stunUntil && Date.now() < tm.stunUntil)) {
+                    const liveGuards = (this.state.battleMinions || []).filter(m => m && m.id?.startsWith('kuman_guard_') && m.hp > 0).length;
+                    if (liveGuards < 2 && tm._kumanNextGuardAt && Date.now() >= tm._kumanNextGuardAt) {
+                        this.spawnKumanGuard(tm);
+                        tm._kumanNextGuardAt = liveGuards + 1 < 2 ? Date.now() + 10000 : 0;
+                    }
+                    if (st % 20 === 0) {
+                        const spirits = [
+                            { id: 'warrior', label: '蜥蜴人戰士之靈（傷害-10、DR+15）' },
+                            { id: 'hunter', label: '蜥蜴人獵手之靈（傷害+20、強化毒矢）' },
+                            { id: 'wizard', label: '蜥蜴人巫師之靈（攻速降低、普攻變為閃電鍊）' }
+                        ].filter(s => s.id !== tm._ancestorSpirit);
+                        const nextSp = spirits[Math.floor(Math.random() * spirits.length)];
+                        tm._ancestorSpirit = nextSp.id;
+                        const heal = Math.floor(tm.maxHp * 0.10);
+                        tm.hp = Math.min(tm.maxHp, tm.hp + heal);
+                        this.logCombat(`🔮【先祖之靈】庫曼呼召【${nextSp.label}】協助，同時恢復 ${heal} 點體力！`, 'danger');
+                        this.updateMonsterHpBar();
+                    }
+                    if (st % 11 === 0 && this.state.hp > 0) {
+                        const isEnhanced = tm._ancestorSpirit === 'hunter';
+                        const rawArrow = Math.floor((rollDice('5d10') + 95) * (isEnhanced ? 1.20 : 1));
+                        const pDmg = this.takeElementalDmg(rawArrow, 'poison');
+                        this.state.buffs.kuman_poison_slow = 4;
+                        this.state.buffs.aranea_poison = Math.max(this.state.buffs.aranea_poison || 0, 4);
+                        let msg = `🏹【${isEnhanced ? '強化毒矢' : '毒矢'}】庫曼射出一發毒矢，對你造成 ${pDmg} 點毒屬性傷害`;
+                        const comp = (this.state.level >= 30 && this.getActiveCompanion) ? this.getActiveCompanion() : null;
+                        if (isEnhanced && comp && comp.hp > 0) {
+                            const cDmg = this.takeCompanionElementalDmg(comp, Math.floor(rawArrow * 0.85), 'poison');
+                            comp.buffs = comp.buffs || {};
+                            comp.buffs.kuman_poison_slow = 4;
+                            msg += `、隊友 ${comp.name} 承受 ${cDmg} 點`;
+                        }
+                        this.logCombat(msg + '，並於4秒內附加 30% 減速與持續中毒！', 'danger');
+                        needUpdate = true; this.checkPlayerDeath();
+                    }
+                }
+
+                // 船長德雷克：鬼靈彎刀（假召喚物每 3 秒攻擊並+5傷）、破甲劍斬（12 秒）、朗姆烈酒（20 秒）
+                if (tmId === 'drake_pirate' && tm.hp > 0 && !(tm.debuffs?.sleep > 0) && !(tm.stunUntil && Date.now() < tm.stunUntil)) {
+                    if (st % 3 === 0) {
+                        tm._drakeSwordBonus = (tm._drakeSwordBonus || 0) + 5;
+                        const comp = (this.state.level >= 30 && this.getActiveCompanion) ? this.getActiveCompanion() : null;
+                        const petId = this.state.activePet;
+                        const hasPet = !!(petId && this.isPetAlive && this.isPetAlive(petId));
+                        let sParts = [];
+                        for (let s = 1; s <= 2; s++) {
+                            const rawS = rollDice('3d10') + 25 + tm._drakeSwordBonus;
+                            const pickR = Math.random();
+                            if (comp && comp.hp > 0 && pickR < 0.30) {
+                                const cGear = this.getCompanionGearStats ? this.getCompanionGearStats(comp) : { dr: 0 };
+                                let cd = Math.max(1, rawS - (cGear.dr || 0));
+                                comp.hp = Math.max(0, comp.hp - cd);
+                                sParts.push(`隊友 ${cd}`);
+                                if (comp.hp <= 0) this.takeCompanionMagicDmg(comp, 1, 1);
+                            } else if (hasPet && this.isPetAlive(petId) && pickR < 0.45) {
+                                const pd = Math.max(1, rawS);
+                                this.state.pets[petId].hp = Math.max(0, this.state.pets[petId].hp - pd);
+                                sParts.push(`寵物 ${pd}`);
+                                if (this.state.pets[petId].hp <= 0) this.killPet(petId, '遭鬼靈彎刀斬傷。');
+                            } else {
+                                let pd = Math.max(1, rawS - this.getDamageReduction());
+                                if (this.state.buffs.immune_to_harm) pd = Math.max(1, Math.floor(pd * 0.7));
+                                this.state.hp -= pd;
+                                sParts.push(`你 ${pd}`);
+                            }
+                        }
+                        this.logCombat(`⚔️【鬼靈彎刀】兩把鬼靈彎刀造成（${sParts.join('、')} 點傷害，並吸取鮮血，使傷害 +5）！`, 'danger');
+                        needUpdate = true; this.checkPlayerDeath();
+                    }
+                    if (st % 12 === 0 && this.state.hp > 0) {
+                        const baseSlash = rollDice('6d10') + 120;
+                        this.takeTowerPhysicalDmg(baseSlash, '⚔️【破甲劍斬】船長德雷克迴身揮劍劈斬');
+                        this.state.buffs.drake_armor_break = 6;
+                        const comp = (this.state.level >= 30 && this.getActiveCompanion) ? this.getActiveCompanion() : null;
+                        if (comp && comp.hp > 0) {
+                            const gear = this.getCompanionGearStats ? this.getCompanionGearStats(comp) : { dr: 0 };
+                            let cDmg = Math.max(1, Math.floor(baseSlash * 0.85) - (gear.dr || 0));
+                            comp.hp = Math.max(0, (comp.hp || 0) - cDmg);
+                            comp.buffs = comp.buffs || {};
+                            comp.buffs.drake_armor_break = 6;
+                            if (comp.hp <= 0) this.takeCompanionMagicDmg(comp, 1, 1);
+                        }
+                        this.logCombat(`💢 我方全體受劍氣所傷，6 秒內受到的物理傷害 +15%！`, 'danger');
+                        needUpdate = true;
+                    }
+                    if (st % 20 === 0 && this.state.hp > 0) {
+                        const heal = Math.floor(tm.maxHp * 0.15);
+                        tm.hp = Math.min(tm.maxHp, tm.hp + heal);
+                        const absorbed = (tm._drakeSwordBonus || 0) * 2;
+                        tm._drakeAbsorbedDmg = (tm._drakeAbsorbedDmg || 0) + absorbed;
+                        tm._drakeSwordBonus = 0;
+                        tm.drunkUntil = Date.now() + 10000;
+                        this.logCombat(`🍺【朗姆烈酒】船長德雷克飲下烈酒恢復 ${heal} 體力，並吸收鬼靈彎刀的 ${absorbed} 點傷害至自身，但因烈酒影響，接下來 10 秒命中率降低 40%！`, 'warn');
+                        this.updateMonsterHpBar();
+                    }
+                }
+                
                 // 阿魯巴：自我加速 (+30% 攻速，持續 8 秒)
                 if (tmId === 'dv_aruba' && st % 12 === 0 && tm.hp > 0 && !(tm.debuffs?.sleep > 0)) {
                     tm.selfHasteUntil = Date.now() + 8000;
@@ -15947,12 +17289,81 @@ const game = {
                         needUpdate = true; this.checkPlayerDeath();
                     }
                 }
-                // 內殿冰之女皇仕女：血量低於 70% 時一次性變身為冰之女皇 6 秒（不召喚）
-                if (tmId === 'cp_maid' && !tm._transformed && tm.hp > 0 && tm.hp <= tm.maxHp * 0.70) {
-                    tm._transformed = true;
-                    tm._queenFormUntil = Date.now() + 6000;
-                    tm.magicProfile = { text: '冰之女皇仕女(女皇變身)釋放冰矛', dice: '7d12+55', chance: 0.65, element: 'water' };
-                    this.logCombat(`👑 冰之女皇仕女短暫化身為【冰之女皇】的姿態（6 秒）！`, 'danger');
+                // 內殿冰之女皇仕女：每 3 秒機率變身為 60% 冰之女皇(幻影) 6 秒，結束後觸發 1.5 倍反噬
+                if (tmId === 'cp_maid' && tm.hp > 0 && !(tm.debuffs?.sleep > 0) && !(tm.stunUntil && Date.now() < tm.stunUntil)) {
+                    const nowMs = Date.now();
+                    if (tm._mirageBackup && nowMs >= (tm._mirageEndAt || 0)) {
+                        const bak = tm._mirageBackup;
+                        const dealt = Math.max(0, tm.maxHp - Math.max(0, tm.hp));
+                        const backlash = Math.floor(dealt * 1.5);
+                        tm.name = bak.name;
+                        tm.maxHp = bak.maxHp;
+                        tm.ac = bak.ac;
+                        tm.mr = bak.mr;
+                        tm.dice = bak.dice;
+                        tm.magicProfile = bak.magicProfile;
+                        tm.hp = bak.hp - backlash;
+                        delete tm._mirageBackup;
+                        tm._mirageCdUntil = nowMs + 15000;
+                        if (backlash > 0) {
+                            this.logCombat(`💥【幻影反噬】幻影消散，${tm.name} 本體承受了 ${backlash} 點反噬傷害！`, 'skill-wizard');
+                        }
+                        this.updateMonsterHpBar();
+                        if (tm.hp <= 0) {
+                            this.monsterDied();
+                            needUpdate = true;
+                        }
+                    } else if (!tm._mirageBackup && nowMs >= (tm._mirageCdUntil || 0) && (st % 3 === 0) && Math.random() < 0.28) {
+                        tm._mirageBackup = {
+                            name: tm.name, hp: tm.hp, maxHp: tm.maxHp, ac: tm.ac, mr: tm.mr,
+                            dice: tm.dice, magicProfile: tm.magicProfile
+                        };
+                        tm.name = '冰之女皇(幻影)';
+                        tm.maxHp = 9200;
+　　　　　　　　　　　　　tm.hp = 9200;
+　　　　　　　　　　　　　tm.ac = -33;
+　　　　　　　　　　　　　tm.mr = 39;
+　　　　　　　　　　　　　tm.dice = '3d12+11';
+　　　　　　　　　　　　　tm.magicProfile = { text: '召出鋒銳冰矛射來，', dice: '3d12+14', chance: 0.45, element: 'water' };
+　　　　　　　　　　　　　tm._mirageEndAt = nowMs + 6000;
+　　　　　　　　　　　　　tm._mirageTick = 0;
+　　　　　　　　　　　　　tm._hadMirage = true;
+                        this.logCombat(`👑 冰之女皇仕女變幻為【冰之女皇(幻影)】，持續 6 秒！`, 'danger');
+                        this.updateMonsterHpBar();
+                    }
+
+                    if (tm._mirageBackup && tm.hp > 0) {
+                        tm._mirageTick = (tm._mirageTick || 0) + 1;
+                        if (tm._mirageTick === 2 || tm._mirageTick === 5) {
+                            const rawSnow = Math.floor((rollDice('5d10') + 130) * 0.40);
+                            const pDmg = this.takeElementalDmg(rawSnow, 'water');
+                            let msg = `🌨️【霜雪】冰之女皇(幻影)降下寒雪，對你造成 ${pDmg} 點水屬性傷害`;
+                            const comp = (this.state.level >= 30 && this.getActiveCompanion) ? this.getActiveCompanion() : null;
+                            if (comp && comp.hp > 0) msg += `、隊友 ${comp.name} 承受 ${this.takeCompanionElementalDmg(comp, Math.floor(rawSnow * 0.85), 'water')} 點`;
+                            const petId = this.state.activePet;
+                            if (petId && this.isPetAlive && this.isPetAlive(petId)) msg += `、寵物承受 ${this.takePetElementalDmg(petId, Math.floor(rawSnow * 0.75), 'water')} 點`;
+                            this.logCombat(msg + '！', 'danger');
+                            needUpdate = true; this.checkPlayerDeath();
+                        } else if (tm._mirageTick === 4 && this.state.hp > 0) {
+                            const comp = (this.state.level >= 30 && this.getActiveCompanion) ? this.getActiveCompanion() : null;
+                            const petId = this.state.activePet;
+                            const hasPet = !!(petId && this.isPetAlive && this.isPetAlive(petId));
+                            if (comp && comp.hp > 0) {
+                                comp.buffs = comp.buffs || {};
+                                comp.buffs.frozen_block = 4;
+                                const pDmg = this.takeElementalDmg(Math.max(10, Math.floor(this.state.maxHp * 0.06)), 'water');
+                                this.logCombat(`🧊【極凍凝結(幻影)】${comp.name} 被冰封 4 秒（期間僅受20%傷害），你承受 ${pDmg} 點水屬性傷害！`, 'danger');
+                            } else if (hasPet) {
+                                this.state.pets[petId].frozenBlockUntil = Date.now() + 4000;
+                                const pDmg = this.takeElementalDmg(Math.max(10, Math.floor(this.state.maxHp * 0.06)), 'water');
+                                this.logCombat(`🧊【極凍凝結(幻影)】${this.getPetDisplayName(petId)} 被冰封 4 秒（期間僅受20%傷害），你承受 ${pDmg} 點水屬性傷害！`, 'danger');
+                            } else {
+                                const pDmg = this.takeElementalDmg(Math.max(10, Math.floor(this.state.maxHp * 0.12)), 'water');
+                                this.logCombat(`🧊【極凍凝結(幻影)】冷冽極寒將你凍傷，造成 ${pDmg} 點水屬性傷害！`, 'danger');
+                            }
+                            needUpdate = true; this.checkPlayerDeath();
+                        }
+                    }
                 }
                 if (tmId === 'cp_maid' && tm._queenFormUntil && Date.now() >= tm._queenFormUntil) {
                     tm._queenFormUntil = 0;
@@ -16029,7 +17440,7 @@ const game = {
                         } else {
                             const pDmg = this.takeElementalDmg(Math.max(10, Math.floor(this.state.maxHp * 0.30)), 'water');
                             if (this.canApplyPlayerCc()) this.state.buffs.frozen = Math.max(this.state.buffs.frozen || 0, 2);
-                            this.logCombat(`🧊【極凍凝結】極寒襲向孤立的你，造成 ${pDmg} 點水屬性傷害並凍結 2 秒！`, 'danger');
+                            this.logCombat(`🧊【極凍凝結】冷冽極寒襲向孤立的你，造成 ${pDmg} 點水屬性傷害並凍結 2 秒！`, 'danger');
                         }
                         needUpdate = true; this.checkPlayerDeath();
                     }
@@ -16477,6 +17888,15 @@ const game = {
             if (bossOrTarget?.selfHasteUntil && Date.now() < bossOrTarget.selfHasteUntil) {
                 speed = Math.max(450, Math.floor(speed * 0.7));
             }
+            if (bossOrTarget?.furyUntil && Date.now() < bossOrTarget.furyUntil) {
+                speed = Math.max(450, Math.floor(speed * 0.8));
+            }
+            if (bossOrTarget?.id === 'pirate_mambo') {
+                speed = bossOrTarget._emergencyUsed ? Math.max(450, Math.floor(speed * 0.8)) : Math.round(speed * 1.6);
+            }
+            if (bossOrTarget?.id === 'pirate_kuman' && bossOrTarget._ancestorSpirit === 'wizard') {
+                speed = Math.round(speed * 1.5);
+            }
             this.state.monsterLoop = setTimeout(monsterLoopFn, Math.max(400, speed));
         };
 
@@ -16736,7 +18156,15 @@ Object.assign(game, {
             potion_haste_strong: '強力加速',
             aranea_web: '天羅地網',
             giant_slow: '巨人壓殺',
-            second_haste: '二段加速'
+            second_haste: '二段加速',
+            frozen_block: '冰封',
+            ice_slow: '極寒遲緩',
+            yuma_weak: '雪怪震懾',
+            wind_vuln: '壞滅之風',
+            demon_deal_vuln: '詭詐代價',
+            kuman_hex: '蜥蜴咒術',
+            kuman_poison_slow: '毒矢減速',
+            drake_armor_break: '破甲劍'
         };
         return Object.keys(c.buffs)
             .filter(id => Number(c.buffs[id]) > 0)
@@ -16794,6 +18222,7 @@ getCompanionElementalResists: function(c) {
             if (def && def.mr !== undefined) mr += def.mr;
             if (def && def.mrPerEnchant) mr += def.mrPerEnchant * Number(item.enchant || 0);
         });
+        if (c.buffs?.kuman_hex > 0) mr -= 10;
         return Math.max(0, mr);
     },
 
@@ -16811,6 +18240,7 @@ getCompanionElementalResists: function(c) {
         const dexDiv = effDex < 10 ? 8 : effDex < 13 ? 7 : effDex < 16 ? 6 : effDex < 18 ? 5 : 4;
         ac -= Math.floor(effDex / dexDiv);
         ac += gear.ac;
+        if (c.buffs?.kuman_hex > 0) ac += 6;
         Object.values(c.equipment || {}).forEach(key => {
             if (!key || !this.state.inventory?.[key]) return;
             const item = this.state.inventory[key];
@@ -18240,6 +19670,11 @@ getCompanionElementalResists: function(c) {
             return true;
         }
         if (spell.type === 'attack' && this.state.targetMonster) {
+            if ((this.state.targetMonster.magicDodge || 0) > 0 && Math.random() * 100 < this.state.targetMonster.magicDodge) {
+                c.mp -= cost;
+                this.logCombat(`${this.state.targetMonster.name} 靈活地閃開了 ${c.name} 的 ${spell.name}！`);
+                return true;
+            }
             c.mp -= cost;
             const damageHits = this.getCompanionAttackSpellDamageHits(c, spell);
             const compBadges = this.getCompanionBadgeBonuses ? this.getCompanionBadgeBonuses(c) : {};
@@ -18510,6 +19945,7 @@ getCompanionElementalResists: function(c) {
             reduction += (c ? (this.getCompanionBadgeBonuses?.(c)?.atkSpeedBonus || 0) : 0);
             if (c?.buffs?.giant_slow > 0) reduction -= 0.50;
             if (c?.buffs?.ice_slow > 0) reduction -= 0.30;
+            if (c?.buffs?.kuman_poison_slow > 0) reduction -= 0.30;
             reduction = Math.min(0.75, reduction);
             const delay = Math.max(800, Math.round(2400 * (1 - reduction)));
             this.state.companionLoop = setTimeout(loop, delay);
