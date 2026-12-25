@@ -560,17 +560,13 @@
                     </div>
                 </div>
 
-                <!-- 8. 特殊 NPC：先驅者阿爾法會客室 -->
-                <div id="shop-panel-alpha" class="shop-panel hidden">
-                    <div class="p-8 bg-gray-950 rounded-xl border border-blue-900/40 text-center">
-                        <div class="text-3xl mb-2 animate-pulse">🛡️</div>
-                        <div class="text-lg font-bold text-blue-400 mb-2">先驅者的輪迴王座</div>
-                        <p class="text-xs text-gray-400 leading-relaxed max-w-md mx-auto">
-                            「……我是架構長阿爾法。<br>
-                            能來到這裡，證明你對這個世界的法則有著超乎常人的執著。<br>
-                            唯有通過最嚴苛的極限檢驗，方能觸摸輪迴的真理。在此磨礪你的利刃吧。」
-                        </p>
-                    </div>
+            
+                <!-- 8. 特殊 NPC：先驅者阿爾法會客室（動態任務與記憶重溫） -->
+                <div id="shop-panel-alpha-quest" class="shop-panel hidden">
+                    <div id="alpha-quest-container" class="space-y-4"></div>
+                </div>
+                <div id="shop-panel-alpha-memory" class="shop-panel hidden">
+                    <div id="alpha-memory-container" class="space-y-4"></div>
                 </div>
 
             </div>
@@ -1109,8 +1105,11 @@ const SHOP_NPCS = {
             '數值不會撒謊，你的一舉一動，盡在我的洞察之中。',
             '我和潔蜜妮一樣，掌握著你意想不到的資訊。但我和她不同，想獲得認可，就向我證明你的實力……',
         ],
-        type: 'direct',
-        targetPanel: 'shop-panel-alpha'
+        type: 'menu',
+        menuOptions: [
+            { label: '詢問特殊任務', target: 'shop-panel-alpha-quest', desc: '查詢與海賊島古老羅盤相關的命運委託' },
+            { label: '詢問德雷克的記憶', target: 'shop-panel-alpha-memory', desc: '探索船長遺物中殘留的怨念與記憶' }
+        ]
     }
 };
 const ITEMS = {
@@ -3728,10 +3727,10 @@ const BOSS_SKILLS_REGISTRY = {
         gloves_blue_pirate: { name: '藍海賊手套', type: 'gloves', safe: 4, ac: -1, dropRate: 0.35, desc: '海賊挖寶時用的藍色手套，套上後彷彿能掘地三尺尋找秘寶。' },
         boots_blue_pirate: { name: '藍海賊長靴', type: 'boots', safe: 4, ac: -2, dropRate: 0.35, desc: '海賊攻船時用的藍色長靴，穿上後彷彿能翻山越嶺追尋寶藏。' },
 
-        hat_captain: { name: '船長之帽', type: 'helmet', safe: 4, ac: -2, dropRate: 0.5, noBulkSell: true, desc: '船長德雷克的三角海盜帽，戴上後彷彿能感受到他曾經的意氣風發，卻也有著幾絲孤獨與落寞的味道。' },
-        coat_captain: { name: '船長大衣', type: 'armor', safe: 4, ac: -5, dropRate: 0.5, noBulkSell: true, desc: '船長德雷克的深色大衣，衣襟上殘留著海鹽與硝煙味，見證他的每一段驚奇歷險。' },
-        ring_captain: { name: '船長之戒', type: 'ring', safe: 0, ac: 0, hp: 15, dropRate: 0.5, noBulkSell: true, desc: '船長德雷克的銀戒，彷彿乘載著與某位海賊團成員昔日的美好與約定。' },
-        cutlass_captain: { name: '船長彎刀', type: 'weapon', hands: 1, speed: 950, safe: 6, dice: '1d10', hit: 1, dropRate: 0.5, noBulkSell: true, desc: '船長德雷克佩帶的彎刀，雖不再光亮，卻仍十分鋒利。' }
+        hat_captain: { name: '船長的三角帽', type: 'helmet', safe: 4, ac: -2, dropRate: 0.5, noBulkSell: true, desc: '船長德雷克的海盜帽，戴上後彷彿能感受到他曾經的意氣風發，卻也有著幾絲孤獨與落寞的味道。' },
+        cloak_captain: { name: '船長的破浪斗篷', type: 'cloak', safe: 4, ac: -2, mr: 5, dropRate: 0.5, noBulkSell: true, desc: '船長德雷克乘風破浪時肩披的斗篷，在海風與硝煙的氣息中，見證了一段又一段驚心動魄的歷險。' },
+        ring_captain: { name: '船長的銀戒', type: 'ring', safe: 0, ac: 0, hp: 15, dropRate: 0.5, noBulkSell: true, desc: '船長德雷克的隨身戒指，彷彿乘載著與某位海賊團成員昔日的美好與約定。' },
+        amulet_captain: { name: '船長的十字項鍊', type: 'amulet', safe: 0, ac: 0, wis: 1, dropRate: 0.5, noBulkSell: true, desc: '船長德雷克佩戴的古樸銀十字項鍊，墜飾裡似乎藏著一段不為人知的往事。' }
     });
 
     // 3. 保留舊 ID（高等蜥蜴人、狂暴蜥蜴人、海賊骷髏、海賊骷髏士兵、船長德雷克）並拆分海賊島三區
@@ -3780,8 +3779,10 @@ const BOSS_SKILLS_REGISTRY = {
                 id: 'pirate_mambo', name: '海賊曼波兔', level: 48, hp: 3600, ac: -38, mr: 50, er: 15, magicDodge: 15, exp: 3400,
                 atkSpeed: 1300, dice: '4d8+12', hitBonus: 18, isBoss: true, weight: 6, regenPer5Sec: 150,
                 spawnMsg: '一陣急促的蹦跳聲傳來，一隻戴著海盜帽的可愛兔子扛著巨型胡蘿蔔跳了出來！',
+                standoffDuration: 3500,
+                standoffMsg: '【對峙】海賊曼波兔搖頭晃腦地揮舞胡蘿蔔叫嚷著，似乎是要你快點交出財物！',
                 adena: [900, 1800],
-                drops: [{ id: 'mambo_carrot', rate: 75, count: 1 }, { id: 'badge_mambo_1', rate: 3.5 }, { id: 'treasure_frag_north', rate: 100, count: 4 }, { id: 'potion_haste_strong', rate: 10 }]
+                drops: [{ id: 'mambo_carrot', rate: 30, count: 1 }, { id: 'badge_mambo_1', rate: 3.5 }, { id: 'treasure_frag_north', rate: 100, count: 4 }, { id: 'potion_haste_strong', rate: 10 }]
             }
         ]
     };
@@ -3855,7 +3856,7 @@ const BOSS_SKILLS_REGISTRY = {
         atkSpeed: 1450, dice: '8d10+26', hitBonus: 27, isBoss: true, isUndead: true, weight: 8, regenPer5Sec: 300,
         spawnMsg: '海賊島地監裡縈繞不散的怨念陰呼號，亡靈船長【德雷克】暴怒的身形凝聚出現！',
         standoffDuration: 3500,
-        standoffMsg: '【對峙】「叛徒……全是群叛徒！你這傢伙……也想來奪走我的卡蜜拉嗎？」船長德雷克咆嘯著舉起生鏽佩刀，慘白眼裡滿是無盡的恨意……',
+        standoffMsg: '【對峙】「叛徒……全是叛徒！你這傢伙，也想來奪走我的卡蜜拉嗎？」船長德雷克咆嘯著舉起彎刀，慘白眼裡滿是無盡的恨意……',
         adena: [1400, 2600]
     }) || { id: 'drake_pirate', name: '船長德雷克', level: 68, hp: 13500, ac: -66, mr: 75, exp: 6400, atkSpeed: 1450, dice: '8d10+26', hitBonus: 27, isBoss: true, isUndead: true, weight: 8, regenPer5Sec: 250, adena: [1400, 2600], drops: [] };
     drakeBoss.drops = (drakeBoss.drops || []).filter(d => d.id !== 'bow_flame');
@@ -3864,9 +3865,9 @@ const BOSS_SKILLS_REGISTRY = {
         { id: 'crystal_elf_triple_arrow', rate: 0.25 },
         { id: 'crystal_dark_double_break', rate: 0.25 },
         { id: 'hat_captain', rate: 3.5 },
-        { id: 'coat_captain', rate: 3.5 },
+        { id: 'cloak_captain', rate: 3.5 },
+        { id: 'amulet_captain', rate: 3.5 },
         { id: 'ring_captain', rate: 3.5 },
-        { id: 'cutlass_captain', rate: 3.5 },
         { id: 'treasure_frag_north', rate: 100, count: 4 },
         { id: 'treasure_frag_south', rate: 100, count: 4 },
         { id: 'gem_high_diamond', rate: 1.0 }
@@ -3895,7 +3896,7 @@ const BOSS_SKILLS_REGISTRY = {
         Object.assign(BOSS_SKILLS_REGISTRY, {
             pirate_mambo: [
                 { name: '巨大胡蘿蔔（被動）', desc: '攻擊力 +200% 但攻速較慢，每次普攻傷害將由我方所有目標均分。' },
-                { name: '蹦蹦炸彈', desc: '連續跳起撞擊地面 3 次，於 3 秒內，每秒對我方全體造成火屬性傷害（期間不會普攻）。' },
+                { name: '蹦蹦炸彈', desc: '連續跳起並扔下炸彈轟擊，於 3 秒內，每秒對我方全體造成火屬性傷害（期間不會普攻）。' },
                 { name: '緊急食糧（一次性）', desc: '血量低於 30% 時吃下胡蘿蔔，失去巨大胡蘿蔔 (被動)的效果，但瞬間恢復 50% 生命，且傷害與攻速提升 20% 至戰鬥結束。' },
                 { name: '可愛吉祥物（被動）', desc: '15% 機率閃避物理與魔法攻擊，並每 5 秒恢復 150 點體力。' }
             ],
@@ -3908,9 +3909,185 @@ const BOSS_SKILLS_REGISTRY = {
                 { name: '鬼靈彎刀（被動）', desc: '登場時伴隨 2 把會自動攻擊的鬼靈彎刀 (無法被選取)，且每 3 秒彎刀傷害 +5。' },
                 { name: '破甲劍斬', desc: '對我方全體造成物理傷害，並使接下來 6 秒內受到的物理傷害 +15%。' },
                 { name: '朗姆烈酒', desc: '飲下烈酒恢復 15% 體力，並將鬼靈彎刀累積的傷害加成吸收至自身，但命中率降低 40%，持續 10 秒。' },
-                { name: '不死船長（被動）', desc: '不死系受銀／奧里哈魯根武器剋制；每 5 秒恢復 300 點體力。' }
+                { name: '不死船長（被動）', desc: '不死系，受銀／奧里哈魯根武器剋制；每 5 秒恢復 300 點體力。' }
             ]
         });
+    }
+})();
+
+// === 🧭【第二批 - 階段 C-3：海賊島主線任務、畢業武器、普朗克與怨靈船長資料】===
+(() => {
+    Object.assign(ITEMS, {
+        pirate_compass: {
+            name: '海賊的古老羅盤',
+            type: 'quest_compass',
+            unique: true,
+            noBulkSell: true,
+            desc: '從海賊島秘寶中發現的古老羅盤，指針不斷微弱震動著。點擊「使用」可前往請教先驅者阿爾法其中的奧秘。'
+        },
+        quest_compass_part: {
+            name: '羅盤零件',
+            type: 'quest',
+            noBulkSell: true,
+            desc: '從海賊島北岸藍尾蜥蜴身上尋回的金屬零件，可用於修復海賊的古老羅盤。'
+        },
+        quest_lizard_totem: {
+            name: '古代蜥蜴人圖騰',
+            type: 'quest',
+            noBulkSell: true,
+            desc: '記述著古代蜥蜴人文字的圖騰，可用於對照破解古代紙卷的內容。'
+        },
+        quest_despair_log: {
+            name: '絕望的航海日誌',
+            type: 'quest',
+            noBulkSell: true,
+            desc: '破舊的航海日誌，記錄著暴風雨中，海盜船絕望沉沒前的最後航向。'
+        },
+
+        sword_deep_slayer: {
+            name: '深海屠戮者',
+            type: 'weapon',
+            hands: 1,
+            speed: 950,
+            safe: 6,
+            dice: '1d16',
+            hit: 4,
+            dmg: 4,
+            str: 2,
+            int: 2,
+            unbreakable: true,
+            legendary: true,
+            classes: ['knight','elf'],
+            desc: '古代蜥蜴人一族視為寶物的奇形戰劍，不會損壞且威力強大，據說古代蜥蜴人勇士持之獵殺深海的海怪。'
+        },
+        bow_sea_wind: {
+            name: '海風獵手之弓',
+            type: 'weapon',
+            weaponClass: 'bow',
+            hands: 2,
+            speed: 850,
+            safe: 6,
+            dice: '1d13',
+            hit: 5,
+            dmg: 4,
+            dex: 2,
+            legendary: true,
+            desc: '古代蜥蜴人一族視為寶物的華麗長弓，據說蘊含海神祝福，射出的箭矢會被海風所加持。'
+        },
+        staff_abyss_tide: {
+            name: '深淵潮汐魔杖',
+            type: 'weapon',
+            hands: 1,
+            speed: 950,
+            safe: 6,
+            dice: '1d6',
+            hit: 2,
+            mDmg: 5,
+            int: 2,
+            mpRegen: 4,
+            legendary: true,
+            classes: ['wizard'],
+            desc: '古代蜥蜴人一族視為寶物的祭儀魔杖，只有地位最崇高的巫師可以使用。普攻或攻擊法術命中時，有 5% 機率使總智力×2（持續 5 秒）。'
+        },
+        dual_tide_master: {
+            name: '御潮者雙刀',
+            type: 'weapon',
+            weaponClass: 'dual_blade',
+            hands: 2,
+            speed: 730,
+            safe: 6,
+            dice: '1d13',
+            hit: 1,
+            dmg: 1,
+            int: 2,
+            legendary: true,
+            classes: ['dark_elf'],
+            desc: '古代蜥蜴人一族視為寶物的崇高雙刀，蜥蜴人暗殺者踏著潮聲而來，又在浪花中消匿無蹤。命中時有 8% 機率呼喚海潮打擊目標，造成額外魔法傷害。'
+        }
+    });
+
+    window.PLUNK_BOSS_TEMPLATE = {
+        id: 'pirate_plunk',
+        name: '大海賊普朗克',
+        level: 76,
+        hp: 22000,
+        ac: -72,
+        mr: 85,
+        exp: 8500,
+        atkSpeed: 1200,
+        dice: '7d12+35',
+        hitBonus: 28,
+        isBoss: true,
+        weight: 0,
+        spawnMsg: '林間忽然傳來火藥與柑橘的氣味，你聽見一聲驚訝的呼喊！',
+        standoffDuration: 4500,
+        standoffMsg: '【對峙】「德雷克...你竟然沒死？」身著華麗海賊披風的男人不敢置信地看著你，但隨即面露凶光。「不可能...中了我的鉛彈，沒有人能活下來！哼...過去的亡靈想來找我索命嗎？那就試試吧...」隨著普朗克拔出彎刀與火槍，你彷彿聽到耳邊傳來德雷克的聲音：「別怕...幫我完成復仇。我會幫助你的...」',
+        adena: [5000, 9000],
+        drops: [
+            { id: 'gem_high_diamond', rate: 100, count: 2 },
+            { id: 'gem_high_ruby', rate: 100, count: 2 },
+            { id: 'scroll_weapon_blessed', rate: 45 },
+            { id: 'scroll_armor_blessed', rate: 45 },
+            { id: 'kalip_sealed_weapon_core', rate: 50 }
+        ]
+    };
+
+    window.WRAITH_PLUNK_TEMPLATE = {
+        id: 'pirate_plunk_wraith',
+        name: '怨靈船長普朗克',
+        level: 70,
+        hp: 15500,
+        ac: -68,
+        mr: 80,
+        exp: 6800,
+        atkSpeed: 1400,
+        dice: '8d10+28',
+        hitBonus: 28,
+        isBoss: true,
+        isUndead: true,
+        weight: 8,
+        regenPer5Sec: 250,
+        spawnMsg: '海賊島地監深處的怨氣不消，被德雷克反手囚禁於此的【怨靈船長普朗克】翻騰著現身！',
+        standoffDuration: 3500,
+        standoffMsg: '【對峙】「你……！該死的德雷克走狗，把屬於老子的榮耀富貴還給我……！」',
+        adena: [1600, 2900],
+        drops: [
+            { id: 'crystal_elf_storm_shot', rate: 0.6 },
+            { id: 'crystal_elf_triple_arrow', rate: 0.35 },
+            { id: 'crystal_dark_double_break', rate: 0.35 },
+            { id: 'treasure_frag_north', rate: 100, count: 5 },
+            { id: 'treasure_frag_south', rate: 100, count: 5 },
+            { id: 'scroll_weapon_blessed', rate: 0.4 },
+            { id: 'scroll_armor_blessed', rate: 0.4 },
+            { id: 'gem_high_diamond', rate: 1.5 }
+        ]
+    };
+
+    if (typeof TITLES !== 'undefined') {
+        TITLES.camilla_witness = {
+            id: 'camilla_witness',
+            name: '卡蜜拉的見證者',
+            effectDesc: '經驗值獲取 +10%，擊殺 BOSS 時保底獎勵 +1',
+            sourceDesc: '擊敗大海賊普朗克，替德雷克完成復仇',
+            colorClass: 'text-sky-300 border-sky-500/80 bg-sky-950/60',
+            bonus: { expBonus: 0.10, bossMinDropBonus: 1 },
+            isUnlocked: g => !!g.state.plunkDefeated
+        };
+    }
+
+    if (typeof BOSS_SKILLS_REGISTRY !== 'undefined') {
+        BOSS_SKILLS_REGISTRY.pirate_plunk = [
+            { name: '烈火之刃（被動）', desc: '攻速較快，且必定輪流攻擊所有我方目標，每次命中堆疊 1 層流血（每秒持續損血）。' },
+            { name: '火藥桶', desc: '放置一個 5 點生命（每次受擊 -1點、每秒自動 -1點）的火藥桶，我方提前打爆將造成全體較高爆炸傷害；放任扣血歸零則普朗克以烈火之刃引爆，對我方全體造成一般爆炸傷害並堆疊 2 層流血。' },
+            { name: '手槍射擊', desc: '使用頻率較高，對 1 名我方目標造成物理傷害，並堆疊 1 層流血。' },
+            { name: '壞血症療法', desc: '吃下柑橘恢復 20% 生命，同時清除隨機一名我方目標的所有流血層數。' },
+            { name: '加農砲幕', desc: '任一我方目標堆疊至 10 層流血時，清除我方所有流血層數，並於 6 秒內召喚 12 次砲擊隨機轟炸我方目標。' }
+        ];
+        BOSS_SKILLS_REGISTRY.pirate_plunk_wraith = [
+            { name: '怨靈砲擊', desc: '對我方全體造成火屬性爆炸傷害，並附帶 4 秒中毒。' },
+            { name: '亡靈火槍', desc: '連續射擊造成強力物理傷害與流血。' },
+            { name: '不甘怨念（被動）', desc: '身為不死系亡靈，受銀／奧里哈魯根武器剋制；每 5 秒恢復 250 點體力。' }
+        ];
     }
 })();
 
@@ -4119,6 +4296,9 @@ const game = {
             dropRateMultiplier: Number(this.state.dropRateMultiplier) || 1.0,
             hasCodeBreakerTitle: !!this.state.hasCodeBreakerTitle,
             equippedTitleId: this.state.equippedTitleId || null,
+            pirateQuestStage: Math.max(0, parseInt(this.state.pirateQuestStage) || 0),
+            pirateSoulSeen: !!this.state.pirateSoulSeen,
+            plunkDefeated: !!this.state.plunkDefeated,
             companionGlobalCooldownUntil: Math.max(0, parseInt(this.state.companionGlobalCooldownUntil) || 0),
         };
     },
@@ -4332,6 +4512,9 @@ const game = {
                 }
                 this.state.dropRateMultiplier = Math.max(1.0, Number(savedData.dropRateMultiplier) || 1.0);
                 this.state.equippedTitleId = (savedData.equippedTitleId && typeof TITLES !== 'undefined' && TITLES[savedData.equippedTitleId]) ? savedData.equippedTitleId : null;
+                this.state.pirateQuestStage = Math.max(0, parseInt(savedData.pirateQuestStage) || 0);
+                this.state.pirateSoulSeen = !!savedData.pirateSoulSeen;
+                this.state.plunkDefeated = !!savedData.plunkDefeated;
                 this.state.escapeAttemptCount = Math.max(0, parseInt(savedData.escapeAttemptCount) || 0);
                 this.state.wallPenaltyStats = (savedData.wallPenaltyStats && typeof savedData.wallPenaltyStats === 'object')
                     ? { ...savedData.wallPenaltyStats }
@@ -5154,7 +5337,7 @@ const game = {
         return { level: monster.level || 0, hp, ac, mr };
     },
 
-    showBossSkillsModal: function(bossId, isReincarnation = false) {
+    showBossSkillsModal: function(bossId, isReincarnation = false, onCloseCb = null) {
         let titleText = '';
         let skills = [];
         let borderCls = isReincarnation ? 'border-red-600/80' : 'border-purple-500/80';
@@ -5213,11 +5396,14 @@ const game = {
             modal.classList.add('opacity-100');
         });
 
-        const closeModal = () => {
-            modal.classList.remove('opacity-100');
-            modal.classList.add('opacity-0');
-            setTimeout(() => modal.remove(), 200);
-        };
+         const closeModal = () => {
+         modal.classList.remove('opacity-100');
+         modal.classList.add('opacity-0');
+         setTimeout(() => {
+         modal.remove();
+         if (typeof onCloseCb === 'function') onCloseCb();
+         }, 200);
+   };
         modal.querySelector('#btn-close-boss-skills-x').onclick = closeModal;
         modal.querySelector('#btn-close-boss-skills').onclick = closeModal;
         modal.onclick = (e) => { if (e.target === modal) closeModal(); };
@@ -6338,7 +6524,447 @@ const game = {
         this.updateUI();
     },
 
-   // === 🗺️【海賊島三合一益智尋寶小遊戲引擎】===
+    // === 👻【船長德雷克四件套：鎖定、17 幕靈魂記憶黑幕與復仇結局】===
+    hasFullCaptainSet: function() {
+        const eq = this.state.equipment || {};
+        const inv = this.state.inventory || {};
+        const getId = s => (eq[s] && inv[eq[s]]) ? inv[eq[s]].itemId : null;
+        return getId('helmet') === 'hat_captain'
+            && getId('cloak') === 'cloak_captain'
+            && getId('amulet') === 'amulet_captain'
+            && (getId('ring1') === 'ring_captain' || getId('ring2') === 'ring_captain');
+    },
+
+    isCaptainGearSlotLocked: function(slot) {
+        if (!this.state.pirateSoulSeen || this.state.plunkDefeated) return false;
+        const eq = this.state.equipment || {};
+        const inv = this.state.inventory || {};
+        const itemId = (eq[slot] && inv[eq[slot]]) ? inv[eq[slot]].itemId : null;
+        return ['hat_captain', 'cloak_captain', 'amulet_captain', 'ring_captain'].includes(itemId);
+    },
+
+    triggerDrakeSoulAwakening: function() {
+        this.stopBattle();
+        const existing = document.getElementById('drake-soul-awake-modal');
+        if (existing) existing.remove();
+        const modal = document.createElement('div');
+        modal.id = 'drake-soul-awake-modal';
+        modal.className = 'fixed inset-0 z-[9990] flex items-center justify-center bg-black/85 p-4';
+        modal.innerHTML = `
+            <div class="bg-gray-900 border-2 border-purple-500/80 rounded-xl max-w-md w-full p-6 shadow-2xl space-y-5 text-center">
+                <div class="text-lg font-bold text-purple-300">🌊 殘存的記憶</div>
+                <p class="text-sm text-gray-200 leading-relaxed text-left">
+                    你穿戴上德雷克船長的所有行頭時，忽然感到一陣強烈暈眩，你的眼前彷彿漫起陣陣冰冷的海霧，一段段殘破的記憶如同潮水般湧入腦中....
+                </p>
+                <button type="button" id="btn-drake-close-eyes" class="btn-ui !px-8 !py-2.5 text-sm font-bold border-purple-500 bg-purple-950/60 text-purple-200">閉上雙眼</button>
+            </div>
+        `;
+        document.body.appendChild(modal);
+        modal.querySelector('#btn-drake-close-eyes').onclick = () => {
+            modal.remove();
+            this.playDrakeSoulCinema(false);
+        };
+    },
+
+    playDrakeSoulCinema: function(isReplay = false) {
+        if (!isReplay) this.stopBattle();
+        const scenes = [
+            { text: '暈眩的感覺逐漸退去，你緩緩睜開雙眼，灰暗的天落著雨，一波波洶湧潮水拍打著船身，而船長德雷克與航海士卡蜜拉正並肩站在甲板上。', cls: 'text-gray-200 text-lg' },
+            { text: '「船長，普朗克說找到了大秘寶的埋藏線索，想邀你一起探尋...你真的相信嗎？」\n卡蜜拉望著陰鬱的海面，臉上寫滿了擔憂。\n「他說的那個地點，聽說村民還要放火燃燒森林來開墾生存，怎麼也不像會埋有寶藏的地方...」', cls: 'text-sky-300 text-lg' },
+            { text: '船長帽下，德雷克雄鷹般的目光瞭望遠方。\n「那個地方滿是妖魔部族...但同時也是罪犯與法外狂徒的天堂，說不定確實曾有海賊把寶物藏在那裏。」', cls: 'text-amber-200 text-lg' },
+            { text: '「再說了，諒普朗克也不敢耍什麼花招，晃點我們。是吧，兄弟們？」', cls: 'text-amber-200 text-lg' },
+            { text: '德雷克望向身後，靈活拋擲著飛刀的豪勢嘿嘿冷笑，而身強力壯的迪哥似乎不明所以，只是呆立在原地。\n德雷克卻沒注意到，他最信賴的手下眼裡，似乎燃燒著某種異樣的神采......', cls: 'text-gray-300 text-lg italic' },
+            { text: '你的眼前再次陷入黑暗，當光芒再次亮起時，四周已是熊熊燃燒的烈焰，吶喊聲中，不時有人倒臥在血漬染紅的灘岸上，再也沒能爬起來。', cls: 'text-orange-300 text-lg' },
+            { text: '「豪勢...迪哥！你們...為什麼...」\n鮮血不斷由指縫間流淌而下，德雷克的眼裡滿是不可置信。\n而隔著火海，海賊普朗克站在曾經的手下身後，好整以暇地剝開柑橘咬下，嘴角不屑訕笑。', cls: 'text-red-300 text-lg font-bold' },
+            { text: '「怪就怪你太輕信情義吧，德雷克。走上海賊這條路，最後能相信的，終究只有自己啊...」\n普朗克緩緩舉起手槍，黝黑深邃的槍口閃著寒芒。', cls: 'text-purple-300 text-lg' },
+            { text: '「船長！走啊....」\n一道纖瘦的身影硬拖起負傷的德雷克，看清那身影的豪勢大驚失色，無情的火槍卻已轟然響起...', cls: 'text-sky-200 text-lg font-bold' },
+            { text: '你眼中的光景快速閃動了一下。\n「你媽的，普朗克！不是講好不動卡蜜拉的嗎！」\n豪勢憤怒欲狂，咆哮著揪住普朗克的衣襟；而普朗克雖有不悅，卻仍如狐狸般奸笑著。', cls: 'text-gray-200 text-lg' },
+            { text: '「哎，誰也想不到她會忽然跳出來啊...不過這麼一來，德雷克的勢力徹底垮台，我的大海賊地位也就更加穩固了。豪勢老弟，你們雖然當了叛徒，但只要好好跟著我，不論金銀財寶還是美女好酒，我都絕不會像德雷克那樣虧待你們的。哈哈哈哈...」', cls: 'text-purple-300 text-lg' },
+            { text: '豪勢忿忿不平，但想著自己已經沒了退路，也只能悻悻地鬆手。\n身後的迪哥默默將一切看在眼裡，想說些什麼，卻始終開不了口...', cls: 'text-gray-300 text-lg italic' },
+            { text: '你眼前的光景又閃動了一下。\n「卡蜜拉...卡蜜拉！」\n勉強撤回船上的德雷克顫聲呼喚，但發抖的雙臂中，熟悉的那個人已靜靜睡著...', cls: 'text-sky-300 text-lg' },
+            { text: '悔恨、不甘，滾燙的淚水滴落在冰涼的臉頰上。\n你的視線開始變得昏暗，心頭卻有股隱隱升騰的灼熱，彷彿有叢焚穿地獄的業火在熊熊燃燒。', cls: 'text-red-400 text-lg' },
+            { text: '「我對海之女神立誓，總有一天，總有一天...我必要回來復仇...」\n四周逐漸陷入黑暗，那痛徹心扉的誓言卻越發隆隆作響，彷彿深深刻進了你的腦中...', cls: 'text-red-300 text-xl font-bold' },
+            { text: '你的意識徐徐回歸現實，但德雷克的裝備卻如滾騰的燒鐵般，牢牢附著在你身上。看來，你必須回到當初德雷克遭受背叛的地點，完成他的執念......', cls: 'text-yellow-300 text-xl font-bold' }
+        ];
+
+        // === 📖 重溫模式：無延遲書頁翻閱模式（支援方向鍵 & Esc） ===
+        if (isReplay) {
+            const stage = document.createElement('div');
+            stage.className = 'fixed inset-0 bg-[#050507]/95 z-[99999] flex flex-col items-center justify-between p-6 select-none';
+            stage.innerHTML = `
+                <div id="drake-replay-progress" class="text-xs text-purple-300 font-bold tracking-widest mt-4"></div>
+                <div class="max-w-2xl w-full text-center flex-1 flex items-center justify-center px-2">
+                    <div id="drake-replay-text" class="leading-relaxed whitespace-pre-line"></div>
+                </div>
+                <div id="drake-replay-nav" class="flex items-center justify-center gap-4 mb-6"></div>
+            `;
+            document.body.appendChild(stage);
+
+            let idx = 0;
+            const progEl = stage.querySelector('#drake-replay-progress');
+            const textEl = stage.querySelector('#drake-replay-text');
+            const navEl = stage.querySelector('#drake-replay-nav');
+
+            const closeReplay = () => {
+                document.removeEventListener('keydown', keyHandler);
+                stage.remove();
+            };
+
+            const renderPage = () => {
+                const sc = scenes[idx];
+                progEl.innerText = `記憶片段 ${idx + 1} / ${scenes.length}`;
+                textEl.className = `leading-relaxed whitespace-pre-line ${sc.cls}`;
+                textEl.innerText = sc.text;
+
+                let btns = '';
+                if (idx > 0) {
+                    btns += `<button type="button" id="btn-rep-prev" class="btn-ui !px-5 !py-2 text-sm border-gray-600 text-gray-200">◀ 上一頁</button>`;
+                }
+                if (idx < scenes.length - 1) {
+                    btns += `<button type="button" id="btn-rep-next" class="btn-ui !px-5 !py-2 text-sm border-purple-500 text-purple-200">下一頁 ▶</button>`;
+                }
+                btns += `<button type="button" id="btn-rep-exit" class="btn-ui !px-5 !py-2 text-sm border-red-700 text-red-200">退出回憶</button>`;
+                navEl.innerHTML = btns;
+
+                const prevBtn = navEl.querySelector('#btn-rep-prev');
+                const nextBtn = navEl.querySelector('#btn-rep-next');
+                const exitBtn = navEl.querySelector('#btn-rep-exit');
+                if (prevBtn) prevBtn.onclick = () => { if (idx > 0) { idx--; renderPage(); } };
+                if (nextBtn) nextBtn.onclick = () => { if (idx < scenes.length - 1) { idx++; renderPage(); } };
+                if (exitBtn) exitBtn.onclick = closeReplay;
+            };
+
+            const keyHandler = (e) => {
+                if (e.key === 'ArrowLeft' && idx > 0) { idx--; renderPage(); }
+                else if (e.key === 'ArrowRight' && idx < scenes.length - 1) { idx++; renderPage(); }
+                else if (e.key === 'Escape') closeReplay();
+            };
+            document.addEventListener('keydown', keyHandler);
+            renderPage();
+            return;
+        }
+
+        // === 🎬 首次觀看：慢速溫柔淡入淡出 ＋ 記憶閃回微白光 ===
+        const stage = document.createElement('div');
+        stage.className = 'fixed inset-0 bg-[#050507] z-[99999] flex flex-col items-center justify-center p-6 select-none opacity-0 transition-opacity duration-700';
+        stage.innerHTML = `
+            <div id="drake-flash-layer" class="fixed inset-0 z-20 pointer-events-none bg-white opacity-0 shadow-[inset_0_0_160px_rgba(153,27,27,0.95)]"></div>
+            <div class="relative z-10 max-w-2xl w-full text-center">
+                <div id="drake-cine-text" class="leading-relaxed whitespace-pre-line opacity-0 transition-opacity duration-700 min-h-[140px] flex items-center justify-center"></div>
+            </div>
+            <div class="fixed bottom-10 left-0 right-0 text-center text-xs text-gray-400 tracking-widest animate-pulse pointer-events-none">▼ 點擊任意處繼續 ▼</div>
+        `;
+        document.body.appendChild(stage);
+        requestAnimationFrame(() => { stage.classList.remove('opacity-0'); stage.classList.add('opacity-100'); });
+
+        const textEl = stage.querySelector('#drake-cine-text');
+        const flashEl = stage.querySelector('#drake-flash-layer');
+        const flashIndices = new Set([5, 9, 12]);
+        let idx = 0;
+        let locked = true;
+
+        const showIdx = () => {
+            locked = true;
+            textEl.style.opacity = '0';
+            setTimeout(() => {
+                if (idx >= scenes.length) {
+                    stage.classList.remove('opacity-100');
+                    stage.classList.add('opacity-0');
+                    setTimeout(() => {
+                        stage.remove();
+                        this.state.pirateSoulSeen = true;
+                        this.renderInventory();
+                        this.updateUI();
+                        setTimeout(() => {
+                            this.showBadgeNoticeModal(
+                                '海上男兒的復仇',
+                                '你無意間喚醒了德雷克的復仇執念，在代替他回到遭受背叛的地點完成復仇之前，無法脫下德雷克的裝備！\n若想再次觀看記憶，推敲德雷克遭受背叛的地點，可至商店區向先驅者阿爾法求助。'
+                            );
+                            this.startBattle();
+                        }, 1000);
+                    }, 700);
+                    return;
+                }
+               const renderNextText = () => {
+                    const sc = scenes[idx];
+                    textEl.className = `leading-relaxed whitespace-pre-line opacity-0 transition-opacity duration-700 min-h-[140px] flex items-center justify-center ${sc.cls}`;
+                    textEl.innerText = sc.text;
+                    void textEl.offsetWidth;
+                    textEl.style.opacity = '1';
+                    setTimeout(() => { locked = false; }, 650);
+                };
+
+                if (flashIndices.has(idx) && flashEl) {
+                    flashEl.style.transition = 'none';
+                    flashEl.style.opacity = '0.65';
+                    void flashEl.offsetWidth;
+                    setTimeout(() => {
+                        flashEl.style.opacity = '0';
+                        setTimeout(() => {
+                            flashEl.style.opacity = '1';
+                            setTimeout(() => {
+                                flashEl.style.transition = 'opacity 1.0s ease-out';
+                                flashEl.style.opacity = '0';
+                                renderNextText();
+                            }, 130);
+                        }, 70);
+                    }, 55);
+                } else {
+                    renderNextText();
+                }
+                setTimeout(() => { locked = false; }, 650);
+            }, 400);
+        };
+        stage.onclick = () => {
+            if (locked) return;
+            idx++;
+            showIdx();
+        };
+        setTimeout(showIdx, 350);
+    },
+
+    playPlunkVictoryCinema: function() {
+        this.stopBattle();
+        const scenes = [
+            { text: '隨著普朗克不支倒地，你感到身子一輕，有些什麼從身上的德雷克裝備中緩緩消散。', cls: 'text-gray-200 text-lg' },
+            { text: '朦朧之中，你彷彿看到卡蜜拉微笑著朝你點點頭，並牽起了德雷克的手。\n他們的身影乘著波濤遠去，直至消失不見...', cls: 'text-sky-300 text-xl font-bold' }
+        ];
+        const stage = document.createElement('div');
+        stage.className = 'fixed inset-0 bg-[#050507] z-[99999] flex flex-col items-center justify-center p-6 select-none opacity-0 transition-opacity duration-700';
+        stage.innerHTML = `
+            <div class="relative z-10 max-w-2xl w-full text-center">
+                <div id="plunk-end-text" class="leading-relaxed opacity-0 transition-opacity duration-700 min-h-[120px] flex items-center justify-center"></div>
+            </div>
+            <div class="fixed bottom-10 left-0 right-0 text-center text-xs text-gray-400 tracking-widest animate-pulse pointer-events-none">▼ 點擊任意處繼續 ▼</div>
+        `;
+        document.body.appendChild(stage);
+        requestAnimationFrame(() => { stage.classList.remove('opacity-0'); stage.classList.add('opacity-100'); });
+        const textEl = stage.querySelector('#plunk-end-text');
+        let idx = 0, locked = true;
+        const showIdx = () => {
+            locked = true;
+            textEl.style.opacity = '0';
+            setTimeout(() => {
+                if (idx >= scenes.length) {
+                    stage.classList.remove('opacity-100');
+                    stage.classList.add('opacity-0');
+                    setTimeout(() => {
+                        stage.remove();
+                        this.state.plunkDefeated = true;
+                        this.renderInventory();
+                        this.updateUI();
+                        this.showBadgeNoticeModal(
+                            '復仇達成',
+                            '船長德雷克與卡蜜拉的靈魂已平靜輪迴，現在你可以自由脫下德雷克的裝備了！\n\n獲得紀念稱號：【卡蜜拉的見證者】（經驗 +10%、擊殺 BOSS 保底獎勵 +1）！\n\n※ 船長德雷克的執念已了，海賊島地監 3F 的BOSS被反遭報復囚禁的【怨靈船長普朗克】取代！'
+                        );
+                        this.startBattle();
+                    }, 700);
+                    return;
+                }
+                const sc = scenes[idx];
+                textEl.className = `leading-relaxed opacity-0 transition-opacity duration-700 min-h-[120px] flex items-center justify-center ${sc.cls}`;
+                textEl.innerText = sc.text;
+                void textEl.offsetWidth;
+                textEl.style.opacity = '1';
+                setTimeout(() => { locked = false; }, 650);
+            }, 400);
+        };
+        stage.onclick = () => { if (!locked) { idx++; showIdx(); } };
+        setTimeout(showIdx, 350);
+    },
+    
+    // === 🧭【先驅者阿爾法：海賊島主線任務與德雷克記憶面板】===
+    openAlphaQuestPanel: function() {
+        this.switchTab('shop');
+        this.openNpcConversation('alpha_pioneer');
+        this.openNpcSubPanel('shop-panel-alpha-quest', '詢問特殊任務');
+    },
+
+    renderAlphaQuestPanel: function() {
+        const box = document.getElementById('alpha-quest-container');
+        const quoteEl = document.getElementById('shop-dialog-quote');
+        if (!box) return;
+
+        const stage = this.state.pirateQuestStage || 0;
+        const hasCompass = this.getItemCount('pirate_compass') >= 1;
+
+        if (stage === 0 && !hasCompass) {
+            if (quoteEl) quoteEl.innerText = '「你目前並未觸發特殊任務...到處走走晃晃吧，轉動命運的齒輪，也許就藏在你意想不到的地方。」';
+            box.innerHTML = `<div class="p-6 bg-gray-950 rounded-xl border border-gray-800 text-center text-sm text-gray-400">目前尚未持有可觸發特殊任務的線索物品。</div>`;
+            return;
+        }
+
+        if (stage === 99) {
+            if (quoteEl) quoteEl.innerText = '「你的表現很不錯...希望下次也能看到你大放異彩。」';
+            box.innerHTML = `<div class="p-6 bg-gray-950 rounded-xl border border-blue-900/50 text-center text-sm text-blue-200">海賊島的古物委託已圓滿完成。</div>`;
+            return;
+        }
+
+        if (quoteEl) quoteEl.innerText = '「看來命運女神想要測試你的實力....向她，也向我證明你自己吧。」';
+
+        let cardTitle = '詢問關於海賊的古老羅盤';
+        let cardDesc = '向阿爾法展示從秘寶中發現的古老羅盤。';
+        if (stage === 1) {
+            const cnt = this.getItemCount('quest_compass_part');
+            cardTitle = '遺失的零件';
+            cardDesc = `藍尾蜥蜴身上的【羅盤零件】收集進度：${cnt} / 10`;
+        } else if (stage === 2) {
+            const cnt = this.getItemCount('quest_lizard_totem');
+            cardTitle = '古代蜥蜴人圖騰';
+            cardDesc = `高等蜥蜴人身上的【古代蜥蜴人圖騰】收集進度：${cnt} / 8`;
+        } else if (stage === 3) {
+            const cnt = this.getItemCount('quest_despair_log');
+            cardTitle = '絕望的航海日誌';
+            cardDesc = `海賊骷髏首領身上的【絕望的航海日誌】收集進度：${cnt} / 5`;
+        }
+
+        box.innerHTML = `
+            <div class="bg-gray-950 p-4 rounded-xl border border-blue-700/70 hover:border-blue-400 transition-all flex items-center justify-between gap-4 cursor-pointer" onclick="game.enterAlphaPirateQuestDetail()">
+                <div>
+                    <div class="text-blue-300 font-bold text-base">${cardTitle}</div>
+                    <div class="text-xs text-gray-300 mt-1">${cardDesc}</div>
+                </div>
+                <button type="button" class="btn-ui !px-4 !py-1.5 text-xs border-blue-600 text-blue-200 shrink-0">詢問</button>
+            </div>
+        `;
+    },
+
+    alphaQuickTeleport: function(mapId, mapLabel) {
+        if ((this.state.adena || 0) < 1000) {
+            this.logSystem('你的金幣不足 1,000，無法使用快速傳送。', 'danger');
+            return;
+        }
+        this.state.adena -= 1000;
+        this.changeMap(mapId);
+        this.logSystem(`你交出了 1,000 金幣，阿爾法將你快速傳送至【${mapLabel}】！`, 'reward');
+        this.updateUI();
+    },
+
+    enterAlphaPirateQuestDetail: function() {
+        const box = document.getElementById('alpha-quest-container');
+        const quoteEl = document.getElementById('shop-dialog-quote');
+        if (!box) return;
+
+        let stage = this.state.pirateQuestStage || 0;
+
+        // 階段 0 ➔ 階段 1
+        if (stage === 0) {
+            if (this.getItemCount('pirate_compass') < 1) return;
+            this.state.pirateQuestStage = 1;
+            if (quoteEl) quoteEl.innerText = '「很有趣......這枚羅盤裡似乎藏著些什麼，但羅盤部分零件遺失了。海賊島北岸的藍尾蜥蜴特別喜歡吃這些亮閃閃的玩意，取回10個【羅盤零件】，應該就能讓這枚羅盤恢復正常。我可以幫你快速過去，不過需要一點小小的代價...」';
+            box.innerHTML = this.buildAlphaTeleportCard('pirate_island', '海賊島北岸', '羅盤零件', 10, 'quest_compass_part');
+            return;
+        }
+
+        // 階段 1：檢查零件是否齊全
+        if (stage === 1) {
+            const cnt = this.getItemCount('quest_compass_part');
+            if (cnt < 10) {
+                if (quoteEl) quoteEl.innerText = '「如何...你從藍尾蜥蜴那裡找到足夠的零件了嗎?」';
+                box.innerHTML = this.buildAlphaTeleportCard('pirate_island', '海賊島北岸', '羅盤零件', 10, 'quest_compass_part');
+                return;
+            }
+            this.removeItemById('quest_compass_part', 10);
+            this.removeItemById('pirate_compass', 1);
+            this.state.pirateQuestStage = 2;
+            if (quoteEl) quoteEl.innerText = '「(將零件裝回羅盤後，羅盤自動掀起，露出裡面藏放的紙卷)不出所料。不過，這張紙卷似乎是用古代蜥蜴人一族的文字寫成，在蜥蜴人部族中，只有睿智的高等蜥蜴人能掌管相關的文字記錄。去海賊島南岸，從高等蜥蜴人手中取得8個【古代蜥蜴人圖騰】來對照破解紙卷上的內容。」';
+            box.innerHTML = this.buildAlphaTeleportCard('pirate_island_deep', '海賊島南岸', '古代蜥蜴人圖騰', 8, 'quest_lizard_totem');
+            this.renderInventory();
+            return;
+        }
+
+        // 階段 2：檢查圖騰是否齊全
+        if (stage === 2) {
+            const cnt = this.getItemCount('quest_lizard_totem');
+            if (cnt < 8) {
+                if (quoteEl) quoteEl.innerText = '「那些高等蜥蜴人總喜歡炫耀自己的知識，應該不會太難取得才對。」';
+                box.innerHTML = this.buildAlphaTeleportCard('pirate_island_deep', '海賊島南岸', '古代蜥蜴人圖騰', 8, 'quest_lizard_totem');
+                return;
+            }
+            this.removeItemById('quest_lizard_totem', 8);
+            this.state.pirateQuestStage = 3;
+            if (quoteEl) quoteEl.innerText = '「好極了...多虧你帶回來的圖騰，這些古代文字的內容終於得以解開。這張紙卷上記載，以前曾有大批海賊偷走了古代蜥蜴人的寶物，由於海賊們乘船四散而逃，古代蜥蜴人也不知寶物被帶往何方，但海賊們的行為觸怒了蜥蜴人族的神靈，最終他們的船全因暴風雨而沉入海底。前往海賊島地監3樓，從海賊骷髏首領身上收集5本【絕望的航海日誌】，我來分析寶物最可能的沉沒地點。」';
+            box.innerHTML = this.buildAlphaTeleportCard('pirate_dungeon_3f', '海賊島地監3F', '絕望的航海日誌', 5, 'quest_despair_log');
+            this.renderInventory();
+            return;
+        }
+
+        // 階段 3：檢查日誌是否齊全
+        if (stage === 3) {
+            const cnt = this.getItemCount('quest_despair_log');
+            if (cnt < 5) {
+                if (quoteEl) quoteEl.innerText = '「那些海賊骷髏首領對你而言，應該不是太大的威脅...」';
+                box.innerHTML = this.buildAlphaTeleportCard('pirate_dungeon_3f', '海賊島地監3F', '絕望的航海日誌', 5, 'quest_despair_log');
+                return;
+            }
+            if (quoteEl) quoteEl.innerText = '「你做得很好。我看看...(阿爾法仔細研究了航海日誌之後，身影忽然消失，過了片刻後才重新出現在你面前) 找到了！這就是蜥蜴人族被盜走的寶物。為了感謝你的協助，他們願意讓你保留其中一件做為贈禮，你就放心選擇吧。」';
+            const rewards = ['sword_deep_slayer', 'bow_sea_wind', 'staff_abyss_tide', 'dual_tide_master'];
+            const cardsHtml = rewards.map(id => {
+                const def = ITEMS[id];
+                return `
+                    <div class="bg-gray-950 p-3.5 rounded-lg border border-yellow-600/60 flex items-center justify-between gap-3">
+                        <div class="min-w-0">
+                            <div class="c-legendary font-bold text-base cursor-help" title="${this.getItemTooltipText(id)}">${def.name}</div>
+                            <div class="text-xs text-gray-300 mt-1">${def.desc || ''}</div>
+                        </div>
+                        <button type="button" class="btn-ui !px-4 !py-1.5 text-xs border-yellow-500 text-yellow-200 font-bold shrink-0" onclick="game.claimAlphaPirateReward('${id}')">選擇</button>
+                    </div>
+                `;
+            }).join('');
+            box.innerHTML = `<div class="space-y-2.5">${cardsHtml}</div>`;
+        }
+    },
+
+    buildAlphaTeleportCard: function(mapId, mapLabel, itemName, reqCnt, itemId) {
+        const owned = this.getItemCount(itemId);
+        return `
+            <div class="bg-gray-950 p-4 rounded-xl border border-gray-800 space-y-3">
+                <div class="text-sm text-gray-200">任務目標：【${itemName}】 <span class="${owned >= reqCnt ? 'text-green-400 font-bold' : 'text-yellow-300 font-bold'}">${owned} / ${reqCnt}</span></div>
+                <button type="button" class="btn-ui !px-4 !py-2 text-sm border-blue-500 bg-blue-950/50 text-blue-200 font-bold" onclick="game.alphaQuickTeleport('${mapId}','${mapLabel}')">立即前往${mapLabel} (花費 1,000 金幣)</button>
+            </div>
+        `;
+    },
+
+    claimAlphaPirateReward: function(weaponId) {
+        if ((this.state.pirateQuestStage || 0) !== 3) return;
+        const cnt = this.getItemCount('quest_despair_log');
+        if (cnt < 5) {
+            this.logSystem('你尚未蒐集到 5 本絕望的航海日誌！', 'danger');
+            return;
+        }
+        this.removeItemById('quest_despair_log', 5);
+        this.state.pirateQuestStage = 99;
+        this.addInventory(weaponId, 1, 0, false);
+        this.logSystem(`🎉 完成海賊島古物任務！獲得【${ITEMS[weaponId]?.name || weaponId}】！`, 'blessed');
+
+        const quoteEl = document.getElementById('shop-dialog-quote');
+        const box = document.getElementById('alpha-quest-container');
+        if (quoteEl) quoteEl.innerText = '「你的表現很不錯...希望下次也能看到你大放異彩。」';
+        if (box) box.innerHTML = `<div class="p-4 bg-gray-950 rounded-xl border border-green-700/60 text-center text-sm text-green-300">已領取【${ITEMS[weaponId]?.name || weaponId}】！</div>`;
+        this.renderShopNavButtons('hub_only', '任務完成');
+        this.renderInventory();
+        this.updateUI();
+    },
+
+    renderAlphaMemoryPanel: function() {
+        const box = document.getElementById('alpha-memory-container');
+        const quoteEl = document.getElementById('shop-dialog-quote');
+        if (!box) return;
+        if (!this.state.pirateSoulSeen) {
+            if (quoteEl) quoteEl.innerText = '「船長德雷克的怨念尚未甦醒……或許你還沒有穿齊屬於他的四件遺物吧。」';
+            box.innerHTML = `<div class="p-5 bg-gray-950 rounded-xl border border-gray-800 text-center text-sm text-gray-400">集齊並穿戴【船長之帽、船長的破浪斗篷、船長的航海項鍊、船長之戒】後方可觸發德雷克的記憶。</div>`;
+            return;
+        }
+        if (quoteEl) quoteEl.innerText = '「...看來你涉入了一段不得了的因果，不過或許也是你的機運。仔細想想吧，以你的聰明才智，一定能推敲出那個地點，去那裏轉轉，找到德雷克的仇敵。」';
+        box.innerHTML = `
+            <div class="bg-gray-950 p-4 rounded-xl border border-purple-700/60 space-y-3">
+                <div class="text-sm text-gray-200">你可以隨時重溫穿戴船長四件套時湧現的記憶片段。</div>
+                <button type="button" class="btn-ui !px-4 !py-2 text-sm border-purple-500 bg-purple-950/50 text-purple-200 font-bold" onclick="game.playDrakeSoulCinema(true)">觀看德雷克的記憶</button>
+            </div>
+        `;
+    },
+   
+    // === 🗺️【海賊島三合一益智尋寶小遊戲引擎】===
     openTreasureMapModal: function(itemKey) {
         const item = this.state.inventory?.[itemKey];
         if (!item) return;
@@ -6875,7 +7501,7 @@ const game = {
             { id: 'gem_high_diamond', w: 22 }, { id: 'gem_high_ruby', w: 22 }, { id: 'gem_high_sapphire', w: 22 }, { id: 'gem_high_emerald', w: 22 },
             { id: 'scroll_weapon_blessed', w: 6 }, { id: 'scroll_armor_blessed', w: 7 }, { id: 'mambo_carrot', w: 12 },
             { id: 'sword_lizard_king', w: 1.5 }, { id: 'gloves_lizard_king', w: 1.5 },
-            { id: 'hat_captain', w: 2.0 }, { id: 'coat_captain', w: 2.0 }, { id: 'ring_captain', w: 2.0 }, { id: 'cutlass_captain', w: 2.0 }
+            { id: 'hat_captain', w: 2.0 }, { id: 'cloak_captain', w: 2.0 }, { id: 'amulet_captain', w: 2.0 }, { id: 'ring_captain', w: 2.0 }
         ];
         const pool = isDrake ? drakePool : normalPool;
         const pickFromPool = () => {
@@ -6891,6 +7517,16 @@ const game = {
             for (let d = 0; d < dropsCount; d++) {
                 const rewardId = pickFromPool();
                 gained[rewardId] = (gained[rewardId] || 0) + 1;
+            }
+        }
+        const compassRate = isDrake ? 0.03 : 0.01;
+        const canGetCompass = !(this.state.pirateQuestStage > 0) && this.getItemCount('pirate_compass') < 1;
+        if (canGetCompass) {
+            for (let i = 0; i < qty; i++) {
+                if (Math.random() < compassRate) {
+                    gained['pirate_compass'] = 1;
+                    break;
+                }
             }
         }
         this.state.adena = (this.state.adena || 0) + totalAdena;
@@ -7686,6 +8322,9 @@ const game = {
         let val = this.getLinearStatBase(stat) + (parseInt(this.state.elixirStats[stat]) || 0);
         const wallPenalty = parseInt(this.state.wallPenaltyStats?.[stat]) || 0;
         if (wallPenalty > 0) val = Math.max(1, val - wallPenalty);
+        if (stat === 'int' && this.state.buffs?.tidal_int_double > 0 && this.state.equipment?.weapon && this.state.inventory?.[this.state.equipment.weapon]?.itemId === 'staff_abyss_tide') {
+        val *= 2;
+    　　}
         return val;
     },
 
@@ -7696,6 +8335,9 @@ const game = {
         let val = this.getLinearStatBase(stat) + this.calcElixirEffectiveBonus(rawElixir);
         const wallPenalty = parseInt(this.state.wallPenaltyStats?.[stat]) || 0;
         if (wallPenalty > 0) val = Math.max(1, val - wallPenalty);
+        if (stat === 'int' && this.state.buffs?.tidal_int_double > 0 && this.state.equipment?.weapon && this.state.inventory?.[this.state.equipment.weapon]?.itemId === 'staff_abyss_tide') {
+        val *= 2;
+    　　}
         return val;
     },
 
@@ -7787,6 +8429,8 @@ const game = {
      　　calcMaxHp += titleBonus.hp || 0;
         if (this.state.buffs.soul_ascension) calcMaxHp = Math.floor(calcMaxHp * 1.2);
         if (this.state.buffs.carrot_inaba) calcMaxHp = Math.max(1, Math.floor(calcMaxHp * 0.70));
+        if (this.state.buffs.wraith_curse_hp > 0) calcMaxHp = Math.max(1, Math.floor(calcMaxHp * 0.85));
+        if (this.state.targetMonster?.id === 'pirate_plunk' && this.hasFullCaptainSet()) calcMaxHp += 1500;
         this.state.maxHp = calcMaxHp;
         
         let effWis = this.getEffStat('wis');
@@ -7870,6 +8514,7 @@ const game = {
         if(this.state.buffs.berserkers) ac += 10;
         if (this.state.buffs.carrot_stump) ac -= 15;
         if (this.state.buffs.kuman_hex > 0) ac += 6 * Math.min(2, this.state.kumanHexStacks || 1);
+        if (this.state.targetMonster?.id === 'pirate_plunk' && this.hasFullCaptainSet()) ac -= 45;
         
         return ac;
     },
@@ -7905,6 +8550,7 @@ const game = {
         dr += this.getAchievementPassiveBonuses().dr || 0;
         dr += this.getEquippedBadgeBonuses?.().dr || 0;
         dr += this.getEquippedTitleBonuses?.().dr || 0;
+        if (this.state.targetMonster?.id === 'pirate_plunk' && this.hasFullCaptainSet()) dr += 25;
         return dr;
     },
 
@@ -8004,6 +8650,7 @@ const game = {
         if (weaponClass === 'bow' && this.state.buffs.elf_storm_shot) wpnHit += isElfBowStyle ? 8 : 5;
         if (weaponClass === 'bow' && this.state.buffs.elf_triple_arrow) wpnHit += isElfBowStyle ? 30 : 14;
         if (this.state.buffs.pet_blessing) wpnHit += 5;
+        if (this.state.targetMonster?.id === 'pirate_plunk' && this.hasFullCaptainSet()) wpnHit += 25;
         if (weaponClass === 'bow') return dexBonus * 2 + wpnHit + sets.hit + Math.floor(this.state.level / 10);
         if (this.state.classId === 'dark_elf' && ['claw','dual_blade'].includes(weaponClass)) return strBonus + dexBonus + wpnHit + sets.hit + 2;
         return strBonus + dexBonus + wpnHit + sets.hit;
@@ -8082,7 +8729,8 @@ const game = {
             let itemKey = this.state.equipment[slot];
             if (itemKey && this.state.inventory[itemKey]) gearBowDmg += ITEMS[this.state.inventory[itemKey].itemId]?.bowDmg || 0;
         }
-        const yumaMult = this.state.buffs.yuma_weak > 0 ? 0.8 : 1;
+        if (this.state.targetMonster?.id === 'pirate_plunk' && this.hasFullCaptainSet()) wpnDmg += 50;
+        const yumaMult = (this.state.buffs.yuma_weak > 0 ? 0.8 : 1) * (this.state.buffs.wraith_curse_weak > 0 ? 0.85 : 1);
         if (weaponClass === 'bow') return Math.floor((Math.floor(dexBonus * 1.5) + wpnDmg + sets.dmg + startBonus.bowDmg + gearBowDmg + (this.getEquippedBadgeBonuses?.().bowDmg || 0)) * yumaMult);
         if (this.state.classId === 'dark_elf' && ['claw','dual_blade'].includes(weaponClass)) return Math.floor((strBonus + wpnDmg + sets.dmg + 2 + startBonus.meleeDmg) * yumaMult);
         return Math.floor((strBonus + wpnDmg + sets.dmg + classDmg + startBonus.meleeDmg) * yumaMult);
@@ -8191,6 +8839,7 @@ const game = {
         mr += this.getAchievementPassiveBonuses().mr || 0;
         if (this.state.buffs.carrot_stump) mr += 25;
         if (this.state.buffs.kuman_hex > 0) mr -= 10 * Math.min(2, this.state.kumanHexStacks || 1);
+        if (this.state.targetMonster?.id === 'pirate_plunk' && this.hasFullCaptainSet()) mr += 50;
         return Math.max(0, mr);
     },
 
@@ -8488,6 +9137,20 @@ const game = {
         if(this.state.buffs.drake_armor_break) buffHtml += '<span class="c-err mr-2">[破甲劍]</span>';
         if(this.state.buffs.kuman_hex) buffHtml += '<span class="c-err mr-2">[蜥蜴咒術]</span>';
         if(this.state.buffs.kuman_poison_slow) buffHtml += '<span class="c-err mr-2">[毒矢減速]</span>';
+        if(this.state.buffs.tidal_int_double) buffHtml += '<span class="c-magic mr-2">[淵潮之力]</span>';
+        if(this.state.targetMonster?.id === 'pirate_plunk' && this.hasFullCaptainSet()) buffHtml += '<span class="c-blessed mr-2">[德雷克的執念]</span>';
+        if((this.state.plunkBleed || 0) > 0) buffHtml += `<span class="c-err mr-2">[流血x${this.state.plunkBleed}]</span>`;
+        if(this.state.buffs.wraith_curse_weak) buffHtml += '<span class="c-err mr-2">[衰竭詛咒]</span>';
+        if(this.state.buffs.wraith_curse_slow) buffHtml += '<span class="c-err mr-2">[遲緩詛咒]</span>';
+        if(this.state.buffs.wraith_curse_blind) buffHtml += '<span class="c-err mr-2">[闇盲詛咒]</span>';
+        if(this.state.buffs.wraith_curse_vuln) buffHtml += '<span class="c-err mr-2">[弱化詛咒]</span>';
+        if(this.state.buffs.wraith_curse_hp) buffHtml += '<span class="c-err mr-2">[削命詛咒]</span>';
+        if(this.state.buffs.wraith_haunt_blood) buffHtml += '<span class="c-err mr-2">[血之怨魂]</span>';
+        if(this.state.buffs.wraith_haunt_fire) buffHtml += '<span class="c-err mr-2">[火之怨魂]</span>';
+        if(this.state.buffs.wraith_haunt_water) buffHtml += '<span class="c-info mr-2">[水之怨魂]</span>';
+        if(this.state.buffs.wraith_haunt_earth) buffHtml += '<span class="c-warn mr-2">[地之怨靈]</span>';
+        if(this.state.buffs.wraith_haunt_wind) buffHtml += '<span class="c-success mr-2">[風之怨魂]</span>';
+        if(this.state.buffs.wraith_haunt_poison) buffHtml += '<span class="c-magic mr-2">[毒之怨靈]</span>';
         if(this.state.buffs.soul_ascension) buffHtml += '<span class="c-skill-wizard mr-2">[靈魂昇華]</span>';
         document.getElementById('ui-buffs').innerHTML = buffHtml || '無附加狀態';
         this.renderPetStatus();
@@ -8872,7 +9535,10 @@ const game = {
                 actions += `<button class="btn-ui border-blue-700 text-blue-300" onclick="game.showItemDetail('${key}')">詳細</button> `;
             } else if(def.type === 'gem') {
                 actions += `<button class="btn-ui border-blue-700 text-blue-300" onclick="game.showItemDetail('${key}')">詳細</button> `;
-           } else if (def.type === 'treasure_map') {
+            } else if (def.type === 'quest_compass') {
+                actions += `<button class="btn-ui border-blue-700 text-blue-300" onclick="game.showItemDetail('${key}')">詳細</button> `;
+                actions += `<button class="btn-ui c-info border-blue-800" onclick="game.openAlphaQuestPanel()">使用</button> `;           
+            } else if (def.type === 'treasure_map') {
                 actions += `<button class="btn-ui border-blue-700 text-blue-300" onclick="game.showItemDetail('${key}')">詳細</button> `;
                 actions += `<button class="btn-ui c-warn border-yellow-700" onclick="game.openTreasureMapModal('${key}')">使用</button> `;
             } else if (def.type === 'key_material') {
@@ -10221,6 +10887,10 @@ const game = {
             if(wpn && ITEMS[wpn.itemId] && ITEMS[wpn.itemId].hands === 2) this.state.equipment.weapon = null;
         }
 
+        if (this.isCaptainGearSlotLocked(slotToEquip)) {
+       　this.logSystem('你無意間喚醒了德雷克的執念，在代他完成復仇之前，無法替換身上的船長裝備！', 'danger');
+       　eturn;
+   　　　}
         this.state.equipment[slotToEquip] = itemKey;
         this.calculateMaxHpMp();
         this.logSystem(`裝備了 ${this.getDisplayName(item, def)}。`);
@@ -10228,8 +10898,15 @@ const game = {
         this.updateUI();
         this.renderInventory();
         this.renderSkills();
+        if (!this.state.pirateSoulSeen && this.hasFullCaptainSet()) {
+        this.triggerDrakeSoulAwakening();
+   　　 }
     },
     unequip: function(slot) {
+        if (this.isCaptainGearSlotLocked(slot)) {
+        this.logSystem('你喚醒了德雷克的執念，在代他完成復仇之前，無法脫下身上的船長裝備！', 'danger');
+        return;
+   }
         if(this.state.equipment[slot]) {
             this.state.equipment[slot] = null;
             this.calculateMaxHpMp();
@@ -11371,7 +12048,8 @@ const game = {
         if (npc.menuNotice) {
             html += `<div class="c-sys text-sm mb-3">${npc.menuNotice}</div>`;
         }
-        npc.menuOptions.forEach(opt => {
+        pc.menuOptions.forEach(opt => {
+            if (npc.id === 'alpha_pioneer' && opt.target === 'shop-panel-alpha-memory' && !this.state.pirateSoulSeen) return;
             html += `
             <div class="bg-gray-950 p-4 rounded-xl border border-gray-800 hover:border-yellow-600/60 transition-all flex items-center justify-between cursor-pointer"
                  onclick="game.openNpcSubPanel('${opt.target}', '${opt.label}')">
@@ -11419,6 +12097,12 @@ const game = {
         }
         if (panelId === 'shop-panel-linda-ice' && typeof this.renderLindaIceCrafts === 'function') {
             this.renderLindaIceCrafts();
+        }
+        if (panelId === 'shop-panel-alpha-quest' && typeof this.renderAlphaQuestPanel === 'function') {
+            this.renderAlphaQuestPanel();
+        }
+        if (panelId === 'shop-panel-alpha-memory' && typeof this.renderAlphaMemoryPanel === 'function') {
+            this.renderAlphaMemoryPanel();
         }
         if (panelId === 'shop-panel-pandora') {
             if (typeof this.renderShopPrices === 'function') this.renderShopPrices();
@@ -12927,6 +13611,7 @@ const game = {
         d = Math.max(d, this.getBossMagicDamageFloor(this.state.targetMonster));
         d = this.applyMagicShieldReduction(Math.max(10, d));
         if (this.state.buffs.demon_deal_vuln > 0) d = Math.floor(d * 1.3);
+        if (this.state.buffs.wraith_curse_vuln > 0) d = Math.floor(d * 1.15);
         d = Math.max(10, d);
         this.state.hp -= d;
         if (this.state.buffs.carrot_stump > 0 && d > 0 && this.state.targetMonster && this.state.targetMonster.hp > 0) {
@@ -12963,6 +13648,7 @@ const game = {
         if (this.state.buffs.elf_release_elemental) d = Math.floor(d * 0.82);
         d -= this.getDamageReduction();
         if (this.state.buffs.demon_deal_vuln > 0) d = Math.floor(d * 1.3);
+        if (this.state.buffs.wraith_curse_vuln > 0) d = Math.floor(d * 1.15);
         d = Math.max(10, d);
         this.state.hp -= d;
         if (this.state.buffs.carrot_stump > 0 && d > 0 && this.state.targetMonster && this.state.targetMonster.hp > 0) {
@@ -13940,7 +14626,13 @@ const game = {
             let totalW = map.monsters.reduce((s, m) => s + m.weight, 0);
             let r = Math.random() * totalW;
             for(let m of map.monsters) { if(r < m.weight) { selected = m; break; } r -= m.weight; }
-        }
+            if (this.state.currentMap === 'burning_forest' && this.state.pirateSoulSeen && !this.state.plunkDefeated && this.hasFullCaptainSet() && window.PLUNK_BOSS_TEMPLATE && Math.random() < 0.30) {
+            selected = window.PLUNK_BOSS_TEMPLATE;
+            }
+            if (this.state.currentMap === 'pirate_dungeon_3f' && selected?.id === 'drake_pirate' && this.state.plunkDefeated && window.WRAITH_PLUNK_TEMPLATE) {
+           selected = window.WRAITH_PLUNK_TEMPLATE;
+           }
+   }
 
         // 🎯 通用登場廣播：只要怪獸身分證裡有設定 spawnMsg，出生時立刻在左下角發布警報紅字！
       
@@ -14020,6 +14712,23 @@ const game = {
             this.state.combatPauseUntil = Date.now() + delay;
             let standoffText = monsterClone.standoffMsg || `【對峙】凝重的肅殺之氣瀰漫在你與強敵之間，戰鬥將在 ${Math.round(delay/1000)} 秒後爆發！`;
             this.logCombat(standoffText, 'warn');
+            if (monsterClone && monsterClone.spawnMsg) {
+            this.logSystem(monsterClone.spawnMsg, 'danger');
+            let delay = monsterClone.standoffDuration || 3000;
+            this.state.combatPauseUntil = monsterClone.id === 'pirate_plunk' ? (Date.now() + 99999999) : (Date.now() + delay);
+            let standoffText = monsterClone.standoffMsg || `【對峙】凝重的肅殺之氣瀰漫在你與強敵之間，戰鬥將在 ${Math.round(delay/1000)} 秒後爆發！`;
+            this.logCombat(standoffText, 'warn');
+            if (monsterClone.id === 'pirate_plunk') {
+            const plunkRef = monsterClone;
+            setTimeout(() => {
+               if (this.state.isPlaying && this.state.targetMonster === plunkRef) {
+                   this.showBossSkillsModal('pirate_plunk', false, () => {
+                       this.state.combatPauseUntil = 0;
+                   });
+               }
+           }, delay);
+       }
+   }
         }
         this.state.zombieTick = 0;
         this.state.monsterSpecialTick = 0;
@@ -14403,6 +15112,17 @@ const game = {
         if (this.state.combatPauseUntil && Date.now() < this.state.combatPauseUntil) return;
 
         if(!this.state.targetMonster || this.state.hp <= 0 || (this.state.buffs.petrified > 0) || (this.state.buffs.stun > 0) || (this.state.buffs.frozen > 0)) return;
+        if (this.state.targetMonster.id === 'plunk_barrel') {
+        this.state.targetMonster.hp -= 1;
+        this.logCombat(`我方擊中火藥桶（剩餘生命 ${Math.max(0, this.state.targetMonster.hp)}/5）！`, 'warn');
+        this.updateMonsterHpBar();
+        if (this.state.targetMonster.hp <= 0) this.monsterDied();
+        return;
+        }
+        if (this.state.buffs.wraith_curse_blind > 0 && Math.random() < 0.15) {
+        this.logCombat(`🌑【闇盲詛咒】視線模糊不清，你的攻擊落空了！`, 'danger');
+        return;
+        }
         
         let dmg = 0, isHit = false, isGraze = false;
         let wKey = this.state.equipment.weapon;
@@ -14582,9 +15302,19 @@ const game = {
                 let iqChance = 9 + Math.min(6, Math.max(0, Number(wpn.enchant) || 0));
                 if (Math.random() * 100 < iqChance) {
                     let finalDmg = this.calcMagicDmgToMonster(rollDice('3d10') + 25 + this.getMagicDmg());
-                    this.logCombat(`冰之女皇魔杖發動了 冰錐，造成 ${finalDmg} 點傷害。`, 'magic');
+                    this.logCombat(`冰之女皇魔杖發動了【冰錐】，造成 ${finalDmg} 點傷害。`, 'magic');
                     this.state.targetMonster.hp -= finalDmg;
                 }
+            }
+            if (wpn && wpn.itemId === 'staff_abyss_tide' && Math.random() < 0.03) {
+                this.state.buffs.tidal_int_double = 5;
+                this.logCombat(`🌊【深淵潮汐魔杖】強大的深海魔力流竄體內，使你的智力暫時翻倍（持續 5 秒）！`, 'magic');
+                this.updateUI();
+            }
+            if (wpn && wpn.itemId === 'dual_tide_master' && Math.random() < 0.08) {
+                let tideDmg = this.calcMagicDmgToMonster(rollDice('4d10') + 20 + this.getMagicDmg());
+                this.logCombat(`🌊【御潮者雙刀】呼喚猛烈海潮席捲目標，造成 ${tideDmg} 點魔法傷害！`, 'magic');
+                this.state.targetMonster.hp -= tideDmg;
             }
             if (this.state.buffs.carrot_lion > 0 && this.state.targetMonster.hp > 0 && Math.random() < 0.30) {
             const lionRaw = Math.floor((this.state.targetMonster.maxHp || this.state.targetMonster.hp) * (this.state.targetMonster.isBoss ? 0.005 : 0.03));
@@ -14698,6 +15428,10 @@ const game = {
         }
 
         if (spell.dice) {
+            if (this.state.buffs.wraith_curse_blind > 0 && Math.random() < 0.15) {
+            this.logCombat(`🌑【闇盲詛咒】視線模糊不清，你的 ${spell.name} 未能命中目標！`, 'danger');
+            return;
+            }
             if ((this.state.targetMonster.magicDodge || 0) > 0 && Math.random() * 100 < this.state.targetMonster.magicDodge) {
             this.logCombat(`${this.state.targetMonster.name} 靈活地閃開了你的 ${spell.name}！`);
             return;
@@ -14734,6 +15468,8 @@ const game = {
                 if (spell.id === 'ultimate_light_spear' && this.state.classId === 'wizard') finalDmg = Math.max(1, Math.floor(finalDmg * (this.state.targetMonster.isBoss ? 1.25 : 1.12)));
                 const badgeMagicDmgPct = (this.getEquippedBadgeBonuses?.().dmgPct || 0) + (this.getEquippedBadgeBonuses?.().magicDmgPct || 0);
                 if (badgeMagicDmgPct > 0) finalDmg = Math.max(1, Math.floor(finalDmg * (1 + badgeMagicDmgPct)));
+                if (this.state.buffs.wraith_curse_weak > 0) finalDmg = Math.max(1, Math.floor(finalDmg * 0.85));
+                if (this.state.targetMonster?.id === 'pirate_plunk' && this.hasFullCaptainSet()) finalDmg += 50;
                 if (this.state.targetMonster.isBoss && ['fire_storm','blizzard'].includes(spell.id) && this.state.targetMonster.hp <= this.state.targetMonster.maxHp * 0.2 && Math.random() < 0.1) {
                     finalDmg *= 4;
                     this.logCombat(`法術暴擊！${spell.name} 觸發核爆斬殺。`, 'magic');
@@ -14765,6 +15501,12 @@ const game = {
             this.updateMonsterHpBar();
             if(this.state.targetMonster.hp <= 0) this.monsterDied();
         }
+        const pwKey = this.state.equipment?.weapon;
+            if (pwKey && this.state.inventory?.[pwKey]?.itemId === 'staff_abyss_tide' && Math.random() < 0.03) {
+                this.state.buffs.tidal_int_double = 5;
+                this.logCombat(`🌊【深淵潮汐魔杖】強大的深海魔力隨法術共鳴，使你的智力暫時翻倍（持續 5 秒）！`, 'magic');
+                this.updateUI();
+            }
     },
     applyLightOverhealShield: function(overheal) {
         if (overheal <= 0) return;
@@ -15435,6 +16177,11 @@ const game = {
             const furyCnt = (this.state.battleMinions || []).filter(m => m && m.id === 'kuman_guard_fury' && m.hp > 0).length;
             extraMod *= (1 + furyCnt * 0.07 + (tm._kumanDeathStacks || 0) * 0.05);
         }
+        if (tm.id === 'pirate_plunk_wraith') {
+        const cKeys = ['wraith_curse_weak','wraith_curse_slow','wraith_curse_blind','wraith_curse_vuln','wraith_curse_hp','wraith_haunt_blood','wraith_haunt_fire','wraith_haunt_water','wraith_haunt_earth','wraith_haunt_wind','wraith_haunt_poison'];
+        const activeCnt = cKeys.filter(k => (this.state.buffs[k] || 0) > 0).length;
+        if (activeCnt > 0) extraMod *= (1 + activeCnt * 0.06);
+        }
         const elem = tm.basicAttackElement || null;
         const elemLabelMap = { fire: '火屬性', water: '水屬性', wind: '風屬性', earth: '地屬性', poison: '毒屬性' };
         const elemText = elem ? elemLabelMap[elem] : '';
@@ -15513,6 +16260,10 @@ const game = {
                 this.state.buffs.ice_slow = Math.max(this.state.buffs.ice_slow || 0, 4);
                 this.logCombat(`🏹 冰之女皇禁衛兵(弓) 的寒冰箭矢使你攻速暫時降低！`, 'danger');
             }
+            if (tm.id === 'pirate_plunk' && this.state.hp > 0) {
+            this.state.plunkBleed = (this.state.plunkBleed || 0) + 1;
+            this.logCombat(`🩸【烈火之刃】火熱的刀刃割開傷口，使流血疊加至 ${this.state.plunkBleed} 層！`, 'danger');
+            }
             // 狂野之毒：普攻命中 30% 中毒 5 秒
             if (tm.id === 'pirate_wild_venom' && this.state.hp > 0 && Math.random() < 0.30) {
                 this.state.buffs.aranea_poison = Math.max(this.state.buffs.aranea_poison || 0, 5);
@@ -15590,6 +16341,7 @@ const game = {
                 if (this.state.buffs.knight_reduction_armor && this.state.classId === 'knight' && this.state.hp <= this.state.maxHp * 0.35) dmg = Math.max(1, Math.floor(dmg * 0.6));
                 if (this.state.buffs.demon_deal_vuln > 0) dmg = Math.floor(dmg * 1.3);
                 if (this.state.buffs.drake_armor_break > 0) dmg = Math.floor(dmg * 1.15);
+                if (this.state.buffs.wraith_curse_vuln > 0) dmg = Math.floor(dmg * 1.15);
                 const guardPetName = this.state.activePet ? this.getPetDisplayName(this.state.activePet) : '';
                 let petGuard = this.getPetGuardReduction(dmg);
                 if (petGuard > 0) {
@@ -15713,6 +16465,26 @@ const game = {
             return;
         }
 
+        if (tm.id === 'pirate_plunk') {
+       const comp = (this.state.level >= 30 && this.getActiveCompanion) ? this.getActiveCompanion() : null;
+       const petId = this.state.activePet;
+       const pool = ['player'];
+       if (comp && comp.hp > 0) pool.push('comp');
+       if (petId && this.isPetAlive && this.isPetAlive(petId)) pool.push('pet');
+       tm._plunkRotIdx = ((tm._plunkRotIdx || 0) + 1) % pool.length;
+       const picked = pool[tm._plunkRotIdx];
+       if (picked === 'comp') {
+           hitCompanion();
+           if (comp.hp > 0) { comp.plunkBleed = (comp.plunkBleed || 0) + 1; }
+       } else if (picked === 'pet') {
+           hitPet();
+           if (this.isPetAlive(petId)) { this.state.pets[petId].plunkBleed = (this.state.pets[petId].plunkBleed || 0) + 1; }
+       } else {
+           hitPlayer();
+       }
+       this.updateUI();
+       return;
+       }
         if (monsterTarget === 'pet' && hitPet()) {
             this.updateUI();
             return;
@@ -15739,16 +16511,14 @@ const game = {
         if (!m || !m.isBoss) return { minimum: 0, bonusRolls: 0 };
         const effectiveLv = (this.state.rebornCount || 0) >= 1 ? 90 : (this.state.level || 1);
         const isHighBoss = m.level >= 80 || ['antaras','valakas','fafurion','lindvior','ancient_guardian'].includes(m.id);
-        if (effectiveLv >= 80) return { minimum: 1, bonusRolls: 1 };
-        if (effectiveLv >= 50) {
-            if (isHighBoss) return { minimum: 2, bonusRolls: 3 };
-            return { minimum: 1, bonusRolls: 2 };
-        }
-        if (isHighBoss) return { minimum: 4, bonusRolls: 6 };
-        if (m.level >= 60) return { minimum: 3, bonusRolls: 5 };
-        return { minimum: 2, bonusRolls: 3 };
+        const tBonus = this.getEquippedTitleBonuses?.().bossMinDropBonus || 0;
+        let res = { minimum: 2, bonusRolls: 3 };
+        if (effectiveLv >= 80) res = { minimum: 1, bonusRolls: 1 };
+        else if (effectiveLv >= 50) res = isHighBoss ? { minimum: 2, bonusRolls: 3 } : { minimum: 1, bonusRolls: 2 };
+        else if (isHighBoss) res = { minimum: 4, bonusRolls: 6 };
+        else if (m.level >= 60) res = { minimum: 3, bonusRolls: 5 };
+        return { minimum: res.minimum + tBonus, bonusRolls: res.bonusRolls };
     },
-
     isBossTrashDrop: function(itemId) {
         const trashIds = [
             'dagger_orc','short_sword_orc','broadsword','club','long_sword','short_sword_gnome','fauchard','battle_axe','giant_axe','berserk_axe','broad_spear',
@@ -15865,6 +16635,16 @@ const game = {
             this.state.exp += expGainMinion;
             const adenaMinion = (m.adena && m.adena[1] > 0) ? (m.adena[0] + Math.floor(Math.random() * (m.adena[1] - m.adena[0] + 1))) : 0;
             this.state.adena += adenaMinion;
+            if (m.id === 'plunk_barrel') {
+            const expDmg = this.takeElementalDmg(rollDice('6d12') + 190, 'fire', { ignoreDodge: true });
+            let msg = `💥 火藥桶被提前擊破，不穩定的爆炸造成了更大的傷害！(你承受 ${expDmg} 點`;
+            const comp = (this.state.level >= 30 && this.getActiveCompanion) ? this.getActiveCompanion() : null;
+            if (comp && comp.hp > 0) msg += `、隊友承受 ${this.takeCompanionElementalDmg(comp, rollDice('5d12') + 150, 'fire')} 點`;
+            const petId = this.state.activePet;
+            if (petId && this.isPetAlive && this.isPetAlive(petId)) msg += `、寵物承受 ${this.takePetElementalDmg(petId, rollDice('5d10') + 130, 'fire')} 點`;
+           this.logCombat(msg + '火屬性傷害)', 'danger');
+           this.checkPlayerDeath();
+       }
             this.logSystem(`【擊殺隨從】你擊倒了 ${m.name}，獲得（經驗 +${expGainMinion}${adenaMinion > 0 ? `、金幣 +${adenaMinion}` : ''}！）`, 'reward');
             const nextTarget = (this.state.battleBoss && this.state.battleBoss.hp > 0)
                 ? this.state.battleBoss
@@ -15901,7 +16681,8 @@ const game = {
         let badgeBonus = this.getEquippedBadgeBonuses();
         const activeCompExp = (this.state.level >= 30 && this.getActiveCompanion) ? this.getActiveCompanion() : null;
         const compBadgeExpBonus = activeCompExp ? (this.getCompanionBadgeBonuses?.(activeCompExp)?.expBonus || 0) : 0;
-        let expGain = Math.floor(Math.max(0, m.exp || 0) * this.getAchievementExpMultiplier() * (1 + (setBonus.expBonus || 0) + (badgeBonus.expBonus || 0) + compBadgeExpBonus));
+        const titleExpBonus = this.getEquippedTitleBonuses?.().expBonus || 0;
+        let expGain = Math.floor(Math.max(0, m.exp || 0) * this.getAchievementExpMultiplier() * (1 + (setBonus.expBonus || 0) + (badgeBonus.expBonus || 0) + compBadgeExpBonus + titleExpBonus));
         if (m._hadMirage) expGain = Math.floor(expGain * 1.15);
     
         this.state.exp += expGain;
@@ -15983,8 +16764,29 @@ const game = {
         }
         
         if (m.id === 'antaras') this.state.antarasDeadUntil = Date.now() + 600000;
+        if (m.id === 'pirate_plunk') {
+        this.state.plunkBleed = 0;
+        const comp = this.getActiveCompanion ? this.getActiveCompanion() : null;
+        if (comp) comp.plunkBleed = 0;
+        if (this.state.activePet && this.state.pets?.[this.state.activePet]) this.state.pets[this.state.activePet].plunkBleed = 0;
+        if (!this.state.plunkDefeated) {
+           this.playPlunkVictoryCinema();
+        }
+   }
         if (m.id === 'ice_queen' && this.state.currentMap === 'crystal_palace_sanctum') this.state.iceQueenDeadUntil = Date.now() + 180000;
         if (m.id === 'hv_cursed_aruba') this.state.hiddenValleyArubaDefeated = true;
+        if (m.id === 'pirate_blue_lizard' && this.state.pirateQuestStage === 1 && this.getItemCount('quest_compass_part') < 10 && Math.random() < 0.28) {
+            this.addInventory('quest_compass_part', 1, 0, false);
+            this.logSystem(`藍尾蜥蜴 身上掉落出了【羅盤零件】！`, 'reward');
+        }
+        if (m.id === 'lizardman_warrior' && this.state.pirateQuestStage === 2 && this.getItemCount('quest_lizard_totem') < 8 && Math.random() < 0.28) {
+            this.addInventory('quest_lizard_totem', 1, 0, false);
+            this.logSystem(`高等蜥蜴人 身上掉落出了【古代蜥蜴人圖騰】！`, 'reward');
+        }
+        if (m.id === 'pirate_skel_leader' && this.state.pirateQuestStage === 3 && this.getItemCount('quest_despair_log') < 5 && Math.random() < 0.35) {
+            this.addInventory('quest_despair_log', 1, 0, false);
+            this.logSystem(`海賊骷髏首領 身上掉落出了【絕望的航海日誌】！`, 'reward');
+        }
         let towerUnlockAfter = this.getUnlockedTowerFloor();
         if (towerUnlockAfter > towerUnlockBefore) {
             this.renderMapSelect();
@@ -16188,6 +16990,7 @@ const game = {
         if (this.state.buffs.giant_slow > 0) reduction -= 0.20;
         if (this.state.buffs.ice_slow > 0) reduction -= 0.30;
         if (this.state.buffs.kuman_poison_slow > 0) reduction -= 0.30;
+        if (this.state.buffs.wraith_curse_slow > 0) reduction -= 0.15;
         reduction = Math.min(0.75, reduction);
         return Math.max(250, Math.round(speed * (1 - reduction)));
     },
@@ -16649,6 +17452,18 @@ const game = {
                         if (key === 'drake_armor_break') bName = '破甲劍';
                         if (key === 'kuman_hex') { bName = '蜥蜴咒術'; this.state.kumanHexStacks = 0; }
                         if (key === 'kuman_poison_slow') bName = '毒矢減速';
+                        if (key === 'tidal_int_double') bName = '淵潮之力(智力x2)';
+                        if (key === 'wraith_curse_weak') bName = '衰竭詛咒';
+                        if (key === 'wraith_curse_slow') bName = '遲緩詛咒';
+                        if (key === 'wraith_curse_blind') bName = '闇盲詛咒';
+                        if (key === 'wraith_curse_vuln') bName = '弱化詛咒';
+                        if (key === 'wraith_curse_hp') { bName = '削命詛咒'; this.calculateMaxHpMp(); }
+                        if (key === 'wraith_haunt_blood') bName = '血之怨魂';
+                        if (key === 'wraith_haunt_fire') bName = '火之怨魂';
+                        if (key === 'wraith_haunt_water') bName = '水之怨魂';
+                        if (key === 'wraith_haunt_earth') bName = '地之怨靈';
+                        if (key === 'wraith_haunt_wind') bName = '風之怨魂';
+                        if (key === 'wraith_haunt_poison') bName = '毒之怨靈';
                         if (key === 'buff_seal') {
                             bName = '魔炎封鎖';
                             if (this.state.sealedBuffs) {
@@ -16752,6 +17567,179 @@ const game = {
                     }
                 }
 
+                // 大海賊普朗克：火藥桶（5血每秒-1）、手槍射擊（7秒）、壞血症療法（25秒）、10層流血加農砲幕
+                if (tmId === 'pirate_plunk' && tm.hp > 0 && !(tm.debuffs?.sleep > 0) && !(tm.stunUntil && Date.now() < tm.stunUntil)) {
+                    // 火藥桶放置（每 14 秒）與每秒自動扣 1 血（歸零由普朗克以烈火之刃引爆＋2層流血）
+                    const barrel = (this.state.battleMinions || []).find(m => m && m.id === 'plunk_barrel' && m.hp > 0);
+                    if (barrel) {
+                        barrel.hp--;
+                        this.updateMonsterHpBar();
+                        if (barrel.hp <= 0) {
+                            this.state.battleMinions = (this.state.battleMinions || []).filter(m => m.uid !== barrel.uid);
+                            if (this.state.targetMonster && this.state.targetMonster.uid === barrel.uid) {
+                                this.state.targetMonster = (this.state.battleBoss && this.state.battleBoss.hp > 0) ? this.state.battleBoss : null;
+                            }
+                            const bDmg = this.takeElementalDmg(rollDice('4d10') + 110, 'fire', { ignoreDodge: true });
+                            this.state.plunkBleed = (this.state.plunkBleed || 0) + 2;
+                            let msg = `💥 普朗克以烈火之刃擊破火藥桶，造成爆炸！(你承受 ${bDmg} 點`;
+                            const comp = (this.state.level >= 30 && this.getActiveCompanion) ? this.getActiveCompanion() : null;
+                            if (comp && comp.hp > 0) {
+                                msg += `、隊友承受 ${this.takeCompanionElementalDmg(comp, rollDice('4d10') + 90, 'fire')} 點`;
+                                comp.plunkBleed = (comp.plunkBleed || 0) + 2;
+                            }
+                            const petId = this.state.activePet;
+                            if (petId && this.isPetAlive && this.isPetAlive(petId)) {
+                                msg += `、寵物承受 ${this.takePetElementalDmg(petId, rollDice('4d8') + 80, 'fire')} 點`;
+                                this.state.pets[petId].plunkBleed = (this.state.pets[petId].plunkBleed || 0) + 2;
+                            }
+                            this.logCombat(msg + '火屬性傷害)，刀刃上的烈火同時延燒至我方，堆疊 2 層流血效果！', 'danger');
+                            this.renderBattleEnemiesUI();
+                            needUpdate = true; this.checkPlayerDeath();
+                        }
+                    } else if (st % 14 === 0) {
+                        this.spawnBattleMinion({
+                            id: 'plunk_barrel', name: '火藥桶', level: 76, hp: 5, ac: 10, exp: 10, atkSpeed: 99999, dice: '1d1', adena: [0, 0]
+                        });
+                        this.logCombat(`🛢️【火藥桶】普朗克在場上放置了一個會爆炸的火藥桶（ 5 點生命）！`, 'warn');
+                    }
+
+                    if (st % 7 === 0 && this.state.hp > 0) {
+                        const shotDmg = Math.max(1, rollDice('7d10') + 130 - this.getDamageReduction());
+                        this.state.hp -= shotDmg;
+                        this.state.plunkBleed = (this.state.plunkBleed || 0) + 1;
+                        this.logCombat(`🔫【手槍射擊】普朗克以手槍射擊，造成 ${shotDmg} 點傷害並堆疊 1 層流血（目前 ${this.state.plunkBleed} 層）！`, 'danger');
+                        needUpdate = true; this.checkPlayerDeath();
+                    }
+
+                    if (st % 25 === 0 && this.state.hp > 0) {
+                        const heal = Math.floor(tm.maxHp * 0.20);
+                        tm.hp = Math.min(tm.maxHp, tm.hp + heal);
+                        const comp = (this.state.level >= 30 && this.getActiveCompanion) ? this.getActiveCompanion() : null;
+                        const petId = this.state.activePet;
+                        const bleedTargets = ['player'];
+                        if (comp && comp.hp > 0) bleedTargets.push('comp');
+                        if (petId && this.isPetAlive && this.isPetAlive(petId)) bleedTargets.push('pet');
+                        const clr = bleedTargets[Math.floor(Math.random() * bleedTargets.length)];
+                        let clrText = '你的流血已清除';
+                        if (clr === 'comp') { comp.plunkBleed = 0; clrText = `${comp.name} 的流血已清除`; }
+                        else if (clr === 'pet') { this.state.pets[petId].plunkBleed = 0; clrText = `寵物的流血已清除`; }
+                        else { this.state.plunkBleed = 0; }
+                        this.logCombat(`🍊【壞血症療法】普朗克吃下柑橘，恢復 ${heal} 點體力，同時${clrText}！`, 'warn');
+                        this.updateMonsterHpBar();
+                        needUpdate = true;
+                    }
+
+                    // 檢查任一目標是否堆疊達 10 層流血 ➔ 觸發加農砲幕
+                    const compB = (this.state.level >= 30 && this.getActiveCompanion) ? this.getActiveCompanion() : null;
+                    const petIdB = this.state.activePet;
+                    const maxB = Math.max(
+                        this.state.plunkBleed || 0,
+                        (compB && compB.plunkBleed) || 0,
+                        (petIdB && this.state.pets?.[petIdB]?.plunkBleed) || 0
+                    );
+                    if (maxB >= 10 && !(tm._cannonTicks > 0)) {
+                        this.state.plunkBleed = 0;
+                        if (compB) compB.plunkBleed = 0;
+                        if (petIdB && this.state.pets?.[petIdB]) this.state.pets[petIdB].plunkBleed = 0;
+                        tm._cannonTicks = 6;
+                        this.logCombat(`💣【加農砲幕】強烈的鮮血氣息成為幽靈船鎖定的最佳目標！接下來 6 秒內，將連續發射 12 次砲擊轟炸我方！`, 'danger');
+                    }
+                    if ((tm._cannonTicks || 0) > 0 && this.state.hp > 0) {
+                        tm._cannonTicks--;
+                        const targets = ['player'];
+                        if (compB && compB.hp > 0) targets.push('comp');
+                        if (petIdB && this.isPetAlive && this.isPetAlive(petIdB)) targets.push('pet');
+                        let pTot = 0, cTot = 0, petTot = 0;
+                        for (let s = 0; s < 2; s++) {
+                            const pick = targets[Math.floor(Math.random() * targets.length)];
+                            const raw = rollDice('3d10') + 65;
+                            if (pick === 'comp' && compB && compB.hp > 0) cTot += this.takeCompanionElementalDmg(compB, raw, 'fire');
+                            else if (pick === 'pet' && petIdB && this.isPetAlive(petIdB)) petTot += this.takePetElementalDmg(petIdB, raw, 'fire');
+                            else pTot += this.takeElementalDmg(raw, 'fire');
+                        }
+                        const parts = [];
+                        if (pTot > 0) parts.push(`你 ${pTot}`);
+                        if (cTot > 0) parts.push(`隊友 ${cTot}`);
+                        if (petTot > 0) parts.push(`寵物 ${petTot}`);
+                        this.logCombat(`💥 加農砲幕轟炸（${parts.join('、')} 點火屬性傷害）！`, 'danger');
+                        needUpdate = true; this.checkPlayerDeath();
+                    }
+                }
+
+                // 普朗克流血每秒持續損血（玩家、隊友、寵物）
+                if (this.state.targetMonster?.id === 'pirate_plunk') {
+                    if ((this.state.plunkBleed || 0) > 0 && this.state.hp > 0) {
+                        const bleedDmg = Math.max(4, this.state.plunkBleed * 6);
+                        this.state.hp -= bleedDmg;
+                        if (st % 2 === 0) this.logCombat(`🩸 流血（${this.state.plunkBleed} 層）使你損失 ${bleedDmg} 點體力。`, 'danger');
+                        needUpdate = true; this.checkPlayerDeath();
+                    }
+                    const compBleed = (this.state.level >= 30 && this.getActiveCompanion) ? this.getActiveCompanion() : null;
+                    if (compBleed && compBleed.hp > 0 && (compBleed.plunkBleed || 0) > 0) {
+                        const cBleedDmg = Math.max(3, compBleed.plunkBleed * 5);
+                        compBleed.hp = Math.max(0, compBleed.hp - cBleedDmg);
+                        if (compBleed.hp <= 0) this.takeCompanionMagicDmg(compBleed, 1, 1);
+                        else this.renderCompanionStatus();
+                    }
+                    const petIdBleed = this.state.activePet;
+                    if (petIdBleed && this.isPetAlive && this.isPetAlive(petIdBleed) && (this.state.pets[petIdBleed].plunkBleed || 0) > 0) {
+                        const pBleedDmg = Math.max(2, this.state.pets[petIdBleed].plunkBleed * 4);
+                        this.state.pets[petIdBleed].hp = Math.max(0, this.state.pets[petIdBleed].hp - pBleedDmg);
+                        if (this.state.pets[petIdBleed].hp <= 0) this.killPet(petIdBleed, '流血過多倒下。');
+                        else this.renderPets();
+                    }
+                }
+
+                // 怨靈船長普朗克：怨靈劍斬（12 秒獨立機率 5 詛咒）＆ 亡靈火槍（9 秒呼喚 6 種怨魂）
+                if (tmId === 'pirate_plunk_wraith' && tm.hp > 0 && !(tm.debuffs?.sleep > 0) && !(tm.stunUntil && Date.now() < tm.stunUntil)) {
+                    if (st % 12 === 0) {
+                        const baseSlash = rollDice('6d12') + 130;
+                        this.takeTowerPhysicalDmg(baseSlash, '⚔️【怨靈劍斬】怨靈船長普朗克揮出滿是怨氣的劍氣斬擊');
+                        const comp = (this.state.level >= 30 && this.getActiveCompanion) ? this.getActiveCompanion() : null;
+                        if (comp && comp.hp > 0) {
+                            const gear = this.getCompanionGearStats ? this.getCompanionGearStats(comp) : { dr: 0 };
+                            let cd = Math.max(1, Math.floor(baseSlash * 0.85) - (gear.dr || 0));
+                            comp.hp = Math.max(0, comp.hp - cd);
+                            if (comp.hp <= 0) this.takeCompanionMagicDmg(comp, 1, 1);
+                        }
+                        const curses = [
+                            { id: 'wraith_curse_weak', name: '衰竭詛咒' },
+                            { id: 'wraith_curse_slow', name: '遲緩詛咒' },
+                            { id: 'wraith_curse_blind', name: '闇盲詛咒' },
+                            { id: 'wraith_curse_vuln', name: '弱化詛咒' },
+                            { id: 'wraith_curse_hp', name: '削命詛咒' }
+                        ];
+                        const hitCurses = [];
+                        curses.forEach(c => {
+                            if (Math.random() < 0.40) {
+                                this.state.buffs[c.id] = 10;
+                                hitCurses.push(c.name);
+                            }
+                        });
+                        if (hitCurses.length > 0) {
+                            this.calculateMaxHpMp();
+                            this.logCombat(`💀 你中了怨靈詛咒：${hitCurses.join('、')}（持續 10 秒）！`, 'danger');
+                        }
+                        needUpdate = true;
+                    }
+                    if (st % 9 === 0 && this.state.hp > 0) {
+                        const shotDmg = Math.max(1, rollDice('7d12') + 150 - this.getDamageReduction());
+                        this.state.hp -= shotDmg;
+                        const haunts = [
+                            { id: 'wraith_haunt_blood', name: '血之怨魂' },
+                            { id: 'wraith_haunt_fire', name: '火之怨魂' },
+                            { id: 'wraith_haunt_water', name: '水之怨魂' },
+                            { id: 'wraith_haunt_earth', name: '地之怨靈' },
+                            { id: 'wraith_haunt_wind', name: '風之怨魂' },
+                            { id: 'wraith_haunt_poison', name: '毒之怨靈' }
+                        ];
+                        const pick = haunts[Math.floor(Math.random() * haunts.length)];
+                        this.state.buffs[pick.id] = 9;
+                        this.logCombat(`🔫【亡靈火槍】詛咒子彈命中造成 ${shotDmg} 點傷害，並招來【${pick.name}】糾纏你 9 秒！`, 'danger');
+                        needUpdate = true; this.checkPlayerDeath();
+                    }
+                }
+                
                 // 狂野之魔：血量低於 40% 時每 12 秒自補 15% 體力
                 if (tmId === 'pirate_wild_magic' && tm.hp > 0 && tm.hp <= tm.maxHp * 0.40 && !(tm.debuffs?.sleep > 0)) {
                     const nowMs = Date.now();
@@ -17578,6 +18566,22 @@ const game = {
                 this.logCombat(`你受到毒氣風暴的侵蝕，損失了 ${this.takeMagicDmg(100)} 點體力。`, 'danger');
                 needUpdate = true; this.checkPlayerDeath();
             }
+            const hauntList = [
+         { id: 'wraith_haunt_blood', name: '血之怨魂', elem: null },
+         { id: 'wraith_haunt_fire', name: '火之怨魂', elem: 'fire' },
+         { id: 'wraith_haunt_water', name: '水之怨魂', elem: 'water' },
+         { id: 'wraith_haunt_earth', name: '地之怨靈', elem: 'earth' },
+         { id: 'wraith_haunt_wind', name: '風之怨魂', elem: 'wind' },
+         { id: 'wraith_haunt_poison', name: '毒之怨靈', elem: 'poison' }
+         ];
+         hauntList.forEach(h => {
+         if ((this.state.buffs[h.id] || 0) > 0 && this.state.buffs[h.id] % 3 === 0 && this.state.hp > 0) {
+             const hd = h.elem ? this.takeElementalDmg(rollDice('3d10') + 45, h.elem, { ignoreDodge: true }) : Math.max(15, Math.floor(this.state.maxHp * 0.025));
+             if (!h.elem) this.state.hp -= hd;
+             this.logCombat(`👻【${h.name}】糾纏發作，造成 ${hd} 點${h.elem ? '屬性' : '流血'}傷害！`, 'danger');
+             needUpdate = true; this.checkPlayerDeath();
+         }
+     });
             
            if (!(this.state.buffs.petrified > 0) && !(this.state.buffs.stun > 0) && !(this.state.combatPauseUntil && Date.now() < this.state.combatPauseUntil)&& !(this.state.buffs.frozen > 0)) {
                 if (this.state.targetMonster && this.state.buffs.create_zombie > 0) {
