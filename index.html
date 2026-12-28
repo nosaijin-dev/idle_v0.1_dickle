@@ -10,7 +10,7 @@
         @import url('https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&display=swap');
         body { font-family: 'Courier Prime', 'Microsoft JhengHei', monospace; background-color: #000; color: #d1d5db; user-select: none; line-height: 1.4; font-size: 1.125rem; }
         .c-sys { color: #a1a1aa; } .c-info { color: #60a5fa; } .c-warn { color: #facc15; } .c-err { color: #f87171; } .c-success { color: #4ade80; } .c-title { color: #c084fc; font-weight: bold; } .c-item { color: #e5e7eb; }
-        .c-enchant { color: #38bdf8; } .c-enchant-success { color: #38bdf8; } .c-blessed { color: #fde047; text-shadow: 0 0 4px #ca8a04; font-weight: bold; } .c-magic { color: #f97316; } .c-legendary { color: #f97316; font-weight: bold; text-shadow: 0 0 4px #c2410c; } 
+        .c-enchant { color: #38bdf8; } .c-enchant-success { color: #38bdf8; } .c-blessed { color: #fde047; text-shadow: 0 0 4px #ca8a04; font-weight: bold; } .c-magic { color: #f97316; } .c-legendary { color: #fb923c; font-weight: bold; text-shadow: 0 0 6px rgba(251, 146, 60, 0.55); }
         .c-potion-red { color: #ef4444; } .c-potion-orange { color: #f97316; } .c-potion-white { color: #ffffff; } .c-potion-blue { color: #3b82f6; } .c-potion-purple { color: #c084fc; } .c-potion-haste { color: #4ade80; } .c-potion-wafer { color: #fde68a; } .c-potion-coin { color: #38bdf8; }
         .c-over-1 { color: #4ade80; text-shadow: 0 0 3px #14532d; font-weight: bold; } .c-over-2 { color: #c084fc; text-shadow: 0 0 4px #581c87; font-weight: bold; } .c-over-3 { color: #f472b6; text-shadow: 0 0 4px #be185d; font-weight: bold; } .c-over-4 { color: #ef4444; text-shadow: 0 0 6px #7f1d1d; font-weight: bold; } 
         .panel-border { border: 1px solid #3f3f46; background-color: #09090b; }
@@ -499,7 +499,7 @@
 
                 <!-- 4-B. 象牙塔的琳達：冰之結晶強化 -->
                 <div id="shop-panel-linda-ice" class="shop-panel hidden">
-                    <div class="c-sys text-sm mb-3">消耗【冰之結晶】強化冰之女皇耳環，或將冰之女皇仕女系列裝備昇華為冰之女皇系列裝備（請先將欲強化的裝備卸下至背包）。</div>
+                    <div class="c-sys text-sm mb-3">消耗【冰之結晶】強化冰之女皇耳環，或將仕女系列裝備昇華為冰之女皇系列裝備；會保留防卷加值及祝福狀態。</div>
                     <div id="linda-ice-craft-list" class="grid grid-cols-1 gap-3"></div>
                 </div>
                 
@@ -815,7 +815,14 @@
                     <span class="c-title text-xl shrink-0">目前位置:</span>
                     <span id="world-mode-badge" class="hidden px-2 py-0.5 rounded bg-red-950/90 border border-red-500 text-red-200 text-xs font-bold shrink-0">🔥 輪迴模式</span>
                 </div>
-                <select id="map-select" class="bg-black c-sys border border-gray-600 py-1 px-2 rounded outline-none cursor-pointer min-w-0" onchange="game.changeMap(this.value)"></select>
+                <select id="map-select" class="hidden" onchange="game.changeMap(this.value)"></select>
+               <div id="map-custom-dropdown-wrap" class="relative min-w-0 flex-1 flex justify-end">
+                    <button type="button" id="btn-map-dropdown" onclick="game.toggleMapDropdown(event)" class="bg-black border border-gray-600 hover:border-gray-400 py-1 px-2.5 rounded cursor-pointer flex items-center justify-between gap-2 max-w-full min-w-[150px] text-base transition-colors">
+                        <span id="btn-map-dropdown-label" class="truncate text-gray-200">選擇地圖</span>
+                        <span class="text-xs text-gray-400 shrink-0">▾</span>
+                    </button>
+                    <div id="map-dropdown-menu" class="hidden fixed w-80 max-h-[72vh] overflow-y-auto custom-scroll bg-gray-950 border border-gray-600 rounded-lg shadow-2xl z-[9990] p-2 space-y-2.5"></div>
+                </div>
             </div>
             <div id="target-card-box" class="panel-border p-4 flex-shrink-0 min-h-[110px] flex flex-col justify-center rounded-md bg-gray-900">
                 <div id="target-main-display" class="text-center flex flex-col items-center">
@@ -2927,11 +2934,11 @@ const BOSS_SKILLS_REGISTRY = {
         talking_island_forest: {
             name: '說話之島密林',
             monsters: [
-                { id: 'ti_gnome_swordman', name: '侏儒劍士', level: 32, hp: 460, ac: -16, exp: 980, atkSpeed: 1700, dice: '4d8+7', hitBonus: 7, weight: 74, adena: [170, 290], drops: [{id:'short_sword_gnome', rate: 1.5}, {id:'shield_gnome', rate: 2.5}, {id:'gauntlet_dark', rate: 0.12}, {id:'gem_quality_diamond', rate: 0.4}, {id:'potion_haste_strong', rate: 0.6}] },
-                { id: 'ti_gnome_archer', name: '侏儒弓手', level: 34, hp: 390, ac: -15, exp: 1050, atkSpeed: 1500, dice: '4d10+9', hitBonus: 10, ranged: true, weight: 72, adena: [180, 310], drops: [{id:'bow_hunter', rate: 0.8}, {id:'crossbow', rate: 0.4}, {id:'gauntlet_dark', rate: 0.15}, {id:'gem_quality_emerald', rate: 0.4}, {id:'potion_haste_strong', rate: 0.6}] },
-                { id: 'ti_gnome_mage', name: '侏儒法師', level: 35, hp: 340, ac: -14, mr: 45, exp: 1120, atkSpeed: 1900, dice: '3d8+6', hitBonus: 7, weight: 68, adena: [190, 330], magicProfile: { text: '念動咒文射出火箭', dice: '3d10+12', chance: 0.35 }, drops: [{id:'magic_staff', rate: 1.5}, {id:'book_fireball', rate: 0.6}, {id:'potion_blue', rate: 3}, {id:'gauntlet_dark', rate: 0.12}, {id:'gem_quality_ruby', rate: 0.4}] },
-                { id: 'ti_sinister_cerberus', name: '陰險的夏洛柏', level: 37, hp: 560, ac: -20, exp: 1300, atkSpeed: 1100, dice: '4d8+10', hitBonus: 9, weight: 66, adena: [210, 360], drops: [{id:'gauntlet_dark', rate: 0.18}, {id:'potion_haste_strong', rate: 2}, {id:'book_slow', rate: 0.4}, {id:'gem_emerald', rate: 2}] },
-                { id: 'ti_sinister_yangolian', name: '陰險的楊果里恩', level: 39, hp: 680, ac: -22, exp: 1500, atkSpeed: 1150, dice: '4d10+11', hitBonus: 10, weight: 62, adena: [230, 400], drops: [{id:'gauntlet_dark', rate: 0.2}, {id:'potion_haste_strong', rate: 2}, {id:'book_disease', rate: 0.3}, {id:'gem_quality_emerald', rate: 0.5}] },
+               { id: 'ti_gnome_swordman', name: '侏儒劍士', level: 32, hp: 460, ac: -16, exp: 980, atkSpeed: 1700, dice: '4d8+7', hitBonus: 7, weight: 74, adena: [170, 290], drops: [{id:'short_sword_gnome', rate: 1.5}, {id:'shield_gnome', rate: 2.5}, {id:'gem_quality_diamond', rate: 0.4}, {id:'potion_haste_strong', rate: 0.6}] },
+                { id: 'ti_gnome_archer', name: '侏儒弓手', level: 34, hp: 390, ac: -15, exp: 1050, atkSpeed: 1500, dice: '4d10+9', hitBonus: 10, ranged: true, weight: 72, adena: [180, 310], drops: [{id:'bow_hunter', rate: 0.8}, {id:'crossbow', rate: 0.4}, {id:'gem_quality_emerald', rate: 0.4}, {id:'potion_haste_strong', rate: 0.6}] },
+                { id: 'ti_gnome_mage', name: '侏儒法師', level: 35, hp: 340, ac: -14, mr: 45, exp: 1120, atkSpeed: 1900, dice: '3d8+6', hitBonus: 7, weight: 68, adena: [190, 330], magicProfile: { text: '念動咒文射出火箭', dice: '3d10+12', chance: 0.35 }, drops: [{id:'magic_staff', rate: 1.5}, {id:'book_fireball', rate: 0.6}, {id:'potion_blue', rate: 3}, {id:'gem_quality_ruby', rate: 0.4}] },
+                { id: 'ti_sinister_cerberus', name: '陰險的夏洛柏', level: 37, hp: 560, ac: -20, exp: 1300, atkSpeed: 1100, dice: '4d8+10', hitBonus: 9, weight: 66, adena: [210, 360], drops: [{id:'gauntlet_dark', rate: 0.25}, {id:'potion_haste_strong', rate: 2}, {id:'book_slow', rate: 0.4}, {id:'gem_emerald', rate: 2}] },
+                { id: 'ti_sinister_yangolian', name: '陰險的楊果里恩', level: 39, hp: 680, ac: -22, exp: 1500, atkSpeed: 1150, dice: '4d10+11', hitBonus: 10, weight: 62, adena: [230, 400], drops: [{id:'gauntlet_dark', rate: 0.30}, {id:'potion_haste_strong', rate: 2}, {id:'book_disease', rate: 0.3}, {id:'gem_quality_emerald', rate: 0.5}] },
                 { id: 'ti_aranea', name: '阿勒尼亞', level: 50, hp: 4800, ac: -48, mr: 65, exp: 3800, atkSpeed: 1400, dice: '6d10+16', hitBonus: 18, isBoss: true, weight: 8, spawnMsg: '天空忽然轉為灰暗並飄起細雨，林地間窸窣騷動，龐大的蜘蛛魔物赫然出現在你面前……', adena: [950, 1800], drops: [{id:'gauntlet_dark', rate: 3.0}, {id:'ring_venom_spider', rate: 2.5}, {id:'scroll_weapon', rate: 2}, {id:'scroll_armor', rate: 3}, {id:'gem_high_emerald', rate: 0.8}, {id:'potion_haste_strong', rate: 10}] }
             ]
         },
@@ -3381,7 +3388,7 @@ const BOSS_SKILLS_REGISTRY = {
         { prefix: 'badge_dark_elf', seriesName: '黑暗精靈徽章', seriesSummary: '強化敏捷與額外傷害的徽章。', source: '黑暗精靈', mobs: [['dark_elf_monster', 1.6]], levels: [{ dex: 1 }, { dex: 1, dmg: 1 }, { dex: 2, dmg: 1 }, { dex: 2, dmg: 2 }, { dex: 3, dmg: 2 }] },
         { prefix: 'badge_arian', seriesName: '亞力安徽章', seriesSummary:  '命中時機率召喚亞力安虛影暈眩目標（發動後，您與隊友共用冷卻15秒）。', source: '亞力安', mobs: [['arian', 1.8]], levels: [{ stunChance: 0.10 }, { stunChance: 0.15 }, { stunChance: 0.20 }, { stunChance: 0.25 }, { stunChance: 0.30 }] }
     ];
-    const sellPrices = [500, 100, 1500, 2000, 2500];
+    const sellPrices = [500, 1700, 5500, 17000, 55000];
     badgeSeriesSpecs.forEach(spec => {
         spec.levels.forEach((stats, idx) => {
             const lv = idx + 1;
@@ -3512,7 +3519,7 @@ const BOSS_SKILLS_REGISTRY = {
             cloneMob(skelMarksman),
             cloneMob(skelFighter),
             cloneMob(monia, { weight: 65 }),
-            cloneMob(dvAruba, { weight: 58, drops: [...dvAruba.drops, { id: 'earth_dragon_scale', rate: 0.04 }] })
+            cloneMob(dvAruba, { weight: 58 })
         ].filter(Boolean);
     }
     MAPS.dragon_valley_3f = {
@@ -3533,7 +3540,9 @@ const BOSS_SKILLS_REGISTRY = {
     const iceEarringIds = [
         'ice_queen_earring',
         'ice_queen_earring_1', 'ice_queen_earring_2', 'ice_queen_earring_3', 'ice_queen_earring_4',
-        'ice_queen_earring_5', 'ice_queen_earring_6', 'ice_queen_earring_7', 'ice_queen_earring_8'
+        'ice_queen_earring_5', 'ice_queen_earring_6', 'ice_queen_earring_7', 'ice_queen_earring_8',
+        'ice_queen_earring_8_str', 'ice_queen_earring_8_dex', 'ice_queen_earring_8_int',
+        'ice_queen_earring_8_con', 'ice_queen_earring_8_wis'
     ];
     if (ITEMS.ice_queen_earring) {
         ITEMS.ice_queen_earring.name = '冰之女皇耳環(0階)';
@@ -3543,11 +3552,11 @@ const BOSS_SKILLS_REGISTRY = {
         { lv: 1, ac: -1, mr: 5,  hp: 20, mp: 15, hpRegen: 0, mpRegen: 0, waterResist: 0,  mDmg: 0, int: 0 },
         { lv: 2, ac: -2, mr: 7,  hp: 25, mp: 20, hpRegen: 0, mpRegen: 0, waterResist: 0,  mDmg: 1, int: 0 },
         { lv: 3, ac: -2, mr: 9,  hp: 30, mp: 25, hpRegen: 0, mpRegen: 2, waterResist: 0,  mDmg: 1, int: 0 },
-        { lv: 4, ac: -3, mr: 11, hp: 35, mp: 30, hpRegen: 2, mpRegen: 2, waterResist: 0,  mDmg: 2, int: 0 },
-        { lv: 5, ac: -3, mr: 13, hp: 40, mp: 35, hpRegen: 2, mpRegen: 3, waterResist: 5,  mDmg: 2, int: 0 },
-        { lv: 6, ac: -4, mr: 15, hp: 45, mp: 40, hpRegen: 2, mpRegen: 4, waterResist: 5,  mDmg: 3, int: 0 },
-        { lv: 7, ac: -4, mr: 17, hp: 50, mp: 45, hpRegen: 3, mpRegen: 4, waterResist: 8,  mDmg: 3, int: 0 },
-        { lv: 8, ac: -5, mr: 20, hp: 55, mp: 50, hpRegen: 4, mpRegen: 5, waterResist: 10, mDmg: 4, int: 2 }
+        { lv: 4, ac: -3, mr: 11, hp: 35, mp: 30, hpRegen: 2, mpRegen: 2, waterResist: 1,  mDmg: 2, int: 0 },
+        { lv: 5, ac: -3, mr: 13, hp: 40, mp: 35, hpRegen: 2, mpRegen: 3, waterResist: 2,  mDmg: 2, int: 0 },
+        { lv: 6, ac: -4, mr: 15, hp: 45, mp: 40, hpRegen: 2, mpRegen: 4, waterResist: 3,  mDmg: 3, int: 0 },
+        { lv: 7, ac: -4, mr: 17, hp: 50, mp: 45, hpRegen: 3, mpRegen: 4, waterResist: 4,  mDmg: 3, int: 0 },
+        { lv: 8, ac: -5, mr: 20, hp: 55, mp: 50, hpRegen: 4, mpRegen: 5, waterResist: 5, mDmg: 4, int: 2 }
     ];
     earringTiers.forEach(t => {
         ITEMS[`ice_queen_earring_${t.lv}`] = {
@@ -3565,6 +3574,30 @@ const BOSS_SKILLS_REGISTRY = {
             ...(t.int ? { int: t.int } : {}),
             legendary: true,
             desc: `使用冰之結晶強化至第 ${t.lv} 階的冰之女皇耳環。`
+        };
+    });
+    const earring8Variants = [
+        { key: 'str', label: '力量', extra: { str: 2, dmg: 4 }, desc: '力量+2、額外傷害+4' },
+        { key: 'dex', label: '敏捷', extra: { dex: 2, hit: 2, bowDmg: 2 }, desc: '敏捷+2、命中+2、弓傷害+2' },
+        { key: 'int', label: '智力', extra: { int: 2, mDmg: 4 }, desc: '智力+2、魔攻+4' },
+        { key: 'con', label: '體質', extra: { con: 2, dr: 1, hp: 85 }, desc: '體質+2、傷害減免+1、總HP+85' },
+        { key: 'wis', label: '精神', extra: { wis: 2, mr: 25, mpRegen: 7 }, desc: '精神+2、總MR+25、總回魔+7' }
+    ];
+    earring8Variants.forEach(v => {
+        ITEMS[`ice_queen_earring_8_${v.key}`] = {
+            name: `冰之女皇耳環(8階・${v.label})`,
+            type: 'earring',
+            safe: 0,
+            ac: -5,
+            mr: v.extra.mr || 20,
+            hp: v.extra.hp || 55,
+            mp: 50,
+            hpRegen: 4,
+            mpRegen: v.extra.mpRegen || 5,
+            waterResist: 5,
+            ...v.extra,
+            legendary: true,
+            desc: `使用冰之結晶強化至第 8 階的${v.label}特化冰之女皇耳環（${v.desc}）。`
         };
     });
 
@@ -3600,13 +3633,13 @@ const BOSS_SKILLS_REGISTRY = {
     queenObj.drops = [
         { id: 'book_blizzard', rate: 0.9 },
         { id: 'ice_crystal', rate: 100, count: 15 },
-        { id: 'ice_queen_staff_true', rate: 0.12 },
-        { id: 'helm_ice_queen', rate: 0.12 },
-        { id: 'armor_ice_queen', rate: 0.12 },
-        { id: 'boots_ice_queen', rate: 0.12 },
-        { id: 'scroll_armor_blessed', rate: 0.35 },
-        { id: 'gem_high_sapphire', rate: 1.5 },
-        { id: 'gem_high_diamond', rate: 0.6 }
+        { id: 'ice_queen_staff_true', rate: 12 },
+        { id: 'helm_ice_queen', rate: 12 },
+        { id: 'armor_ice_queen', rate: 12 },
+        { id: 'boots_ice_queen', rate: 12 },
+        { id: 'scroll_armor_blessed', rate: 30 },
+        { id: 'gem_high_sapphire', rate: 15 },
+        { id: 'gem_high_diamond', rate: 6 }
     ];
 
     MAPS.crystal_palace = {
@@ -4049,7 +4082,7 @@ const BOSS_SKILLS_REGISTRY = {
         regenPer5Sec: 250,
         spawnMsg: '海賊島地監深處的怨氣不消，被德雷克反手囚禁於此的【怨靈船長普朗克】翻騰著現身！',
         standoffDuration: 3500,
-        standoffMsg: '【對峙】「你……！該死的德雷克走狗，把屬於老子的榮耀富貴還給我……！」',
+        standoffMsg: '【對峙】怨靈船長普朗克不甘地瞪視著你：「你……該死的德雷克走狗！把屬於老子的榮耀富貴還給我……」',
         adena: [1600, 2900],
         drops: [
             { id: 'crystal_elf_storm_shot', rate: 0.6 },
@@ -4123,36 +4156,228 @@ const game = {
     },
 
     renderMapSelect: function() {
-        if (!document.getElementById('map-select')) return;
-        this.ensureTowerProgressState();
         const select = document.getElementById('map-select');
-        const dragonMaps = [
-            { id: 'fafurion_lair', color: '#38bdf8' },
-            { id: 'lindvior_lair', color: '#34d399' },
-            { id: 'valakas_lair', color: '#f87171' },
-            { id: 'antaras_lair', color: '#facc15' }
+        const menu = document.getElementById('map-dropdown-menu');
+        if (!select) return;
+        this.ensureTowerProgressState();
+
+        const dragonConfigs = [
+            { id: 'fafurion_lair', cls: 'text-sky-400 font-bold', icon: '🐲' },
+            { id: 'lindvior_lair', cls: 'text-emerald-400 font-bold', icon: '🐲' },
+            { id: 'valakas_lair', cls: 'text-red-400 font-bold', icon: '🐲' },
+            { id: 'antaras_lair', cls: 'text-yellow-400 font-bold', icon: '🐲' }
         ];
-        const towerMaps = Array.from({ length: 10 }, (_, i) => `toi_${i + 1}f`);
-        const specialBottom = new Set(['crystal_palace', 'crystal_palace_inner', 'crystal_palace_sanctum', ...dragonMaps.map(m => m.id), 'forgotten_island', ...towerMaps]);
-        let keys = Object.keys(MAPS).filter(k => !specialBottom.has(k));
-        keys.sort((a, b) => MAPS[a].name.localeCompare(MAPS[b].name, 'zh-TW'));
-        select.innerHTML = '';
-        keys.forEach(k => { select.innerHTML += `<option value="${k}">${MAPS[k].name}</option>`; });
-        ['crystal_palace', 'crystal_palace_inner', 'crystal_palace_sanctum'].forEach(cpId => {
-            if (MAPS[cpId]) select.innerHTML += `<option value="${cpId}" style="color:#7dd3fc;font-weight:700;">${MAPS[cpId].name}</option>`;
+
+        const getMapRepLevel = (map) => {
+            const mobs = (map?.monsters || []).filter(m => m && m.id !== 'orin_easter');
+            const normals = mobs.filter(m => !m.isBoss);
+            const pool = normals.length > 0 ? normals : mobs;
+            if (pool.length === 0) return 1;
+            const avg = pool.reduce((sum, m) => sum + (Number(m.level) || 1), 0) / pool.length;
+            return normals.length > 0 ? Math.round(avg) : Math.ceil(avg);
+        };
+
+        const getLevelColorClass = (lv) => {
+            if (lv <= 15) return 'text-white';
+            if (lv <= 30) return 'text-green-400';
+            if (lv <= 45) return 'text-yellow-300';
+            if (lv <= 60) return 'text-orange-400';
+            return 'text-red-400';
+        };
+
+        const regionGroups = [
+            {
+                label: '－ 銀騎士村地區 －',
+                ids: ['hidden_valley', 'knight_village', 'desert', 'giant_ant_cave','giant_ant_cave_2f','knight_cave_1f', 'knight_cave_2f', 'knight_cave_3f', 'knight_cave_4f']
+            },
+            {
+                label: '－ 說話之島地區 －',
+                ids: ['talking_island', 'talking_island_forest', 'talking_island_dungeon_1f', 'talking_island_dungeon_2f']
+            },
+            {
+                label: '－ 古魯丁地區 －',
+                ids: ['burning_forest','gludio_dungeon', 'gludio_1f', 'gludio_2f', 'gludio_3f', 'gludio_4f', 'gludio_5f', 'gludio_6f', 'gludio_7f', ]
+            },
+            {
+                label: '－ 奇岩城地區 －',
+                ids: [   'dragon_valley', 'dragon_valley_1f', 'dragon_valley_2f', 'dragon_valley_3f', 'giran_outskirts', ]
+            },
+            {
+                label: '－ 海音城地區 －',
+                ids: ['heine_lake','mirror_forest','eva_kingdom', ]
+            },
+            {
+                label: '－ 火龍窟地區 －',
+                ids: ['fire_dragon_cave', 'fire_dragon_cave_deep', ]
+            },
+            {
+                label: '－ 歐瑞地區 －',
+                ids: ['oren_field', 'oren_snow_wall', 'elmor_battlefield', 'border_fortress', 'ivory_tower_low', 'ivory_tower_mid', 'ivory_tower_high', 'crystal_palace', 'crystal_palace_inner', 'crystal_palace_sanctum']
+            },
+            {
+                label: '－ 海賊島地區 －',
+                ids: [  'pirate_island', 'pirate_island_deep', 'pirate_dungeon_1f', 'pirate_dungeon_2f', 'pirate_dungeon_3f', 'elven_grave',]
+            },
+            {
+                label: '－ 異族領域 －',
+                ids: ['lastavard','underwater_tunnel','shadow_temple', 'demon_temple', ]
+            },
+            {
+                label: '－ 傲慢之塔地區 －',
+                ids: ['twilight_mountain', 'twilight_mountain_deep', ...Array.from({ length: 10 }, (_, i) => `toi_${i + 1}f`)]
+            }
+        ];
+
+        const assignedIds = new Set([...regionGroups.flatMap(g => g.ids), 'forgotten_island', ...dragonConfigs.map(d => d.id)]);
+        const extraIds = Object.keys(MAPS).filter(id => !assignedIds.has(id));
+        if (extraIds.length > 0) {
+            regionGroups.push({ label: '－ 其他區域 －', ids: extraIds });
+        }
+
+        let selectHtml = '';
+        let menuHtml = `
+            <div class="px-2 py-1.5 rounded bg-black/70 border border-gray-800 text-xs text-gray-300 flex flex-wrap items-center gap-x-2 gap-y-0.5">
+                <span class="text-gray-400 font-bold">等級色階：</span>
+                <span class="text-white">白(1-15)</span>
+                <span class="text-green-400">綠(16-30)</span>
+                <span class="text-yellow-300">黃(31-45)</span>
+                <span class="text-orange-400">橙(46-60)</span>
+                <span class="text-red-400">紅(61+)</span>
+            </div>`;
+        this._mapDisplayMeta = {};
+
+        regionGroups.forEach(group => {
+            const validIds = group.ids.filter(id => MAPS[id]);
+            if (validIds.length === 0) return;
+
+            selectHtml += `<optgroup label="${group.label}">`;
+            menuHtml += `<div class="space-y-1"><div class="text-sm font-bold text-zinc-200 bg-zinc-900/95 border border-zinc-700/80 rounded px-2 py-1 text-center tracking-wider">${group.label}</div>`;
+
+            validIds.forEach(mapId => {
+                const map = MAPS[mapId];
+                const hasBoss = (map.monsters || []).some(m => m && m.isBoss);
+                const floor = this.getTowerFloorFromMap(mapId);
+                const locked = floor > 0 && !this.isTowerMapUnlocked(mapId);
+                const repLevel = getMapRepLevel(map);
+                const textCls = floor > 0 ? 'text-yellow-300 font-bold' : getLevelColorClass(repLevel);
+                const bossTag = hasBoss ? ' ⚠️(BOSS)' : '';
+                const displayLabel = `${map.name}${bossTag}`;
+
+                this._mapDisplayMeta[mapId] = { label: displayLabel, cls: textCls };
+
+                if (locked) {
+                    const prevBoss = this.getTowerPreviousBossName(floor);
+                    selectHtml += `<option value="${mapId}" disabled>🔒 ${map.name} (需擊敗${floor - 1}F首領)</option>`;
+                    menuHtml += `
+                        <div class="px-2.5 py-1.5 rounded bg-black/50 border border-gray-800/70 opacity-50 cursor-not-allowed select-none">
+                            <div class="text-sm font-bold text-gray-400">🔒 ${map.name}</div>
+                            <div class="text-xs text-gray-400 pl-4">(需擊敗 ${prevBoss})</div>
+                        </div>`;
+                } else {
+                    const isCur = this.state.currentMap === mapId;
+                    selectHtml += `<option value="${mapId}">${displayLabel}</option>`;
+                    menuHtml += `
+                        <button type="button" onclick="game.selectMapFromDropdown('${mapId}')" class="w-full text-left px-2.5 py-1.5 rounded text-base flex items-center justify-between gap-2 transition-colors ${isCur ? 'bg-yellow-950/60 border border-yellow-600/70' : 'hover:bg-gray-800/80'}">
+                            <span class="truncate ${textCls}">${displayLabel}</span>
+                            ${isCur ? '<span class="text-xs text-yellow-300 shrink-0 font-bold">[目前]</span>' : ''}
+                        </button>`;
+                }
+            });
+
+            selectHtml += `</optgroup>`;
+            menuHtml += `</div>`;
         });
-        dragonMaps.forEach(({ id, color }) => {
-            if (MAPS[id]) select.innerHTML += `<option value="${id}" style="color:${color};font-weight:700;">${MAPS[id].name}</option>`;
+
+        // 特殊挑戰與四龍棲息地（置於最末組）
+        const specialEntries = [];
+        if (MAPS.forgotten_island) {
+            specialEntries.push({
+                id: 'forgotten_island',
+                label: `遺忘之島 ⚠️(BOSS)`,
+                cls: 'text-purple-400 font-bold'
+            });
+        }
+        dragonConfigs.forEach(d => {
+            if (!MAPS[d.id]) return;
+            specialEntries.push({
+                id: d.id,
+                label: `${d.icon} ${MAPS[d.id].name} ⚠️(BOSS)`,
+                cls: d.cls
+            });
         });
-        if (MAPS.forgotten_island) select.innerHTML += `<option value="forgotten_island" style="color:#c084fc;font-weight:700;">${MAPS.forgotten_island.name}</option>`;
-        towerMaps.forEach(id => {
-            if (!MAPS[id]) return;
-            const floor = this.getTowerFloorFromMap(id);
-            const locked = !this.isTowerMapUnlocked(id);
-            const label = locked ? `${MAPS[id].name}（擊敗${this.getTowerPreviousBossName(floor)}後開放）` : MAPS[id].name;
-            select.innerHTML += `<option value="${id}" ${locked ? 'disabled' : ''} style="color:#facc15;font-weight:700;">${label}</option>`;
-        });
+
+        if (specialEntries.length > 0) {
+            const specLabel = '－ 特殊區域：遺忘之島與四龍棲息地 －';
+            selectHtml += `<optgroup label="${specLabel}">`;
+            menuHtml += `<div class="space-y-1"><div class="text-sm font-bold text-red-200 bg-red-950/40 border border-red-900/60 rounded px-2 py-1 text-center tracking-wider">${specLabel}</div>`;
+            specialEntries.forEach(entry => {
+                this._mapDisplayMeta[entry.id] = { label: entry.label, cls: entry.cls };
+                const isCur = this.state.currentMap === entry.id;
+                selectHtml += `<option value="${entry.id}">${entry.label}</option>`;
+                menuHtml += `
+                    <button type="button" onclick="game.selectMapFromDropdown('${entry.id}')" class="w-full text-left px-2.5 py-1.5 rounded text-base flex items-center justify-between gap-2 transition-colors ${isCur ? 'bg-yellow-950/60 border border-yellow-600/70' : 'hover:bg-gray-800/80'}">
+                        <span class="truncate ${entry.cls}">${entry.label}</span>
+                        ${isCur ? '<span class="text-xs text-yellow-300 shrink-0 font-bold">[目前]</span>' : ''}
+                    </button>`;
+            });
+            selectHtml += `</optgroup>`;
+            menuHtml += `</div>`;
+        }
+
+        select.innerHTML = selectHtml;
         select.value = this.state.currentMap;
+        if (menu) menu.innerHTML = menuHtml;
+        this.updateMapDropdownButton();
+    },
+
+    updateMapDropdownButton: function() {
+        const labelEl = document.getElementById('btn-map-dropdown-label');
+        if (!labelEl) return;
+        const curId = this.state.currentMap;
+        const meta = this._mapDisplayMeta?.[curId];
+        if (meta) {
+            labelEl.innerText = meta.label;
+            labelEl.className = `truncate ${meta.cls}`;
+        } else if (MAPS[curId]) {
+            labelEl.innerText = MAPS[curId].name;
+            labelEl.className = 'truncate text-gray-200';
+        }
+    },
+
+    toggleMapDropdown: function(evt) {
+        if (evt) evt.stopPropagation();
+        const menu = document.getElementById('map-dropdown-menu');
+        const btn = document.getElementById('btn-map-dropdown');
+        if (!menu || !btn) return;
+        const willOpen = menu.classList.contains('hidden');
+        if (!willOpen) {
+            this.closeMapDropdown();
+            return;
+        }
+        this.renderMapSelect();
+        const rect = btn.getBoundingClientRect();
+        menu.style.top = `${Math.min(window.innerHeight - 120, rect.bottom + 4)}px`;
+        menu.style.right = `${Math.max(8, window.innerWidth - rect.right)}px`;
+        menu.classList.remove('hidden');
+        menu.querySelector('button.bg-yellow-950\\/60')?.scrollIntoView({ block: 'center' });
+
+        if (!this._mapOutsideClickBound) {
+            this._mapOutsideClickBound = true;
+            document.addEventListener('click', (e) => {
+                const wrap = document.getElementById('map-custom-dropdown-wrap');
+                if (wrap && !wrap.contains(e.target)) this.closeMapDropdown();
+            });
+        }
+    },
+
+    closeMapDropdown: function() {
+        const menu = document.getElementById('map-dropdown-menu');
+        if (menu) menu.classList.add('hidden');
+    },
+
+    selectMapFromDropdown: function(mapId) {
+        this.closeMapDropdown();
+        this.changeMap(mapId);
     },
 
     getTowerFloorFromMap: function(mapId) {
@@ -4507,6 +4732,7 @@ const game = {
                 }
                 this.state.worldMode = (this.state.rebornCount >= 1 && savedData.worldMode === 'reincarnation') ? 'reincarnation' : 'normal';
                 if (typeof this.updateWorldModeUI === 'function') this.updateWorldModeUI();
+                this.state.hasCodeBreakerTitle = !!savedData.hasCodeBreakerTitle;
                 if (this.state.hasCodeBreakerTitle && (this.state.dGodEncounterPhase || 0) < 2) {
                     this.state.dGodEncounterPhase = 2;
                 }
@@ -4895,7 +5121,8 @@ const game = {
         if (!row.monsters) row.monsters = {};
         row.kills = Math.max(0, parseInt(row.kills) || 0) + amount;
         if (monster.isBoss) row.bossKills = Math.max(0, parseInt(row.bossKills) || 0) + amount;
-        row.monsters[monster.id] = Math.max(0, parseInt(row.monsters[monster.id]) || 0) + amount;
+        const killKey = monster.isReincarnationBoss ? `reinc_${monster.id}` : monster.id;
+        row.monsters[killKey] = Math.max(0, parseInt(row.monsters[killKey]) || 0) + amount;
         if (!silent) {
             this.checkAchievements();
             this.refreshAdventureRecordsIfOpen();
@@ -4954,12 +5181,20 @@ const game = {
         });
     },
 
-    getMapDropItemIds: function(mapId) {
+    getEffectiveMapMonsters: function(mapId) {
         let map = MAPS[mapId];
         if (!map || !Array.isArray(map.monsters)) return [];
-        const isReborn = (this.state.rebornCount || 0) >= 1;
+        if (mapId === 'pirate_dungeon_3f' && this.state.plunkDefeated && window.WRAITH_PLUNK_TEMPLATE) {
+            return map.monsters.map(m => (m && m.id === 'drake_pirate') ? window.WRAITH_PLUNK_TEMPLATE : m);
+        }
+        return map.monsters;
+    },
+
+    getMapDropItemIds: function(mapId) {
+        const monsters = this.getEffectiveMapMonsters(mapId);
+        if (monsters.length === 0) return [];
         let ids = new Set();
-        map.monsters.forEach(monster => {
+        monsters.forEach(monster => {
             (monster.drops || []).forEach(drop => {
                 if (drop && ITEMS[drop.id] && !this.isRemovedSystemItem(drop.id) && !(monster.isBoss && this.isBossTrashDrop(drop.id))) {
                     ids.add(drop.id);
@@ -5337,7 +5572,7 @@ const game = {
         return { level: monster.level || 0, hp, ac, mr };
     },
 
-    showBossSkillsModal: function(bossId, isReincarnation = false, onCloseCb = null) {
+    showBossSkillsModal: function(bossId, isReincarnation = false, onCloseCb = null, closeBtnText = '關閉') {
         let titleText = '';
         let skills = [];
         let borderCls = isReincarnation ? 'border-red-600/80' : 'border-purple-500/80';
@@ -5352,9 +5587,17 @@ const game = {
             skills = Array.isArray(cfg.skills) ? cfg.skills : [];
         } else {
             let bossName = bossId;
-            for (const map of Object.values(MAPS)) {
-                const found = map?.monsters?.find(m => m.id === bossId);
-                if (found) { bossName = found.name; break; }
+            if (this.state.targetMonster?.id === bossId && this.state.targetMonster.name) {
+                bossName = this.state.targetMonster.name;
+            } else if (window.PLUNK_BOSS_TEMPLATE?.id === bossId) {
+                bossName = window.PLUNK_BOSS_TEMPLATE.name;
+            } else if (window.WRAITH_PLUNK_TEMPLATE?.id === bossId) {
+                bossName = window.WRAITH_PLUNK_TEMPLATE.name;
+            } else {
+                for (const map of Object.values(MAPS)) {
+                    const found = map?.monsters?.find(m => m.id === bossId);
+                    if (found) { bossName = found.name; break; }
+                }
             }
             titleText = `👑 ${bossName} ── 技能概要`;
             skills = (typeof BOSS_SKILLS_REGISTRY !== 'undefined' && Array.isArray(BOSS_SKILLS_REGISTRY[bossId])) ? BOSS_SKILLS_REGISTRY[bossId] : [];
@@ -5372,20 +5615,21 @@ const game = {
             `).join('')
             : '<div class="text-xs text-gray-300 py-2">目前尚未登錄技能概要。</div>';
 
+        const lockBackdrop = typeof onCloseCb === 'function';
         const modal = document.createElement('div');
         modal.id = 'reincarnation-boss-skills-modal';
-        modal.className = 'fixed inset-0 z-[9995] flex items-center justify-center bg-black/75 backdrop-blur-sm opacity-0 transition-opacity duration-200 p-4';
+        modal.className = 'fixed inset-0 z-[9995] flex items-center justify-center bg-black/80 backdrop-blur-sm opacity-0 transition-opacity duration-200 p-4';
         modal.innerHTML = `
             <div class="bg-gray-900 border-2 ${borderCls} rounded-xl max-w-lg w-full max-h-[82vh] flex flex-col p-5 shadow-2xl">
                 <div class="flex items-center justify-between border-b border-gray-700 pb-2.5 mb-3">
                     <span class="text-lg font-bold ${titleCls}">${this.escapeHtml(titleText)}</span>
-                    <button type="button" id="btn-close-boss-skills-x" class="text-gray-300 hover:text-white text-lg font-bold px-2">✕</button>
+                    ${lockBackdrop ? '' : '<button type="button" id="btn-close-boss-skills-x" class="text-gray-300 hover:text-white text-lg font-bold px-2">✕</button>'}
                 </div>
                 <div class="overflow-y-auto custom-scroll pr-1 space-y-2.5">
                     ${skillsHtml}
                 </div>
                 <div class="flex justify-end pt-3 mt-3 border-t border-gray-800">
-                    <button type="button" id="btn-close-boss-skills" class="btn-ui ${btnCls} !px-5 !py-1.5 text-sm font-bold">關閉</button>
+                    <button type="button" id="btn-close-boss-skills" class="btn-ui ${btnCls} !px-5 !py-1.5 text-sm font-bold">${this.escapeHtml(closeBtnText)}</button>
                 </div>
             </div>
         `;
@@ -5396,17 +5640,53 @@ const game = {
             modal.classList.add('opacity-100');
         });
 
-         const closeModal = () => {
-         modal.classList.remove('opacity-100');
-         modal.classList.add('opacity-0');
-         setTimeout(() => {
-         modal.remove();
-         if (typeof onCloseCb === 'function') onCloseCb();
-         }, 200);
-   };
-        modal.querySelector('#btn-close-boss-skills-x').onclick = closeModal;
+        const closeModal = () => {
+            modal.classList.remove('opacity-100');
+            modal.classList.add('opacity-0');
+            setTimeout(() => {
+                modal.remove();
+                if (typeof onCloseCb === 'function') onCloseCb();
+            }, 200);
+        };
+        const xBtn = modal.querySelector('#btn-close-boss-skills-x');
+        if (xBtn) xBtn.onclick = closeModal;
         modal.querySelector('#btn-close-boss-skills').onclick = closeModal;
-        modal.onclick = (e) => { if (e.target === modal) closeModal(); };
+        if (!lockBackdrop) modal.onclick = (e) => { if (e.target === modal) closeModal(); };
+    },
+
+    showPlunkEncounterModal: function(plunkRef) {
+        const existing = document.getElementById('plunk-encounter-modal');
+        if (existing) existing.remove();
+        const modal = document.createElement('div');
+        modal.id = 'plunk-encounter-modal';
+        modal.className = 'fixed inset-0 z-[9994] flex items-center justify-center bg-black/85 backdrop-blur-sm p-4';
+        modal.innerHTML = `
+            <div class="bg-gray-900 border-2 border-red-600/80 rounded-xl max-w-lg w-full p-6 shadow-2xl space-y-4">
+                <div class="text-lg font-bold text-red-400 border-b border-gray-700 pb-2">☠️ 宿命仇敵</div>
+            　<div class="text-sm md:text-base leading-relaxed space-y-2.5">
+    　　　　　　　<p class="text-white font-bold">「德雷克......你竟然沒死？」</p>
+    　　　　　　　<p class="text-gray-300">身著華麗海賊披風的男人不敢置信地看著你，但隨即面露凶光。</p>
+   　　　　　　　 <p class="text-white font-bold">「不可能...中了我的鉛彈，沒有人能活下來！哼...過去的亡靈想來找我索命嗎？那就試試吧...」</p>
+    　　　　　　　<div class="pt-2 border-t border-gray-800/80 space-y-1.5">
+       　　　　　　　 <p class="text-gray-300">隨著普朗克拔出彎刀與火槍，你彷彿聽到耳邊傳來德雷克的聲音：</p>
+       　　　　　　　 <p class="text-sky-300 font-bold">「別怕...幫我完成復仇。我會幫助你的...」</p>
+   　　　　　　　 </div>
+　　　　　　　　</div>
+                <div class="flex justify-end pt-2 border-t border-gray-800">
+                    <button type="button" id="btn-plunk-view-skills" class="btn-ui border-red-500 bg-red-950/60 text-red-200 !px-5 !py-2 text-sm font-bold">查看大海賊普朗克技能</button>
+                </div>
+            </div>
+        `;
+        document.body.appendChild(modal);
+        modal.querySelector('#btn-plunk-view-skills').onclick = () => {
+            modal.remove();
+            this.showBossSkillsModal('pirate_plunk', false, () => {
+                if (this.state.targetMonster === plunkRef) {
+                    this.state.monsterSpecialTick = 0;
+                    this.state.combatPauseUntil = 0;
+                }
+            }, '開始戰鬥');
+        };
     },
 
     showReincarnationBossSkillsModal: function(bossId) {
@@ -5458,7 +5738,7 @@ const game = {
          return `<span id="drop-check-${mapId}-${d.id}" class="${got ? 'c-success' : 'c-sys'} text-xs mr-2 inline-block my-0.5 cursor-help" title="${safeTooltip}">${got ? '✓' : '□'} ${def.name}</span>`;
      };
 
-        let monstersHtml = (map.monsters || []).map(monster => {
+        let monstersHtml = this.getEffectiveMapMonsters(mapId).map(monster => {
             let drops = (monster.drops || []).filter(d => d && ITEMS[d.id] && !this.isRemovedSystemItem(d.id) && !(monster.isBoss && this.isBossTrashDrop(d.id)));
             let killCount = (stats.monsters || {})[monster.id] || 0;
             let dropItemsHtml = drops.length ? drops.map(buildDropSpan).join('') : '<span class="c-sys text-xs">無特殊掉落</span>';
@@ -5502,7 +5782,7 @@ const game = {
                             </div>
                             <div class="flex items-center gap-2 shrink-0">
                                 <button type="button" class="btn-ui !px-2.5 !py-0.5 text-xs border-red-600 text-red-200 shrink-0" onclick="game.showReincarnationBossSkillsModal('${reincCfg.id}')">查看技能</button>
-                                <span class="c-sys text-xs">擊敗 ${killCount.toLocaleString()}</span>
+                                <span class="c-sys text-xs">擊敗 ${((stats.monsters || {})[`reinc_${reincCfg.id}`] || 0).toLocaleString()}</span>
                             </div>
                         </div>
                         <div class="text-xs text-gray-300 mt-1">Lv.${rStats.level} ｜ HP ${rStats.hp.toLocaleString()} ｜ 物防(AC) ${rStats.ac} ｜ 魔防(MR) ${rStats.mr}%</div>
@@ -6535,6 +6815,10 @@ const game = {
             && (getId('ring1') === 'ring_captain' || getId('ring2') === 'ring_captain');
     },
 
+    isCaptainGearEnchantLocked: function(itemId) {
+        return !!this.state.pirateSoulSeen && !this.state.plunkDefeated && ['hat_captain', 'cloak_captain', 'amulet_captain', 'ring_captain'].includes(itemId);
+    },
+    
     isCaptainGearSlotLocked: function(slot) {
         if (!this.state.pirateSoulSeen || this.state.plunkDefeated) return false;
         const eq = this.state.equipment || {};
@@ -6781,6 +7065,7 @@ const game = {
     },
 
     renderAlphaQuestPanel: function() {
+        this._alphaQuestInDetail = false;
         const box = document.getElementById('alpha-quest-container');
         const quoteEl = document.getElementById('shop-dialog-quote');
         if (!box) return;
@@ -6788,18 +7073,12 @@ const game = {
         const stage = this.state.pirateQuestStage || 0;
         const hasCompass = this.getItemCount('pirate_compass') >= 1;
 
-        if (stage === 0 && !hasCompass) {
+       const hasActivePirateQuest = (stage >= 1 && stage <= 3) || (stage === 0 && hasCompass);
+        if (!hasActivePirateQuest) {
             if (quoteEl) quoteEl.innerText = '「你目前並未觸發特殊任務...到處走走晃晃吧，轉動命運的齒輪，也許就藏在你意想不到的地方。」';
             box.innerHTML = `<div class="p-6 bg-gray-950 rounded-xl border border-gray-800 text-center text-sm text-gray-400">目前尚未持有可觸發特殊任務的線索物品。</div>`;
             return;
         }
-
-        if (stage === 99) {
-            if (quoteEl) quoteEl.innerText = '「你的表現很不錯...希望下次也能看到你大放異彩。」';
-            box.innerHTML = `<div class="p-6 bg-gray-950 rounded-xl border border-blue-900/50 text-center text-sm text-blue-200">海賊島的古物委託已圓滿完成。</div>`;
-            return;
-        }
-
         if (quoteEl) quoteEl.innerText = '「看來命運女神想要測試你的實力....向她，也向我證明你自己吧。」';
 
         let cardTitle = '詢問關於海賊的古老羅盤';
@@ -6840,7 +7119,16 @@ const game = {
         this.updateUI();
     },
 
+    refreshAlphaQuestIfOpen: function() {
+        const shopTab = document.getElementById('tab-shop');
+        const questPanel = document.getElementById('shop-panel-alpha-quest');
+        if (!shopTab || shopTab.classList.contains('hidden') || !questPanel || questPanel.classList.contains('hidden')) return;
+        if (this._alphaQuestInDetail) this.enterAlphaPirateQuestDetail();
+        else this.renderAlphaQuestPanel();
+    },
+    
     enterAlphaPirateQuestDetail: function() {
+        this._alphaQuestInDetail = true;
         const box = document.getElementById('alpha-quest-container');
         const quoteEl = document.getElementById('shop-dialog-quote');
         if (!box) return;
@@ -6934,13 +7222,15 @@ const game = {
         }
         this.removeItemById('quest_despair_log', 5);
         this.state.pirateQuestStage = 99;
-        this.addInventory(weaponId, 1, 0, false);
-        this.logSystem(`🎉 完成海賊島古物任務！獲得【${ITEMS[weaponId]?.name || weaponId}】！`, 'blessed');
+        this._alphaQuestInDetail = false;
+        this.addInventory(weaponId, 1, 0, true);
+        const blessedName = `受祝福的 ${ITEMS[weaponId]?.name || weaponId}`;
+        this.logSystem(`🎉 完成海賊島古物任務！獲得【${blessedName}】！`, 'blessed');
 
         const quoteEl = document.getElementById('shop-dialog-quote');
         const box = document.getElementById('alpha-quest-container');
         if (quoteEl) quoteEl.innerText = '「你的表現很不錯...希望下次也能看到你大放異彩。」';
-        if (box) box.innerHTML = `<div class="p-4 bg-gray-950 rounded-xl border border-green-700/60 text-center text-sm text-green-300">已領取【${ITEMS[weaponId]?.name || weaponId}】！</div>`;
+        if (box) box.innerHTML = `<div class="p-4 bg-gray-950 rounded-xl border border-yellow-600/70 text-center text-sm text-yellow-300 font-bold">已領取【${blessedName}】！</div>`;
         this.renderShopNavButtons('hub_only', '任務完成');
         this.renderInventory();
         this.updateUI();
@@ -7043,9 +7333,9 @@ const game = {
         if (mode === 'north') {
             this.renderNorthMinesweeperPuzzle(container, qty);
         } else if (mode === 'south') {
-            this.renderSouth1A2BPuzzle(container, qty);
+            this.renderSouthLightsOutPuzzle(container, qty);
         } else {
-            this.renderDrakeLogicPuzzle(container, mode, qty);
+            this.renderDrake1A2BPuzzle(container, mode, qty);
         }
     },
 
@@ -7142,13 +7432,122 @@ const game = {
         }
     },
 
-    // 南岸：1A2B 互動猜數字（免費 2 組提示 ＋ 4 次 / 3 次互動輸入機會）
-    renderSouth1A2BPuzzle: function(container, qty) {
-        const len = qty === 1 ? 3 : 4;
-        const maxTries = qty === 10 ? 3 : 4;
+    // 南岸：3×3 古代海賊機關陣（Lights Out）
+    renderSouthLightsOutPuzzle: function(container, qty) {
+        const flipCount = qty === 1 ? 2 : (qty === 5 ? 3 : 4);
+        const maxSteps = qty === 1 ? 5 : (qty === 5 ? 6 : 7);
+
+        const board = Array(9).fill(true);
+        const toggleAt = (arr, idx) => {
+            const r = Math.floor(idx / 3), c = idx % 3;
+            [[0,0], [-1,0], [1,0], [0,-1], [0,1]].forEach(([dr, dc]) => {
+                const nr = r + dr, nc = c + dc;
+                if (nr >= 0 && nr < 3 && nc >= 0 && nc < 3) {
+                    const ni = nr * 3 + nc;
+                    arr[ni] = !arr[ni];
+                }
+            });
+        };
+
+        const indices = [0,1,2,3,4,5,6,7,8];
+        for (let i = indices.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [indices[i], indices[j]] = [indices[j], indices[i]];
+        }
+        indices.slice(0, flipCount).forEach(idx => toggleAt(board, idx));
+
+        this._southLightsState = {
+            qty,
+            maxSteps,
+            stepsUsed: 0,
+            initialBoard: [...board],
+            board: [...board]
+        };
+        this.drawSouthLightsOutUI(container);
+    },
+
+    drawSouthLightsOutUI: function(container) {
+        const st = this._southLightsState;
+        if (!st) return;
+        const remain = Math.max(0, st.maxSteps - st.stepsUsed);
+        const cellsHtml = st.board.map((lit, idx) => `
+            <button type="button" onclick="game.clickSouthLightCell(${idx})" class="h-16 rounded-lg border-2 font-bold text-xl transition-all ${lit ? 'bg-amber-400/90 border-yellow-200 text-amber-950 shadow-[0_0_14px_rgba(251,191,36,0.75)]' : 'bg-gray-900 border-gray-700 text-gray-500 hover:border-gray-500'}">
+                ${lit ? '🔆' : '🌑'}
+            </button>
+        `).join('');
+
+        container.innerHTML = `
+            <div class="flex items-center justify-between border-b border-gray-700 pb-2">
+                <span class="text-base font-bold text-yellow-300">🪨 南岸尋寶（3×3 海賊機關陣 × ${st.qty} 張）</span>
+                <button type="button" class="text-gray-300 hover:text-white text-lg font-bold px-2" onclick="document.getElementById('treasure-map-modal')?.remove()">✕</button>
+            </div>
+            <div class="text-xs text-gray-200 leading-relaxed">
+                點擊任一石板會同時反轉「該格及上下左右相鄰格」的亮/暗狀態，目標是讓 <span class="text-yellow-300 font-bold">9 格全部亮起</span>！<br>
+                剩餘步數：<span class="text-green-300 font-bold text-sm">${remain}</span> / ${st.maxSteps} 步
+            </div>
+            <div class="grid grid-cols-3 gap-2.5 max-w-[240px] mx-auto py-1">
+                ${cellsHtml}
+            </div>
+            <div class="flex justify-between items-center pt-1">
+                <button type="button" class="btn-ui !px-3.5 !py-1.5 text-xs border-sky-600 text-sky-200" onclick="game.resetSouthLightsOut()">🔄 重置機關及步數</button>
+                <button type="button" class="btn-ui !px-3.5 !py-1.5 text-xs border-gray-600 text-gray-300" onclick="document.getElementById('treasure-map-modal')?.remove()">放棄</button>
+            </div>
+        `;
+    },
+
+    resetSouthLightsOut: function() {
+        const st = this._southLightsState;
+        const modal = document.getElementById('treasure-map-modal');
+        if (!st || !modal) return;
+        st.board = [...st.initialBoard];
+        st.stepsUsed = 0;
+        this.drawSouthLightsOutUI(modal.firstElementChild);
+    },
+
+    clickSouthLightCell: function(idx) {
+        const st = this._southLightsState;
+        const modal = document.getElementById('treasure-map-modal');
+        if (!st || !modal) return;
+
+        const r = Math.floor(idx / 3), c = idx % 3;
+        [[0,0], [-1,0], [1,0], [0,-1], [0,1]].forEach(([dr, dc]) => {
+            const nr = r + dr, nc = c + dc;
+            if (nr >= 0 && nr < 3 && nc >= 0 && nc < 3) {
+                const ni = nr * 3 + nc;
+                st.board[ni] = !st.board[ni];
+            }
+        });
+        st.stepsUsed++;
+
+        if (st.board.every(Boolean)) {
+            modal.remove();
+            if (this.consumeTreasureForAttempt('south', st.qty)) {
+                this.grantTreasureMapRewards('south', st.qty);
+            }
+            return;
+        }
+
+        if (st.stepsUsed >= st.maxSteps) {
+            modal.remove();
+            this.consumeTreasureForAttempt('south', 1);
+            this.logSystem(`❌ 步數耗盡，機關鎖死了！1 張【南岸藏寶圖】損壞無法使用。`, 'danger');
+            this.renderInventory();
+            this.updateUI();
+            return;
+        }
+
+        this.drawSouthLightsOutUI(modal.firstElementChild);
+    },
+
+    // 德雷克秘寶圖：4 位數 1A2B 密碼破譯（含 0~9 刪除線備忘按鈕）
+    renderDrake1A2BPuzzle: function(container, mode, qty) {
+        const len = 4;
+        const maxDigit = qty === 1 ? 7 : 9;
+        const maxTries = qty === 10 ? 6 : 7;
 
         const genCode = () => {
-            const digits = ['0','1','2','3','4','5','6','7','8','9'];
+            const digits = [];
+            for (let d = 0; d <= maxDigit; d++) digits.push(String(d));
             for (let i = digits.length - 1; i > 0; i--) {
                 const j = Math.floor(Math.random() * (i + 1));
                 [digits[i], digits[j]] = [digits[j], digits[i]];
@@ -7175,12 +7574,12 @@ const game = {
             history.push({ g, a: res.a, b: res.b, free: true });
         }
 
-        this._southPuzzleState = { secret, len, maxTries, triesLeft: maxTries, history, qty };
-        this.drawSouth1A2BUI(container);
+        this._drake1A2BState = { secret, len, maxDigit, maxTries, triesLeft: maxTries, history, mode, qty, crossed: {} };
+        this.drawDrake1A2BUI(container);
     },
 
-    drawSouth1A2BUI: function(container) {
-        const st = this._southPuzzleState;
+    drawDrake1A2BUI: function(container) {
+        const st = this._drake1A2BState;
         if (!st) return;
         const histHtml = st.history.map((h, idx) => `
             <div class="bg-black/50 border border-gray-800 rounded px-3 py-1.5 text-sm flex justify-between items-center">
@@ -7189,57 +7588,82 @@ const game = {
             </div>
         `).join('');
 
-        const keypadBtns = ['1','2','3','4','5','6','7','8','9','0'].map(d =>
-            `<button type="button" class="btn-ui !py-1.5 text-sm font-mono font-bold border-gray-600 text-white hover:border-yellow-500" onclick="game.appendSouthDigit('${d}')">${d}</button>`
-        ).join('');
+        const keypadBtns = [];
+        for (let d = 0; d <= st.maxDigit; d++) {
+            const s = String(d);
+            keypadBtns.push(`<button type="button" class="btn-ui !py-1.5 text-sm font-mono font-bold border-gray-600 text-white hover:border-yellow-500" onclick="game.appendDrakeDigit('${s}')">${s}</button>`);
+        }
+
+        const memoBtns = [];
+        for (let d = 0; d <= st.maxDigit; d++) {
+            const s = String(d);
+            const isCrossed = !!st.crossed[s];
+            memoBtns.push(`<button type="button" onclick="game.toggleDrakeMemoDigit('${s}')" class="px-2 py-1 rounded border text-xs font-mono font-bold transition-colors ${isCrossed ? 'bg-gray-900 border-gray-800 text-gray-500 line-through' : 'bg-gray-800 border-gray-600 text-sky-200 hover:border-sky-400'}">${s}</button>`);
+        }
 
         container.innerHTML = `
             <div class="flex items-center justify-between border-b border-gray-700 pb-2">
-                <span class="text-base font-bold text-yellow-300">🔢 南岸尋寶（1A2B 互動推理 × ${st.qty} 張）</span>
+                <span class="text-base font-bold text-yellow-300">☠️ 海賊秘寶圖（1A2B 密碼破譯 × ${st.qty} ${st.mode === 'drake_pair' ? '組' : '張'}）</span>
                 <button type="button" class="text-gray-300 hover:text-white text-lg font-bold px-2" onclick="document.getElementById('treasure-map-modal')?.remove()">✕</button>
             </div>
             <div class="text-xs text-gray-200 leading-relaxed">
-                請輸入 <span class="text-yellow-300 font-bold">${st.len} 位不重複數字</span>（A=數字與位置皆對，B=數字對位置錯）。剩餘猜測次數：<span class="text-green-300 font-bold text-sm">${st.triesLeft}</span> 次
+                請輸入 <span class="text-yellow-300 font-bold">4 位不重複數字（0～${st.maxDigit}）</span>（A=數字與位置皆對，B=數字對位置錯）。剩餘次數：<span class="text-green-300 font-bold text-sm">${st.triesLeft}</span> 次
             </div>
-            <div class="space-y-1.5 max-h-44 overflow-y-auto custom-scroll pr-1">${histHtml}</div>
-            <div id="south-1a2b-err" class="text-xs text-red-400 min-h-[16px]"></div>
+            <div class="space-y-1.5 max-h-40 overflow-y-auto custom-scroll pr-1">${histHtml}</div>
+            <div class="bg-black/35 border border-gray-800 rounded p-2 space-y-1">
+                <div class="text-[11px] text-gray-400">📝 備忘區（點擊數字可切換刪除線排除）：</div>
+                <div class="flex flex-wrap gap-1">${memoBtns.join('')}</div>
+            </div>
+            <div id="drake-1a2b-err" class="text-xs text-red-400 min-h-[16px]"></div>
             <div class="flex items-center gap-2">
-                <input id="south-1a2b-input" type="text" maxlength="${st.len}" inputmode="numeric" placeholder="輸入${st.len}位不重複數字" class="flex-1 bg-black border border-yellow-600/80 text-white text-center font-mono text-lg tracking-widest py-1.5 rounded outline-none" onkeydown="if(event.key==='Enter') game.submitSouth1A2BGuess()">
-                <button type="button" class="btn-ui border-green-600 text-green-200 !px-4 !py-1.5 font-bold" onclick="game.submitSouth1A2BGuess()">送出</button>
+                <input id="drake-1a2b-input" type="text" maxlength="${st.len}" inputmode="numeric" placeholder="輸入4位不重複數字(0~${st.maxDigit})" class="flex-1 bg-black border border-yellow-600/80 text-white text-center font-mono text-lg tracking-widest py-1.5 rounded outline-none" onkeydown="if(event.key==='Enter') game.submitDrake1A2BGuess()">
+                <button type="button" class="btn-ui border-green-600 text-green-200 !px-4 !py-1.5 font-bold" onclick="game.submitDrake1A2BGuess()">送出</button>
             </div>
             <div class="grid grid-cols-6 gap-1.5 pt-1">
-                ${keypadBtns}
-                <button type="button" class="btn-ui !py-1.5 text-xs border-gray-700 text-gray-300" onclick="game.backspaceSouthDigit()">退格</button>
-                <button type="button" class="btn-ui !py-1.5 text-xs border-red-800 text-red-200" onclick="document.getElementById('south-1a2b-input').value=''">清除</button>
+                ${keypadBtns.join('')}
+                <button type="button" class="btn-ui !py-1.5 text-xs border-gray-700 text-gray-300" onclick="game.backspaceDrakeDigit()">退格</button>
+                <button type="button" class="btn-ui !py-1.5 text-xs border-red-800 text-red-200" onclick="document.getElementById('drake-1a2b-input').value=''">清除</button>
             </div>
         `;
-        const inp = document.getElementById('south-1a2b-input');
+        const inp = document.getElementById('drake-1a2b-input');
         if (inp) inp.focus();
     },
 
-    appendSouthDigit: function(d) {
-        const st = this._southPuzzleState;
-        const inp = document.getElementById('south-1a2b-input');
+    toggleDrakeMemoDigit: function(d) {
+        const st = this._drake1A2BState;
+        const modal = document.getElementById('treasure-map-modal');
+        if (!st || !modal) return;
+        st.crossed[d] = !st.crossed[d];
+        const prevVal = document.getElementById('drake-1a2b-input')?.value || '';
+        this.drawDrake1A2BUI(modal.firstElementChild);
+        const inp = document.getElementById('drake-1a2b-input');
+        if (inp) inp.value = prevVal;
+    },
+
+    appendDrakeDigit: function(d) {
+        const st = this._drake1A2BState;
+        const inp = document.getElementById('drake-1a2b-input');
         if (!st || !inp) return;
         if (inp.value.length >= st.len || inp.value.includes(d)) return;
         inp.value += d;
     },
 
-    backspaceSouthDigit: function() {
-        const inp = document.getElementById('south-1a2b-input');
+    backspaceDrakeDigit: function() {
+        const inp = document.getElementById('drake-1a2b-input');
         if (inp && inp.value.length > 0) inp.value = inp.value.slice(0, -1);
     },
 
-    submitSouth1A2BGuess: function() {
-        const st = this._southPuzzleState;
-        const inp = document.getElementById('south-1a2b-input');
-        const errEl = document.getElementById('south-1a2b-err');
+    submitDrake1A2BGuess: function() {
+        const st = this._drake1A2BState;
+        const inp = document.getElementById('drake-1a2b-input');
+        const errEl = document.getElementById('drake-1a2b-err');
         const modal = document.getElementById('treasure-map-modal');
         if (!st || !inp || !modal) return;
 
         const guess = inp.value.trim();
-        if (!/^\d+$/.test(guess) || guess.length !== st.len || new Set(guess.split('')).size !== st.len) {
-            if (errEl) errEl.innerText = `請輸入 ${st.len} 位不重複的數字！`;
+        const rangeReg = new RegExp(`^[0-${st.maxDigit}]+$`);
+        if (!rangeReg.test(guess) || guess.length !== st.len || new Set(guess.split('')).size !== st.len) {
+            if (errEl) errEl.innerText = `請輸入 4 位不重複的數字（0～${st.maxDigit}）！`;
             return;
         }
 
@@ -7251,8 +7675,8 @@ const game = {
 
         if (a === st.len) {
             modal.remove();
-            if (this.consumeTreasureForAttempt('south', st.qty)) {
-                this.grantTreasureMapRewards('south', st.qty);
+            if (this.consumeTreasureForAttempt(st.mode, st.qty)) {
+                this.grantTreasureMapRewards('drake', st.qty);
             }
             return;
         }
@@ -7261,230 +7685,13 @@ const game = {
         st.history.push({ g: guess, a, b, free: false });
         if (st.triesLeft <= 0) {
             modal.remove();
-            this.consumeTreasureForAttempt('south', 1);
-            this.logSystem(`❌ 猜測次數用盡！正確密碼為【${st.secret}】，1 張【南岸藏寶圖】損壞無法使用。`, 'danger');
+            this.consumeTreasureForAttempt(st.mode, 1);
+            this.logSystem(`❌ 嘗試次數用盡！正確密碼為【${st.secret}】，1 份【海賊秘寶圖】損壞無法使用。`, 'danger');
             this.renderInventory();
             this.updateUI();
             return;
         }
-        this.drawSouth1A2BUI(modal.firstElementChild);
-    },
-
-    // 德雷克秘寶圖：15 題海賊邏輯推理題庫 ＋ 動態人名抽換（絕無普朗克）＋ 選項洗牌
-    renderDrakeLogicPuzzle: function(container, mode, qty) {
-        const bank = {
-            1: [
-                {
-                    need: 4,
-                    q: '船艙共有 1～4 號四間房，依線索找出「誰住在 3 號房」？',
-                    clues: ['1. {P2} 不住在 1 號也不住在 4 號。', '2. {P1} 住在 1 號房。', '3. {P3} 的房號比 {P2} 大。'],
-                    options: ['{P1}', '{P2}', '{P3}', '{P4}'],
-                    ans: '{P2}'
-                },
-                {
-                    need: 3,
-                    q: '甲板上擺著紅、藍、綠、金四個酒桶，依線索找出「哪個酒桶藏著寶藏鑰匙」？',
-                    clues: ['1. {P1} 確認鑰匙不在紅桶，也不在金桶。', '2. {P2} 剛把藍桶灌滿了朗姆酒，裡面沒有鑰匙。', '3. {P3} 看見鑰匙在剩下的木桶裡。'],
-                    options: ['紅桶', '藍桶', '綠桶', '金桶'],
-                    ans: '綠桶'
-                },
-                {
-                    need: 3,
-                    q: '{P1}、{P2}、{P3} 三人輪流看守北岸、南岸、地監，請問「誰負責看守地監」？',
-                    clues: ['1. {P1} 怕黑，絕不去地監，也不想去北岸。', '2. {P2} 今天被派往北岸巡邏。', '3. 三人各自負責不同區域。'],
-                    options: ['{P1}', '{P2}', '{P3}', '無人看守'],
-                    ans: '{P3}'
-                },
-                {
-                    need: 4,
-                    q: '四件戰利品（金杯、珍珠、銀匕首、古海圖）分給四人，請問「{P2} 拿到什麼」？',
-                    clues: ['1. {P1} 拿走了金杯。', '2. {P3} 拿的不是銀匕首也不是古海圖。', '3. {P4} 拿走了銀匕首。'],
-                    options: ['金杯', '珍珠', '銀匕首', '古海圖'],
-                    ans: '古海圖'
-                },
-                {
-                    need: 3,
-                    q: '海賊旗、藏寶箱、舵輪、鐵錨四樣物品排成一排，請問「最右邊第 4 個是哪一樣」？',
-                    clues: ['1. 海賊旗在最左邊第 1 個。', '2. {P1} 把鐵錨放在舵輪的右邊。', '3. 藏寶箱在海賊旗與舵輪之間。'],
-                    options: ['海賊旗', '藏寶箱', '舵輪', '鐵錨'],
-                    ans: '鐵錨'
-                }
-            ],
-            5: [
-                {
-                    need: 5,
-                    q: '{P1}、{P2}、{P3}、{P4}、{P5} 五人在酒館排成 1～5 號座位，請問「3 號座位是誰」？',
-                    clues: [
-                        '1. {P1} 坐在最左邊的 1 號位。',
-                        '2. {P4} 坐在最右邊的 5 號位。',
-                        '3. {P2} 坐在 {P3} 的左邊，但 {P2} 不是 2 號位。',
-                        '4. {P5} 只坐在 2 號位。'
-                    ],
-                    options: ['{P1}', '{P2}', '{P3}', '{P4}', '{P5}'],
-                    ans: '{P2}'
-                },
-                {
-                    need: 2,
-                    q: '五只寶箱（鐵、銅、銀、金、水晶）排成一列，唯一沒上鎖的寶箱是哪一個？',
-                    clues: [
-                        '1. {P1} 說鐵箱和銅箱都上了厚重鐵鎖。',
-                        '2. 金箱左邊緊鄰著水晶箱，且兩者之中只有一個上鎖。',
-                        '3. 銀箱上了鎖。',
-                        '4. {P2} 確認水晶箱的鎖已經被徹底鎖死。'
-                    ],
-                    options: ['鐵箱', '銅箱', '銀箱', '金箱', '水晶箱'],
-                    ans: '金箱'
-                },
-                {
-                    need: 5,
-                    q: '五名海賊比試射擊得分各不相同，請問「誰得到第 2 名」？',
-                    clues: [
-                        '1. {P1} 的分數比 {P2} 高，但比 {P3} 低。',
-                        '2. {P4} 拿了最後一名（第 5 名）。',
-                        '3. {P5} 的分數高於 {P3}。',
-                        '4. 五人沒有同分的情況。'
-                    ],
-                    options: ['{P1}', '{P2}', '{P3}', '{P4}', '{P5}'],
-                    ans: '{P3}'
-                },
-                {
-                    need: 5,
-                    q: '船長室有五個抽屜（上、中、下、左、右），秘寶藏在哪個抽屜？',
-                    clues: [
-                        '1. {P1} 檢查了上抽屜和下抽屜，都是空的。',
-                        '2. {P2} 說秘寶不在中間，也不在左邊。',
-                        '3. {P3} 與 {P4} 同時在右抽屜外發現了金色蠟封。',
-                        '4. {P5} 證實只有 1 個抽屜有蠟封且藏有秘寶。'
-                    ],
-                    options: ['上抽屜', '中抽屜', '下抽屜', '左抽屜', '右抽屜'],
-                    ans: '右抽屜'
-                },
-                {
-                    need: 4,
-                    q: '五艘海盜船（黑潮號、紅帆號、幽靈號、海鷗號、狂風號）依序靠岸，第 3 艘靠岸的是？',
-                    clues: [
-                        '1. {P1} 駕駛的黑潮號第一個靠岸。',
-                        '2. {P2} 的紅帆號緊跟在黑潮號之後。',
-                        '3. {P3} 的狂風號最後一個才進港（第 5 艘）。',
-                        '4. {P4} 的海鷗號比幽靈號晚靠岸。'
-                    ],
-                    options: ['黑潮號', '紅帆號', '幽靈號', '海鷗號', '狂風號'],
-                    ans: '幽靈號'
-                }
-            ],
-            10: [
-                {
-                    need: 6,
-                    q: '六名海賊（{P1}～{P6}）瓜分六樣戰利品（彎刀、羅盤、珍珠、金杯、火槍、海圖），請問「拿走羅盤的是誰」？',
-                    clues: [
-                        '1. {P1} 拿的是彎刀，{P2} 拿的是金杯。',
-                        '2. {P3} 沒有拿珍珠，也沒有拿火槍。',
-                        '3. {P6} 拿了海圖，{P5} 拿了火槍。',
-                        '4. {P4} 拿的東西不是羅盤。',
-                        '5. 每位海賊恰好拿走 1 樣不同的戰利品。'
-                    ],
-                    options: ['{P1}', '{P2}', '{P3}', '{P4}', '{P5}', '{P6}'],
-                    ans: '{P3}'
-                },
-                {
-                    need: 3,
-                    q: '船長室有 1～6 號六個暗格，請問「真正藏著秘寶的暗格是幾號」？',
-                    clues: [
-                        '1. {P1} 打開 1 號與 2 號暗格，裡面全是毒蜘蛛。',
-                        '2. 偶數號暗格中，只有比 4 號大的那一個不是空的。',
-                        '3. {P2} 在 5 號暗格只找到一張假藏寶圖。',
-                        '4. 3 號暗格與 5 號暗格一樣都是陷阱。',
-                        '5. {P3} 確認唯一的秘寶就藏在尚未被排除的號碼中。'
-                    ],
-                    options: ['1號', '2號', '3號', '4號', '5號', '6號'],
-                    ans: '6號'
-                },
-                {
-                    need: 6,
-                    q: '六位海賊圍坐圓桌 1～6 號位（1 對面是 4，2 對面是 5，3 對面是 6），請問「誰坐在 4 號位」？',
-                    clues: [
-                        '1. {P1} 坐在 1 號位。',
-                        '2. {P2} 坐在 2 號位，且 {P3} 坐在 {P2} 的正對面。',
-                        '3. {P4} 坐在 3 號位。',
-                        '4. {P5} 不坐在 {P1} 的正對面，他坐在 6 號位。',
-                        '5. 六個人各佔一個座位。'
-                    ],
-                    options: ['{P1}', '{P2}', '{P3}', '{P4}', '{P5}', '{P6}'],
-                    ans: '{P6}'
-                },
-                {
-                    need: 6,
-                    q: '六人各自說了一句話，其中「只有 1 人說真話」，請問「秘寶究竟在誰手上」？',
-                    clues: [
-                        '1. {P1}：「秘寶不在我身上。」',
-                        '2. {P2}：「秘寶在 {P1} 身上。」',
-                        '3. {P3}：「{P2} 說的是假話。」',
-                        '4. {P4}：「秘寶在 {P3} 身上。」',
-                        '5. {P5} 與 {P6}：「我們兩個都沒有拿秘寶。」（提示：若 P5、P6 說假話代表他們其中一人拿了，但只有 1 人說真話！）'
-                    ],
-                    options: ['{P1}', '{P2}', '{P3}', '{P4}', '{P5}', '{P6}'],
-                    ans: '{P3}'
-                },
-                {
-                    need: 6,
-                    q: '六位海賊依 1～6 號順序登船，請問「第 4 個登船的是誰」？',
-                    clues: [
-                        '1. {P1} 第一個登船。',
-                        '2. {P2} 緊接在 {P1} 之後（第 2 個）。',
-                        '3. {P3} 比 {P4} 早登船，但比 {P5} 晚。',
-                        '4. {P6} 是最後一個登船的（第 6 個）。',
-                        '5. {P5} 是第 3 個登船的。'
-                    ],
-                    options: ['{P1}', '{P2}', '{P3}', '{P4}', '{P5}', '{P6}'],
-                    ans: '{P3}'
-                }
-            ]
-        };
-
-        const charPool = ['德雷克', '豪勢', '福朗克', '卡蜜拉', '迪哥', '庫曼', '曼波兔'];
-        for (let i = charPool.length - 1; i > 0; i--) {
-            const j = Math.floor(Math.random() * (i + 1));
-            [charPool[i], charPool[j]] = [charPool[j], charPool[i]];
-        }
-        const replaceNames = str => String(str).replace(/\{P(\d+)\}/g, (_, idx) => charPool[(parseInt(idx) - 1) % charPool.length]);
-
-        const list = bank[qty] || bank[1];
-        const rawPuzzle = list[Math.floor(Math.random() * list.length)];
-        const qText = replaceNames(rawPuzzle.q);
-        const clues = rawPuzzle.clues.map(replaceNames);
-        const ansText = replaceNames(rawPuzzle.ans);
-        const opts = rawPuzzle.options.map(replaceNames);
-        for (let i = opts.length - 1; i > 0; i--) {
-            const j = Math.floor(Math.random() * (i + 1));
-            [opts[i], opts[j]] = [opts[j], opts[i]];
-        }
-
-        const cluesHtml = clues.map(c => `<div class="text-xs text-gray-200 bg-black/40 border border-gray-800 rounded px-3 py-1.5">${c}</div>`).join('');
-        const optsHtml = opts.map(opt => `<button type="button" class="btn-ui !py-2 text-sm font-bold border-yellow-600/80 text-yellow-200 hover:bg-yellow-950/50" onclick="game.resolveDrakeLogic('${mode}', ${qty}, '${opt === ansText ? 'ok' : 'fail'}')">${opt}</button>`).join('');
-
-        container.innerHTML = `
-            <div class="flex items-center justify-between border-b border-gray-700 pb-2">
-                <span class="text-base font-bold text-yellow-300">☠️ 海賊秘寶圖（邏輯推理 × ${qty} ${mode === 'drake_pair' ? '組' : '張'}）</span>
-                <button type="button" class="text-gray-300 hover:text-white text-lg font-bold px-2" onclick="document.getElementById('treasure-map-modal')?.remove()">✕</button>
-            </div>
-            <div class="text-sm font-bold text-white leading-relaxed">${qText}</div>
-            <div class="space-y-1.5">${cluesHtml}</div>
-            <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 pt-1">${optsHtml}</div>
-        `;
-    },
-
-    resolveDrakeLogic: function(mode, qty, res) {
-        document.getElementById('treasure-map-modal')?.remove();
-        if (res !== 'ok') {
-            this.consumeTreasureForAttempt(mode, 1);
-            this.logSystem(`❌ 推理錯誤，觸動了機關！1 份秘寶圖被毀壞了。`, 'danger');
-            this.renderInventory();
-            this.updateUI();
-            return;
-        }
-        if (this.consumeTreasureForAttempt(mode, qty)) {
-            this.grantTreasureMapRewards('drake', qty);
-        }
+        this.drawDrake1A2BUI(modal.firstElementChild);
     },
 
     grantTreasureMapRewards: function(tier, qty) {
@@ -9061,6 +9268,7 @@ const game = {
         }
         if (typeof this.updateWorldModeUI === 'function') this.updateWorldModeUI();
         if (typeof this.updateTitleUI === 'function') this.updateTitleUI();
+        if (typeof this.updateMapDropdownButton === 'function') this.updateMapDropdownButton();
 
         let buffHtml = '';
         let sets = this.getSetBonuses();
@@ -9439,7 +9647,7 @@ const game = {
                 <div class="mb-2 text-sm"><span class="c-item">[${slotNames[slot] || slot.toUpperCase()}] <span class="${colorClass}">${displayName}</span></span></div>
                 <div class="flex gap-1 flex-wrap justify-end">
                     <button class="btn-ui border-blue-700 text-blue-300" onclick="game.showItemDetail('${itemKey}')">詳細</button>
-                    <button class="btn-ui" onclick="game.openEnchantModal('${itemKey}')">強化</button>
+                    ${!this.isCaptainGearEnchantLocked(item.itemId) ? `<button class="btn-ui" onclick="game.openEnchantModal('${itemKey}')">強化</button>` : ''}
                     <button class="btn-ui" onclick="game.unequip('${slot}')">卸下</button>
                 </div>
             </div>`;
@@ -9492,7 +9700,7 @@ const game = {
                 }
 
                 // 👑【神之造物・不可強化】：排除飾品，且若 canEnchant === false 或是 D 神裝備，絕不產生強化按鈕！
-                const isEnchantable = !['belt','amulet','ring'].includes(def.type) && def.canEnchant !== false && !isDGodItem;
+                const isEnchantable = !['belt','amulet','ring'].includes(def.type) && def.canEnchant !== false && !isDGodItem && !this.isCaptainGearEnchantLocked(item.itemId);
                 if(isEnchantable) {
                     actions += `<button class="btn-ui" onclick="game.openEnchantModal('${key}')">強化</button> `;
                 }
@@ -10207,12 +10415,12 @@ const game = {
     },
 
     // 徽章圖鑑三合一升級（嚴格禁止誤吃裝備中素材）
-     craftBadgeUpgrade: function(badgeId) {
+    craftBadgeUpgrade: function(badgeId) {
         const curDef = ITEMS[badgeId];
         if (!curDef || curDef.isRebornBadge || !curDef.nextTierId || !ITEMS[curDef.nextTierId]) return;
         const usage = this.getAllBadgeUsageDetails(badgeId);
         if (usage.totalCount < 3) {
-            this.showBadgeNoticeModal(`需要 3 枚【${curDef.name}】方可進行合成！`);
+            this.showBadgeNoticeModal('數量不足', `需要 3 枚【${curDef.name}】方可進行合成！`);
             return;
         }
         if (usage.idleKeys.length < 3) {
@@ -10226,16 +10434,116 @@ const game = {
             return;
         }
         for (let i = 0; i < 3; i++) {
-            this.removeInventory(usage.idleKeys[i], 1);
+            this.removeInventorySilent(usage.idleKeys[i], 1);
         }
         this.addInventory(curDef.nextTierId, 1, 0, false);
         this.logSystem(`⚡3 枚【${curDef.name}】融合升級為【${ITEMS[curDef.nextTierId].name}】！`, 'reward');
         this.updateUI();
+        this.renderInventory();
         this.renderBadgesTab();
     },
 
-    // 徽章圖鑑批次售出未裝備之多餘徽章（嚴格防誤賣 ＋ 自製中央提示視窗）
-  sellBadgePrompt: function(badgeId) {
+    craftAllBadgeUpgrades: function(badgeId) {
+        const curDef = ITEMS[badgeId];
+        if (!curDef || curDef.isRebornBadge || !curDef.nextTierId || !ITEMS[curDef.nextTierId]) return;
+        const usage = this.getAllBadgeUsageDetails(badgeId);
+        const craftCnt = Math.floor(usage.idleKeys.length / 3);
+        if (craftCnt <= 0) {
+            this.showBadgeNoticeModal('無法全部合成', `未裝備的閒置【${curDef.name}】不足 3 枚（裝備中的徽章不會被自動消耗）。`);
+            return;
+        }
+        const needConsume = craftCnt * 3;
+        for (let i = 0; i < needConsume; i++) {
+            this.removeInventorySilent(usage.idleKeys[i], 1);
+        }
+        this.addInventory(curDef.nextTierId, craftCnt, 0, false);
+        this.logSystem(`⚡全部合成完成！消耗 ${needConsume} 枚【${curDef.name}】，獲得 ${craftCnt} 枚【${ITEMS[curDef.nextTierId].name}】！`, 'reward');
+        this.updateUI();
+        this.renderInventory();
+        this.renderBadgesTab();
+    },
+
+    removeInventorySilent: function(itemKey, count) {
+        if (!this.state.inventory?.[itemKey]) return;
+        this.state.inventory[itemKey].count -= count;
+        if (this.state.inventory[itemKey].count <= 0) {
+            for (let slot in this.state.equipment) {
+                if (this.state.equipment[slot] === itemKey) this.state.equipment[slot] = null;
+            }
+            for (let pid in this.state.pets) {
+                let peq = this.state.pets[pid].equipment;
+                if (peq?.weapon === itemKey) peq.weapon = null;
+                if (peq?.armor === itemKey) peq.armor = null;
+            }
+            Object.values(this.state.companions || {}).forEach(c => {
+                Object.keys(c.equipment || {}).forEach(slot => {
+                    if (c.equipment[slot] === itemKey) c.equipment[slot] = null;
+                });
+                const cBadgeSlots = this.getCompanionBadgeSlotsArray ? this.getCompanionBadgeSlotsArray(c) : [];
+                for (let i = 0; i < cBadgeSlots.length; i++) { if (cBadgeSlots[i] === itemKey) cBadgeSlots[i] = null; }
+                c.equippedBadgeKey = cBadgeSlots[0] || null;
+            });
+            delete this.state.inventory[itemKey];
+        }
+    },
+
+    openQuantitySellModal: function({ title, itemName, maxCount, unitPrice, onConfirm }) {
+        const existing = document.getElementById('quantity-sell-modal');
+        if (existing) existing.remove();
+        let qty = 1;
+        const modal = document.createElement('div');
+        modal.id = 'quantity-sell-modal';
+        modal.className = 'fixed inset-0 z-50 flex items-center justify-center bg-black/75 px-4';
+        modal.onclick = (e) => { if (e.target === modal) modal.remove(); };
+        modal.innerHTML = `
+            <div class="bg-gray-900 border-2 border-amber-500/80 rounded-xl max-w-sm w-full p-5 shadow-2xl space-y-4" onclick="event.stopPropagation()">
+                <div class="flex items-center justify-between border-b border-gray-700 pb-2.5">
+                    <span class="text-lg font-bold text-amber-300">💰 ${this.escapeHtml(title || '選擇販售數量')}</span>
+                    <button type="button" class="text-gray-300 hover:text-white text-lg font-bold px-2" id="qs-close">✕</button>
+                </div>
+                <div class="text-sm text-gray-200 space-y-1">
+                    <div>物品：<span class="text-white font-bold">${this.escapeHtml(itemName)}</span></div>
+                    <div>單價：<span class="text-yellow-300 font-bold">${unitPrice.toLocaleString()}</span> 金幣（可售上限：${maxCount.toLocaleString()}）</div>
+                </div>
+                <div class="space-y-2.5 bg-black/40 border border-gray-800 rounded-lg p-3">
+                    <div class="flex items-center gap-2">
+                        <span class="text-xs text-gray-300 shrink-0">數量：</span>
+                        <input id="qs-input" type="number" min="1" max="${maxCount}" value="1" class="flex-1 bg-black border border-gray-600 text-center text-white font-bold py-1 rounded text-sm outline-none focus:border-yellow-500">
+                        <button type="button" id="qs-max" class="btn-ui !px-3 !py-1 text-xs border-yellow-600 text-yellow-200 font-bold shrink-0">全部</button>
+                    </div>
+                    <input id="qs-range" type="range" min="1" max="${maxCount}" value="1" class="w-full accent-yellow-500 cursor-pointer">
+                    <div class="text-right text-sm text-green-300 font-bold">預計獲得：<span id="qs-total">${unitPrice.toLocaleString()}</span> 金幣</div>
+                </div>
+                <div class="flex justify-end gap-2.5 pt-1">
+                    <button type="button" id="qs-cancel" class="btn-ui border-gray-600 text-gray-200 !px-4 !py-1.5 text-sm">取消</button>
+                    <button type="button" id="qs-confirm" class="btn-ui border-red-600 bg-red-950/60 text-red-200 !px-5 !py-1.5 text-sm font-bold">確定出售</button>
+                </div>
+            </div>
+        `;
+        document.body.appendChild(modal);
+        const inp = modal.querySelector('#qs-input');
+        const rng = modal.querySelector('#qs-range');
+        const tot = modal.querySelector('#qs-total');
+        const sync = (val) => {
+            qty = Math.max(1, Math.min(maxCount, parseInt(val) || 1));
+            inp.value = qty;
+            rng.value = qty;
+            tot.innerText = (qty * unitPrice).toLocaleString();
+        };
+        inp.oninput = () => sync(inp.value);
+        rng.oninput = () => sync(rng.value);
+        modal.querySelector('#qs-max').onclick = () => sync(maxCount);
+        modal.querySelector('#qs-close').onclick = () => modal.remove();
+        modal.querySelector('#qs-cancel').onclick = () => modal.remove();
+        modal.querySelector('#qs-confirm').onclick = () => {
+            modal.remove();
+            if (typeof onConfirm === 'function') onConfirm(qty);
+        };
+        inp.focus();
+        inp.select();
+    },
+
+    sellBadgePrompt: function(badgeId) {
         const def = ITEMS[badgeId];
         if (!def || def.isRebornBadge) {
             this.logSystem('轉生專屬徽章無法販賣！', 'danger');
@@ -10251,25 +10559,31 @@ const game = {
             this.showBadgeNoticeModal('無法出售', '此徽章無法販賣。');
             return;
         }
-        const countToSell = usage.idleKeys.length;
-        const totalPrice = unitPrice * countToSell;
-        this.showCustomConfirmModal(
-            '出售徽章確認',
-            `確定要售出所有未裝備的【${def.name}】共 ${countToSell} 枚，換取 ${totalPrice.toLocaleString()} 金幣嗎？`,
-            () => {
+        this.openQuantitySellModal({
+            title: '出售徽章',
+            itemName: def.name,
+            maxCount: usage.idleKeys.length,
+            unitPrice,
+            onConfirm: (sellQty) => {
                 const latestUsage = this.getAllBadgeUsageDetails(badgeId);
-                if (latestUsage.idleKeys.length <= 0) return;
-                const actualCount = latestUsage.idleKeys.length;
-                const actualTotal = unitPrice * actualCount;
-                latestUsage.idleKeys.forEach(k => this.removeInventory(k, 1));
+                const actualQty = Math.min(sellQty, latestUsage.idleKeys.length);
+                if (actualQty <= 0) return;
+                const keysToSell = latestUsage.idleKeys.slice(0, actualQty);
+                const byKey = {};
+                keysToSell.forEach(k => { byKey[k] = (byKey[k] || 0) + 1; });
+                Object.entries(byKey).forEach(([k, cnt]) => {
+                    this.recordBuybackSale(this.state.inventory[k], cnt, unitPrice);
+                    this.removeInventorySilent(k, cnt);
+                });
+                const actualTotal = unitPrice * actualQty;
                 this.state.adena = (this.state.adena || 0) + actualTotal;
-                this.logSystem(`售出 ${actualCount} 枚【${def.name}】，獲得 ${actualTotal.toLocaleString()} 金幣。`, 'reward');
+                this.logSystem(`售出 ${actualQty} 枚【${def.name}】，獲得 ${actualTotal.toLocaleString()} 金幣。`, 'reward');
                 this.updateUI();
+                this.renderInventory();
                 this.renderBadgesTab();
-            },
-            '確定出售',
-            '取消'
-        );
+                if (typeof this.renderBuyback === 'function') this.renderBuyback();
+            }
+        });
     },
 
     // 依 badgeId 卸下主角身上第一枚符合的徽章
@@ -10779,7 +11093,10 @@ const game = {
                                 <div class="text-sm ${nextColor} font-bold leading-snug break-words">${nextDef.name}</div>
                             </div>
                         </div>
-                        <button class="btn-ui border-green-500 bg-green-950/60 text-white text-sm font-bold !px-5 !py-2 self-center shrink-0" onclick="game.craftBadgeUpgrade('${info.id}')">合成</button>
+                        <div class="flex flex-col gap-1.5 self-center shrink-0">
+                            <button class="btn-ui border-green-500 bg-green-950/60 text-white text-sm font-bold !px-5 !py-2" onclick="game.craftBadgeUpgrade('${info.id}')">合成</button>
+                            ${info.idleCount >= 6 ? `<button class="btn-ui border-emerald-500 bg-emerald-950/50 text-emerald-200 text-xs font-bold !px-3 !py-1" onclick="game.craftAllBadgeUpgrades('${info.id}')">全部合成 (${Math.floor(info.idleCount / 3)}次)</button>` : ''}
+                        </div>
                     </div>
                     <div class="text-sm text-white bg-black/40 p-2.5 rounded space-y-1">
                         <div><span class="text-white">升級前：</span>${this.getBadgeEffectDesc(curDef)}</div>
@@ -10889,7 +11206,7 @@ const game = {
 
         if (this.isCaptainGearSlotLocked(slotToEquip)) {
        　this.logSystem('你無意間喚醒了德雷克的執念，在代他完成復仇之前，無法替換身上的船長裝備！', 'danger');
-       　eturn;
+       　return;
    　　　}
         this.state.equipment[slotToEquip] = itemKey;
         this.calculateMaxHpMp();
@@ -12048,8 +12365,8 @@ const game = {
         if (npc.menuNotice) {
             html += `<div class="c-sys text-sm mb-3">${npc.menuNotice}</div>`;
         }
-        pc.menuOptions.forEach(opt => {
-            if (npc.id === 'alpha_pioneer' && opt.target === 'shop-panel-alpha-memory' && !this.state.pirateSoulSeen) return;
+        npc.menuOptions.forEach(opt => {
+            if (npc.id === 'alpha_pioneer' && opt.target === 'shop-panel-alpha-memory' && (!this.state.pirateSoulSeen || this.state.plunkDefeated)) return;
             html += `
             <div class="bg-gray-950 p-4 rounded-xl border border-gray-800 hover:border-yellow-600/60 transition-all flex items-center justify-between cursor-pointer"
                  onclick="game.openNpcSubPanel('${opt.target}', '${opt.label}')">
@@ -12138,41 +12455,212 @@ const game = {
         return null;
     },
 
-    setLindaEarringTier: function(tier) {
-        this.lindaSelectedEarringTier = Math.max(1, Math.min(8, parseInt(tier) || 1));
+   setLindaEarringTier: function(tier) {
+        this.lindaSelectedEarringTier = tier === 'old8' ? 'old8' : Math.max(1, Math.min(8, parseInt(tier) || 1));
+        this.lindaSelectedEarringVariant = '';
         this.renderLindaIceCrafts();
+    },
+
+    setLindaEarring8Branch: function(branch) {
+        this.lindaSelectedEarring8Branch = ['str','dex','int','con','wis'].includes(branch) ? branch : 'int';
+        this.renderLindaIceCrafts();
+    },
+
+    setLindaEarringVariant: function(val) {
+        this.lindaSelectedEarringVariant = val || '';
+    },
+
+    setLindaMaidVariant: function(matId, val) {
+        this.lindaSelectedMaidVariants = this.lindaSelectedMaidVariants || {};
+        this.lindaSelectedMaidVariants[matId] = val || '';
+    },
+
+    getAllEquippedLocationsForKey: function(itemKey) {
+        const locs = [];
+        for (const slot in (this.state.equipment || {})) {
+            if (this.state.equipment[slot] === itemKey) {
+                locs.push({ type: 'player', slot, label: '玩家 裝備中' });
+            }
+        }
+        const activeId = this.state.activeCompanion;
+        const comps = Object.values(this.state.companions || {});
+        comps.sort((a, b) => (a.id === activeId ? -1 : (b.id === activeId ? 1 : 0)));
+        comps.forEach(c => {
+            for (const slot in (c.equipment || {})) {
+                if (c.equipment[slot] === itemKey) {
+                    locs.push({ type: 'companion', compId: c.id, compName: c.name, slot, label: `隊友${c.name} 裝備中` });
+                }
+            }
+        });
+        return locs;
+    },
+
+    getIceItemVariants: function(itemId) {
+        const groups = [];
+        for (const k in (this.state.inventory || {})) {
+            const it = this.state.inventory[k];
+            if (!it || it.itemId !== itemId || (it.count || 0) <= 0) continue;
+            const enchant = Number(it.enchant) || 0;
+            const isBlessed = !!it.isBlessed;
+            const locs = this.getAllEquippedLocationsForKey(k);
+            groups.push({
+                key: k,
+                itemId,
+                enchant,
+                isBlessed,
+                count: it.count || 1,
+                locs,
+                idleCount: this.getUnequippedCount(k),
+                variantId: `${enchant}_${isBlessed ? 1 : 0}`
+            });
+        }
+        const getPriority = g => {
+            if (g.isBlessed && g.enchant > 0) return 0;
+            if (g.isBlessed) return 1;
+            if (g.enchant > 0) return 2;
+            return 3;
+        };
+        groups.sort((a, b) => {
+            const pa = getPriority(a), pb = getPriority(b);
+            if (pa !== pb) return pa - pb;
+            return b.enchant - a.enchant;
+        });
+        return groups;
+    },
+
+    getAllOwnedEarringsSummaryHtml: function() {
+        const tierList = [
+            { lv: 0, ids: ['ice_queen_earring'] },
+            { lv: 1, ids: ['ice_queen_earring_1'] },
+            { lv: 2, ids: ['ice_queen_earring_2'] },
+            { lv: 3, ids: ['ice_queen_earring_3'] },
+            { lv: 4, ids: ['ice_queen_earring_4'] },
+            { lv: 5, ids: ['ice_queen_earring_5'] },
+            { lv: 6, ids: ['ice_queen_earring_6'] },
+            { lv: 7, ids: ['ice_queen_earring_7'] },
+            { lv: 8, ids: ['ice_queen_earring_8', 'ice_queen_earring_8_str', 'ice_queen_earring_8_dex', 'ice_queen_earring_8_int', 'ice_queen_earring_8_con', 'ice_queen_earring_8_wis'] }
+        ];
+        const parts = [];
+        tierList.forEach(t => {
+            let total = 0, blessed = 0;
+            const eqTags = [];
+            t.ids.forEach(id => {
+                for (const k in (this.state.inventory || {})) {
+                    const it = this.state.inventory[k];
+                    if (!it || it.itemId !== id || (it.count || 0) <= 0) continue;
+                    total += it.count || 0;
+                    if (it.isBlessed) blessed += it.count || 0;
+                    const locs = this.getAllEquippedLocationsForKey(k);
+                    locs.forEach(l => {
+                        if (!eqTags.includes(l.label)) eqTags.push(l.label);
+                    });
+                }
+            });
+            if (total > 0) {
+                const blessText = blessed > 0 ? ` <span class="text-yellow-300">(祝福x${blessed})</span>` : '';
+                const eqText = eqTags.length > 0 ? ` <span class="text-sky-300">[${eqTags.join('、')}]</span>` : '';
+                parts.push(`${t.lv}階x${total}${blessText}${eqText}`);
+            }
+        });
+        if (parts.length === 0) return '<span class="text-gray-400">(目前持有：無)</span>';
+        return `<span class="text-sky-200">(目前持有：${parts.join('、')})</span>`;
+    },
+
+    consumeSpecificIceItemForUpgrade: function(itemId, enchant, isBlessed, resultItemId) {
+        const oldKey = this.getItemKey(itemId, enchant, isBlessed);
+        const oldItem = this.state.inventory?.[oldKey];
+        if (!oldItem || (oldItem.count || 0) <= 0) return null;
+
+        const locs = this.getAllEquippedLocationsForKey(oldKey);
+        const targetLoc = locs.length > 0 ? locs[0] : null;
+        const nextBlessed = isBlessed || Math.random() < 0.01;
+        const newKey = this.getItemKey(resultItemId, enchant, nextBlessed);
+
+        this.addInventory(resultItemId, 1, enchant, nextBlessed);
+
+        if (targetLoc) {
+            if (targetLoc.type === 'player') {
+                this.state.equipment[targetLoc.slot] = newKey;
+            } else if (targetLoc.type === 'companion' && this.state.companions?.[targetLoc.compId]) {
+                this.state.companions[targetLoc.compId].equipment[targetLoc.slot] = newKey;
+            }
+        }
+
+        this.removeInventory(oldKey, 1);
+        return { enchant, isBlessed: nextBlessed, upgradedInPlace: !!targetLoc, locLabel: targetLoc?.label || '' };
     },
 
     renderLindaIceCrafts: function() {
         const list = document.getElementById('linda-ice-craft-list');
         if (!list) return;
         const crystalCount = this.getItemCount('ice_crystal');
-        const tier = Math.max(1, Math.min(8, parseInt(this.lindaSelectedEarringTier) || 1));
-        const prevEarringId = tier === 1 ? 'ice_queen_earring' : `ice_queen_earring_${tier - 1}`;
-        const nextEarringId = `ice_queen_earring_${tier}`;
-        const reqCrystal = tier * 100;
-        const prevTotal = this.getItemCount(prevEarringId);
-        const prevIdle = this.getTotalUnequippedCountById(prevEarringId);
-        const canUpgradeEarring = prevIdle >= 1 && crystalCount >= reqCrystal;
-        const earringEquipHint = (prevTotal >= 1 && prevIdle < 1) ? ' <span class="text-yellow-400">(裝備中，請先卸下)</span>' : '';
-        const tierOptions = Array.from({ length: 8 }, (_, idx) => {
+        const hasOld8 = this.getIceItemVariants('ice_queen_earring_8').length > 0;
+        if (this.lindaSelectedEarringTier === 'old8' && !hasOld8) this.lindaSelectedEarringTier = 1;
+
+        const isOld8Mode = this.lindaSelectedEarringTier === 'old8' && hasOld8;
+        const tier = isOld8Mode ? 'old8' : Math.max(1, Math.min(8, parseInt(this.lindaSelectedEarringTier) || 1));
+        const prevEarringId = isOld8Mode ? 'ice_queen_earring_8' : (tier === 1 ? 'ice_queen_earring' : `ice_queen_earring_${tier - 1}`);
+        const branch = ['str','dex','int','con','wis'].includes(this.lindaSelectedEarring8Branch) ? this.lindaSelectedEarring8Branch : 'int';
+        const nextEarringId = (tier === 8 || isOld8Mode) ? `ice_queen_earring_8_${branch}` : `ice_queen_earring_${tier}`;
+        const reqCrystal = isOld8Mode ? 0 : tier * 100;
+
+        const earringVariants = this.getIceItemVariants(prevEarringId);
+        if (!this.lindaSelectedEarringVariant || !earringVariants.some(v => v.variantId === this.lindaSelectedEarringVariant)) {
+            this.lindaSelectedEarringVariant = earringVariants[0]?.variantId || '';
+        }
+        const canUpgradeEarring = earringVariants.length > 0 && crystalCount >= reqCrystal;
+        let tierOptions = Array.from({ length: 8 }, (_, idx) => {
             const lv = idx + 1;
             return `<option value="${lv}" ${lv === tier ? 'selected' : ''}>強化為 ${lv} 階</option>`;
         }).join('');
+        if (hasOld8) {
+            tierOptions += `<option value="old8" ${isOld8Mode ? 'selected' : ''}>舊8階免費特化</option>`;
+        }
+
+        const earringVariantOptions = earringVariants.length > 0
+            ? earringVariants.map(v => {
+                const name = this.getDisplayName({ itemId: prevEarringId, enchant: v.enchant, isBlessed: v.isBlessed }, ITEMS[prevEarringId]);
+                const eqTag = v.locs.length > 0 ? `，${v.locs[0].label}` : '';
+                return `<option value="${v.variantId}" ${v.variantId === this.lindaSelectedEarringVariant ? 'selected' : ''}>${name} (x${v.count})${eqTag}</option>`;
+            }).join('')
+            : `<option value="">未持有 ${ITEMS[prevEarringId]?.name || prevEarringId}</option>`;
+
+        const branch8Html = (tier === 8 || isOld8Mode) ? `
+            <div class="mt-2 flex items-center gap-2 flex-wrap">
+                <span class="text-xs text-yellow-300 font-bold">選擇 8 階特化屬性：</span>
+                <select class="bg-black border border-yellow-600 text-yellow-200 py-1 px-2.5 rounded text-xs outline-none cursor-pointer" onchange="game.setLindaEarring8Branch(this.value)">
+                    <option value="str" ${branch === 'str' ? 'selected' : ''}>力量版（力量+2 / 額外傷害+4）</option>
+                    <option value="dex" ${branch === 'dex' ? 'selected' : ''}>敏捷版（敏捷+2 / 命中+2 / 弓傷+2）</option>
+                    <option value="int" ${branch === 'int' ? 'selected' : ''}>智力版（智力+2 / 魔攻+4）</option>
+                    <option value="con" ${branch === 'con' ? 'selected' : ''}>體質版（體質+2 / 減免+1 / 總HP+85）</option>
+                    <option value="wis" ${branch === 'wis' ? 'selected' : ''}>精神版（精神+2 / 總MR+25 / 總回魔+7）</option>
+                </select>
+            </div>
+        ` : '';
 
         let html = `
             <div class="list-item block bg-gray-950/80 border border-sky-900/50 rounded-lg p-3.5">
-                <div class="flex items-center justify-start gap-3 flex-wrap">
+                <div class="flex items-center justify-start gap-2.5 flex-wrap">
                     <div class="c-legendary font-bold cursor-help text-base" title="${this.getItemTooltipText(nextEarringId)}">強化冰之女皇耳環</div>
                     <select class="bg-black border border-sky-700 text-sky-200 py-1 px-2.5 rounded text-xs outline-none cursor-pointer" onchange="game.setLindaEarringTier(this.value)">
                         ${tierOptions}
                     </select>
+                    <div class="text-xs leading-relaxed">${this.getAllOwnedEarringsSummaryHtml()}</div>
                 </div>
-                <div class="text-xs c-sys mt-2.5">
-                    需求：${ITEMS[prevEarringId]?.name || prevEarringId} <span class="${prevIdle >= 1 ? 'c-success' : 'c-err'}">${prevTotal}/1</span>${earringEquipHint}、冰之結晶 <span class="${crystalCount >= reqCrystal ? 'c-success' : 'c-err'}">${crystalCount}/${reqCrystal}</span>
+                <div class="mt-2.5 flex items-center gap-2 flex-wrap">
+                    <span class="text-xs text-gray-300">選擇使用耳環類型：</span>
+                    <select class="bg-black border border-gray-600 text-white py-1 px-2 rounded text-xs outline-none max-w-full" onchange="game.setLindaEarringVariant(this.value)">
+                        ${earringVariantOptions}
+                    </select>
+                </div>
+                ${branch8Html}
+                <div class="text-xs c-sys mt-2">
+                    ${isOld8Mode
+                        ? '<span class="text-green-300 font-bold">舊版 8 階耳環可免費轉換為任一特化版，並保留強化值與祝福！</span>'
+                        : `需求：冰之結晶 <span class="${crystalCount >= reqCrystal ? 'c-success' : 'c-err'}">${crystalCount}/${reqCrystal}</span>（會優先使用玩家或隊友裝備中的耳環，並直接升階）`}
                 </div>
                 <div class="flex justify-start mt-3">
-                    <button class="btn-ui !px-4 !py-1 border-sky-600 text-sky-200" ${canUpgradeEarring ? '' : 'disabled'} onclick="game.craftLindaIceEarring(${tier})">強化</button>
+                    <button class="btn-ui !px-4 !py-1 border-sky-600 text-sky-200" ${canUpgradeEarring ? '' : 'disabled'} onclick="game.craftLindaIceEarring('${tier}')">${isOld8Mode ? '特化轉換' : '強化'}</button>
                 </div>
             </div>
         `;
@@ -12184,19 +12672,34 @@ const game = {
             { title: '強化為冰之女皇魔杖', matId: 'ice_queen_staff', resultId: 'ice_queen_staff_true', crystals: 600 }
         ];
 
+        this.lindaSelectedMaidVariants = this.lindaSelectedMaidVariants || {};
         maidRecipes.forEach(rec => {
             const matDef = ITEMS[rec.matId];
             const resDef = ITEMS[rec.resultId];
             if (!matDef || !resDef) return;
-            const totalOwned = this.getItemCount(rec.matId);
-            const idleOwned = this.getTotalUnequippedCountById(rec.matId);
-            const equipHint = (totalOwned >= 1 && idleOwned < 1) ? ' <span class="text-yellow-400">(裝備中，請先卸下)</span>' : '';
-            const canCraft = idleOwned >= 1 && crystalCount >= rec.crystals;
+            const variants = this.getIceItemVariants(rec.matId);
+            if (!this.lindaSelectedMaidVariants[rec.matId] || !variants.some(v => v.variantId === this.lindaSelectedMaidVariants[rec.matId])) {
+                this.lindaSelectedMaidVariants[rec.matId] = variants[0]?.variantId || '';
+            }
+            const varOpts = variants.length > 0
+                ? variants.map(v => {
+                    const name = this.getDisplayName({ itemId: rec.matId, enchant: v.enchant, isBlessed: v.isBlessed }, matDef);
+                    const eqTag = v.locs.length > 0 ? `，${v.locs[0].label}` : '';
+                    return `<option value="${v.variantId}" ${v.variantId === this.lindaSelectedMaidVariants[rec.matId] ? 'selected' : ''}>${name} (x${v.count})${eqTag}</option>`;
+                }).join('')
+                : `<option value="">未持有 ${matDef.name}</option>`;
+            const canCraft = variants.length > 0 && crystalCount >= rec.crystals;
             html += `
                 <div class="list-item block bg-gray-950/80 border border-gray-800 rounded-lg p-3.5">
                     <div class="c-legendary font-bold cursor-help text-base" title="${this.getItemTooltipText(rec.resultId)}">${rec.title}</div>
-                    <div class="text-xs c-sys mt-2.5">
-                        需求：${matDef.name} <span class="${idleOwned >= 1 ? 'c-success' : 'c-err'}">${totalOwned}/1</span>${equipHint}、冰之結晶 <span class="${crystalCount >= rec.crystals ? 'c-success' : 'c-err'}">${crystalCount}/${rec.crystals}</span>
+                    <div class="mt-2 flex items-center gap-2 flex-wrap">
+                        <span class="text-xs text-gray-300">選擇消耗裝備：</span>
+                        <select class="bg-black border border-gray-600 text-white py-1 px-2 rounded text-xs outline-none max-w-full" onchange="game.setLindaMaidVariant('${rec.matId}', this.value)">
+                            ${varOpts}
+                        </select>
+                    </div>
+                    <div class="text-xs c-sys mt-2">
+                        需求：冰之結晶 <span class="${crystalCount >= rec.crystals ? 'c-success' : 'c-err'}">${crystalCount}/${rec.crystals}</span>（玩家或隊友裝備中的會優先使用，並直接昇華）
                     </div>
                     <div class="flex justify-start mt-3">
                         <button class="btn-ui !px-4 !py-1 border-sky-600 text-sky-200" ${canCraft ? '' : 'disabled'} onclick="game.craftLindaMaidItem('${rec.matId}','${rec.resultId}',${rec.crystals})">強化</button>
@@ -12209,53 +12712,55 @@ const game = {
     },
 
     craftLindaIceEarring: function(tier) {
-        const lv = Math.max(1, Math.min(8, parseInt(tier) || 1));
-        const prevId = lv === 1 ? 'ice_queen_earring' : `ice_queen_earring_${lv - 1}`;
-        const nextId = `ice_queen_earring_${lv}`;
-        const reqCrystal = lv * 100;
-        if (this.getItemCount(prevId) < 1) {
+        const isOld8Mode = tier === 'old8';
+        const lv = isOld8Mode ? 'old8' : Math.max(1, Math.min(8, parseInt(tier) || 1));
+        const prevId = isOld8Mode ? 'ice_queen_earring_8' : (lv === 1 ? 'ice_queen_earring' : `ice_queen_earring_${lv - 1}`);
+        const branch = ['str','dex','int','con','wis'].includes(this.lindaSelectedEarring8Branch) ? this.lindaSelectedEarring8Branch : 'int';
+        const nextId = (lv === 8 || isOld8Mode) ? `ice_queen_earring_8_${branch}` : `ice_queen_earring_${lv}`;
+        const reqCrystal = isOld8Mode ? 0 : lv * 100;
+        const variants = this.getIceItemVariants(prevId);
+        if (variants.length === 0) {
             this.logSystem(`強化失敗：需要 ${ITEMS[prevId].name} x1。`, 'danger');
             return;
         }
-        if (this.getTotalUnequippedCountById(prevId) < 1) {
-            this.logSystem(`強化失敗：請先將【${ITEMS[prevId].name}】從身上卸下至背包。`, 'danger');
-            return;
-        }
-        if (this.getItemCount('ice_crystal') < reqCrystal) {
+        if (reqCrystal > 0 && this.getItemCount('ice_crystal') < reqCrystal) {
             this.logSystem(`強化失敗：需要冰之結晶 x${reqCrystal}。`, 'danger');
             return;
         }
-        const meta = this.removeOneUnequippedById(prevId) || { enchant: 0, isBlessed: false };
-        this.removeItemById('ice_crystal', reqCrystal);
-        this.addInventory(nextId, 1, meta.enchant, meta.isBlessed);
-        const resName = this.getDisplayName({ itemId: nextId, enchant: meta.enchant, isBlessed: meta.isBlessed }, ITEMS[nextId]);
-        this.logSystem(`強化成功！獲得【${resName}】！`, meta.isBlessed ? 'blessed' : 'reward');
+        const chosen = variants.find(v => v.variantId === this.lindaSelectedEarringVariant) || variants[0];
+        if (reqCrystal > 0) this.removeItemById('ice_crystal', reqCrystal);
+        const res = this.consumeSpecificIceItemForUpgrade(prevId, chosen.enchant, chosen.isBlessed, nextId);
+        if (!res) return;
+        const resName = this.getDisplayName({ itemId: nextId, enchant: res.enchant, isBlessed: res.isBlessed }, ITEMS[nextId]);
+        this.logSystem(`${isOld8Mode ? '特化轉換完成' : '強化成功'}！獲得【${resName}】${res.upgradedInPlace ? `（已於${res.locLabel.replace('裝備中','').trim()}原地轉換）` : ''}！`, res.isBlessed ? 'blessed' : 'reward');
+        this.calculateMaxHpMp();
         this.renderLindaIceCrafts();
         this.renderInventory();
+        this.renderCompanions();
         this.updateUI();
     },
 
     craftLindaMaidItem: function(matId, resultId, crystals) {
-        if (this.getItemCount(matId) < 1) {
+        const variants = this.getIceItemVariants(matId);
+        if (variants.length === 0) {
             this.logSystem(`強化失敗：需要 ${ITEMS[matId]?.name || matId} x1。`, 'danger');
-            return;
-        }
-        if (this.getTotalUnequippedCountById(matId) < 1) {
-            this.logSystem(`強化失敗：請先將【${ITEMS[matId]?.name || matId}】從身上卸下至背包。`, 'danger');
             return;
         }
         if (this.getItemCount('ice_crystal') < crystals) {
             this.logSystem(`強化失敗：需要冰之結晶 x${crystals}。`, 'danger');
             return;
         }
-        const meta = this.removeOneUnequippedById(matId) || { enchant: 0, isBlessed: false };
+        const selVal = this.lindaSelectedMaidVariants?.[matId];
+        const chosen = variants.find(v => v.variantId === selVal) || variants[0];
         this.removeItemById('ice_crystal', crystals);
-        const isBlessed = meta.isBlessed || Math.random() < 0.01;
-        this.addInventory(resultId, 1, meta.enchant, isBlessed);
-        const resName = this.getDisplayName({ itemId: resultId, enchant: meta.enchant, isBlessed }, ITEMS[resultId]);
-        this.logSystem(`冰之結晶昇華完成：${resName}${(!meta.isBlessed && isBlessed) ? '！昇華時綻放出祝福金光！' : '。'}`, isBlessed ? 'blessed' : 'reward');
+        const res = this.consumeSpecificIceItemForUpgrade(matId, chosen.enchant, chosen.isBlessed, resultId);
+        if (!res) return;
+        const resName = this.getDisplayName({ itemId: resultId, enchant: res.enchant, isBlessed: res.isBlessed }, ITEMS[resultId]);
+        this.logSystem(`冰之結晶昇華完成：${resName}${(!chosen.isBlessed && res.isBlessed) ? '！昇華時綻放出祝福金光！' : ''}${res.upgradedInPlace ? `（已於${res.locLabel.replace('中','')}原地升階）` : '。'}`, res.isBlessed ? 'blessed' : 'reward');
+        this.calculateMaxHpMp();
         this.renderLindaIceCrafts();
         this.renderInventory();
+        this.renderCompanions();
         this.updateUI();
     },
 
@@ -12467,16 +12972,19 @@ const game = {
 
    sellItem: function(itemKey, price) {
         let item = this.state.inventory[itemKey];
-        if(!item) return;
+        if (!item) return;
         let def = ITEMS[item.itemId];
-        const executeSell = () => {
+        const executeSell = (sellCount = 1) => {
             const curItem = this.state.inventory[itemKey];
             if (!curItem) return;
             const curDef = ITEMS[curItem.itemId];
-            this.recordBuybackSale(curItem, 1, price);
-            this.removeInventory(itemKey, 1);
-            this.state.adena += price;
-            this.logSystem(`賣出了 ${this.getDisplayName(curItem, curDef)}，獲得 ${price} 金幣。`, 'reward');
+            const maxAvail = curDef.type === 'book' ? curItem.count : this.getUnequippedCount(itemKey);
+            const actualCount = Math.max(1, Math.min(maxAvail, sellCount));
+            const totalGain = price * actualCount;
+            this.recordBuybackSale(curItem, actualCount, price);
+            this.removeInventory(itemKey, actualCount);
+            this.state.adena += totalGain;
+            this.logSystem(`賣出了 ${this.getDisplayName(curItem, curDef)}${actualCount > 1 ? ` x${actualCount}` : ''}，獲得 ${totalGain.toLocaleString()} 金幣。`, 'reward');
             this.updateUI();
             this.renderInventory();
             this.renderGemExchange();
@@ -12488,13 +12996,24 @@ const game = {
             this.showCustomConfirmModal(
                 '高單價物品販售確認',
                 '轉生藥水為高單價物品，請確認是否販售?\n確認後若仍後悔，請盡快於 10 分鐘內至「商店交換和製作」分頁中買回。',
-                executeSell,
+                () => executeSell(1),
                 '確定販售',
                 '取消'
             );
             return;
         }
-        executeSell();
+        const availCount = def.type === 'book' ? item.count : this.getUnequippedCount(itemKey);
+        if (availCount >= 2) {
+            this.openQuantitySellModal({
+                title: '販售物品',
+                itemName: this.getDisplayName(item, def),
+                maxCount: availCount,
+                unitPrice: price,
+                onConfirm: (qty) => executeSell(qty)
+            });
+            return;
+        }
+        executeSell(1);
     },
 
     discardItem: function(itemKey) {
@@ -12520,6 +13039,10 @@ const game = {
         // 🛡️ 後端守衛：D 神裝備或不可強化之物，直接阻擋開啟！
         if (def && (def.canEnchant === false || (item.itemId && item.itemId.startsWith('d_god_')))) {
             this.logSystem('【神之造物】此神具蘊含神界法則，無法使用凡間卷軸進行強化！', 'warn');
+            return;
+        }
+        if (this.isCaptainGearEnchantLocked && this.isCaptainGearEnchantLocked(item.itemId)) {
+            this.logSystem('德雷克的執念附著船長裝備上，完成復仇前無法進行強化！', 'danger');
             return;
         }
         
@@ -14512,6 +15035,7 @@ const game = {
             this.state.currentMap = mapId;
             const mapSel = document.getElementById('map-select');
             if (mapSel) mapSel.value = mapId;
+            if (typeof this.updateMapDropdownButton === 'function') this.updateMapDropdownButton();
             document.getElementById('target-name').innerText = `安塔瑞斯尚未重生... (${Math.ceil((this.state.antarasDeadUntil - Date.now()) / 1000)}秒)`;
             document.getElementById('target-name').className = 'c-warn font-bold text-2xl mb-4';
             document.getElementById('target-hp-container').classList.add('hidden');
@@ -14525,6 +15049,7 @@ const game = {
             this.state.currentMap = mapId;
             const mapSel = document.getElementById('map-select');
             if (mapSel) mapSel.value = mapId;
+            if (typeof this.updateMapDropdownButton === 'function') this.updateMapDropdownButton();
             document.getElementById('target-name').innerText = `冰之女皇尚未重生... (${Math.ceil((this.state.iceQueenDeadUntil - Date.now()) / 1000)}秒)`;
             document.getElementById('target-name').className = 'c-info font-bold text-2xl mb-4';
             document.getElementById('target-hp-container').classList.add('hidden');
@@ -14564,6 +15089,7 @@ const game = {
         this.state.currentMap = mapId;
         const mapSel = document.getElementById('map-select');
         if (mapSel) mapSel.value = mapId;
+        if (typeof this.updateMapDropdownButton === 'function') this.updateMapDropdownButton();
         this.logSystem(`移動到了 ${MAPS[mapId].name}。`);
         this.stopBattle();
         this.state.targetMonster = null;
@@ -14705,30 +15231,24 @@ const game = {
         this.state.battleBoss = monsterClone;
         this.state.battleMinions = [];
         this.state.targetMonster = monsterClone;
-        // 🎯 通用登場廣播（支援輪迴真・BOSS）：
+       // 🎯 通用登場廣播（支援輪迴真・BOSS）：
         if (monsterClone && monsterClone.spawnMsg) {
             this.logSystem(monsterClone.spawnMsg, 'danger');
             let delay = monsterClone.standoffDuration || 3000;
-            this.state.combatPauseUntil = Date.now() + delay;
-            let standoffText = monsterClone.standoffMsg || `【對峙】凝重的肅殺之氣瀰漫在你與強敵之間，戰鬥將在 ${Math.round(delay/1000)} 秒後爆發！`;
-            this.logCombat(standoffText, 'warn');
-            if (monsterClone && monsterClone.spawnMsg) {
-            this.logSystem(monsterClone.spawnMsg, 'danger');
-            let delay = monsterClone.standoffDuration || 3000;
-            this.state.combatPauseUntil = monsterClone.id === 'pirate_plunk' ? (Date.now() + 99999999) : (Date.now() + delay);
-            let standoffText = monsterClone.standoffMsg || `【對峙】凝重的肅殺之氣瀰漫在你與強敵之間，戰鬥將在 ${Math.round(delay/1000)} 秒後爆發！`;
-            this.logCombat(standoffText, 'warn');
             if (monsterClone.id === 'pirate_plunk') {
-            const plunkRef = monsterClone;
-            setTimeout(() => {
-               if (this.state.isPlaying && this.state.targetMonster === plunkRef) {
-                   this.showBossSkillsModal('pirate_plunk', false, () => {
-                       this.state.combatPauseUntil = 0;
-                   });
-               }
-           }, delay);
-       }
-   }
+                this.state.combatPauseUntil = Date.now() + 99999999;
+                this.logCombat('【對峙】當你穿著德雷克的裝備走在燃柳海岸邊時，一道人影忽然從林間現身！', 'warn');
+                const plunkRef = monsterClone;
+                setTimeout(() => {
+                    if (this.state.isPlaying && this.state.targetMonster === plunkRef) {
+                        this.showPlunkEncounterModal(plunkRef);
+                    }
+                }, 2000);
+            } else {
+                this.state.combatPauseUntil = Date.now() + delay;
+                let standoffText = monsterClone.standoffMsg || `【對峙】凝重的肅殺之氣瀰漫在你與強敵之間，戰鬥將在 ${Math.round(delay/1000)} 秒後爆發！`;
+                this.logCombat(standoffText, 'warn');
+            }
         }
         this.state.zombieTick = 0;
         this.state.monsterSpecialTick = 0;
@@ -16296,20 +16816,21 @@ const game = {
                 const dPctDmg = this.takeMagicDmg(Math.max(1, Math.floor(this.state.maxHp * 0.03)));
                 this.logCombat(`😈 惡魔邪氣侵蝕，額外造成 ${dPctDmg} 點魔法傷害！`, 'danger');
             }
-            // 惡魔 BOSS：魔影幢幢（30% 機率召喚 2 名惡魔虛影，場上無虛影時觸發）
-            if (tm.id === 'demon' && this.state.hp > 0) {
-                const hasShadows = (this.state.battleMinions || []).some(m => m && m.id === 'demon_shadow_minion' && m.hp > 0);
-                if (!hasShadows && Math.random() < 0.30) {
-                    const expireAt = Date.now() + 5000;
-                    for (let i = 1; i <= 2; i++) {
-                        this.spawnBattleMinion({
-                            id: 'demon_shadow_minion', name: `惡魔虛影${i}`, level: 75,
-                            hp: 2200, ac: -60, mr: 80, exp: 300, atkSpeed: 1200,
-                            dice: '6d10+20', hitBonus: 26, isDemon: true, expireAt, adena: [100, 200]
-                        });
-                    }
-                    this.logCombat(`👥【魔影幢幢】惡魔揮拳時，召出兩道短暫存在的惡魔虛影進行攻擊！`, 'danger');
+            };
+
+        const tryTriggerDemonShadows = () => {
+            if (tm.id !== 'demon' || this.state.hp <= 0) return;
+            const hasShadows = (this.state.battleMinions || []).some(m => m && m.id === 'demon_shadow_minion' && m.hp > 0);
+            if (!hasShadows && Math.random() < 0.40) {
+                const expireAt = Date.now() + 5000;
+                for (let i = 1; i <= 2; i++) {
+                    this.spawnBattleMinion({
+                        id: 'demon_shadow_minion', name: `惡魔虛影${i}`, level: 75,
+                        hp: 2200, ac: -60, mr: 80, exp: 300, atkSpeed: 1200,
+                        dice: '6d10+20', hitBonus: 26, isDemon: true, expireAt, adena: [100, 200]
+                    });
                 }
+                this.logCombat(`👥【魔影幢幢】惡魔揮拳時，召出兩道短暫存在的惡魔虛影進行攻擊！`, 'danger');
             }
         };
 
@@ -16380,6 +16901,7 @@ const game = {
                 }
             }
             onMonsterBasicHitPlayer();
+            tryTriggerDemonShadows();
             this.updateUI();
             if (this.state.hp <= 0) this.checkPlayerDeath();
         };
@@ -16414,6 +16936,7 @@ const game = {
                 this.logCombat(`${tm.name} 命中了隊友 ${comp.name}，造成 ${dmg} 點傷害！`, 'danger');
                 if (comp.hp <= 0) this.takeCompanionMagicDmg(comp, 1, 1);
                 else this.renderCompanionStatus();
+                tryTriggerDemonShadows();
             }
         };
 
@@ -16435,6 +16958,7 @@ const game = {
                 else this.renderPets();
             }
             this.logCombat(`${tm.name} 命中了 ${this.getPetDisplayName(petId)}，造成 ${dmg} 點${elemText}傷害。`, 'danger');
+            tryTriggerDemonShadows();
             return true;
         };
 
@@ -16775,17 +17299,20 @@ const game = {
    }
         if (m.id === 'ice_queen' && this.state.currentMap === 'crystal_palace_sanctum') this.state.iceQueenDeadUntil = Date.now() + 180000;
         if (m.id === 'hv_cursed_aruba') this.state.hiddenValleyArubaDefeated = true;
-        if (m.id === 'pirate_blue_lizard' && this.state.pirateQuestStage === 1 && this.getItemCount('quest_compass_part') < 10 && Math.random() < 0.28) {
+       if (m.id === 'pirate_blue_lizard' && this.state.pirateQuestStage === 1 && this.getItemCount('quest_compass_part') < 10 && Math.random() < 0.28) {
             this.addInventory('quest_compass_part', 1, 0, false);
             this.logSystem(`藍尾蜥蜴 身上掉落出了【羅盤零件】！`, 'reward');
+            if (typeof this.refreshAlphaQuestIfOpen === 'function') this.refreshAlphaQuestIfOpen();
         }
         if (m.id === 'lizardman_warrior' && this.state.pirateQuestStage === 2 && this.getItemCount('quest_lizard_totem') < 8 && Math.random() < 0.28) {
             this.addInventory('quest_lizard_totem', 1, 0, false);
             this.logSystem(`高等蜥蜴人 身上掉落出了【古代蜥蜴人圖騰】！`, 'reward');
+            if (typeof this.refreshAlphaQuestIfOpen === 'function') this.refreshAlphaQuestIfOpen();
         }
         if (m.id === 'pirate_skel_leader' && this.state.pirateQuestStage === 3 && this.getItemCount('quest_despair_log') < 5 && Math.random() < 0.35) {
             this.addInventory('quest_despair_log', 1, 0, false);
             this.logSystem(`海賊骷髏首領 身上掉落出了【絕望的航海日誌】！`, 'reward');
+            if (typeof this.refreshAlphaQuestIfOpen === 'function') this.refreshAlphaQuestIfOpen();
         }
         let towerUnlockAfter = this.getUnlockedTowerFloor();
         if (towerUnlockAfter > towerUnlockBefore) {
@@ -17484,7 +18011,7 @@ const game = {
                 }
             }
 
-            if(this.state.targetMonster && !(this.state.buffs.petrified > 0) && !(this.state.buffs.frozen > 0)) {
+            if(this.state.targetMonster && !(this.state.buffs.petrified > 0) && !(this.state.buffs.frozen > 0) && !(this.state.combatPauseUntil && Date.now() < this.state.combatPauseUntil)) {
                 if (this.state.targetMonster.debuffs) {
                     for(let k in this.state.targetMonster.debuffs) {
                         if(this.state.targetMonster.debuffs[k] > 0) {
