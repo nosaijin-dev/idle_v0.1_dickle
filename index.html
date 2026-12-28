@@ -3330,17 +3330,17 @@ const BOSS_SKILLS_REGISTRY = {
                 { name: '黑霧之軀（被動）', desc: '每 5 秒恢復 250 點體力。' }
             ],
             oren_bigfoot_yuma: [
-                { name: '雪怪重踏', desc: '我方全體受到物理傷害，且後續 6 秒內物理輸出降低 20%。' },
+                { name: '雪怪重踏', desc: '對我方全體造成物理傷害，且後續 6 秒內物理輸出降低 20%。' },
                 { name: '暴風雪呼嘯', desc: '對我方全體造成水屬性全體魔法攻擊，大腳的幽瑪同時恢復 10% 生命，且 10 秒內普攻附帶水屬性傷害。' },
                 { name: '厚重毛皮（被動）', desc: '獲得 20% 減傷，且每 5 秒恢復 150 點體力。' }
             ],
             bf_shaski_gale: [
-                { name: '疾風連斬', desc: '對一名我方目標連續斬擊 3 次，必定命中（無法被迴避）。' },
+                { name: '疾風連斬', desc: '對一名我方目標連續斬擊 3 次，斬擊必定命中（無法被迴避）。' },
                 { name: '疾風之道（被動）', desc: '每失去 15% 生命，就獲得 10% 攻速與 5% 暴擊（2 倍傷害）機率。' },
                 { name: '國之勇將（被動）', desc: '登場時伴隨 2 名強化暗黑艾爾摩將軍（125% 血量與傷害）助戰；且夏斯奇每 5 秒恢復 150 點體力。' }
             ],
             bf_shaski_storm: [
-                { name: '鋼鐵暴雪（被動）', desc: '普攻為風屬性傷害，每第 3 次普攻將對我方全體造成傷害。' },
+                { name: '鋼鐵暴雪（被動）', desc: '普攻為風屬性傷害，且每第 3 次普攻將對我方全體造成傷害。' },
                 { name: '奪命氣息', desc: '對一名我方目標造成風屬性傷害（其餘目標承受 50% 傷害），並使我方全體 6 秒內受到的風屬性傷害 +10%。' },
                 { name: '狂風之道（被動）', desc: '每失去 15% 生命，就獲得 10% 攻速與 5% 傷害加成。' },
                 { name: '國之智將（被動）', desc: '登場時伴隨 2 名強化暗黑艾爾摩法師（125% 血量與傷害）助戰；且夏斯奇每 5 秒恢復 150 點體力。' }
@@ -3353,15 +3353,15 @@ const BOSS_SKILLS_REGISTRY = {
             phoenix: [
                 { name: '天炎火雨', desc: '每秒降下 2 次火屬性攻擊的火雨，隨機攻擊我方 2 名目標（若玩家獨自作戰則全額承受)，持續 4 秒。' },
                 { name: '涅槃烈焰（一次性被動）', desc: '血量低於 30% 時，於 5 秒內恢復 50% 生命（期間造成傷害 -30%），恢復結束時，對我方全體造成火屬性爆發傷害。' },
-                { name: '黃金不死鳥', desc: '犧牲 5% 現有生命，使自身傷害 +15% 持續 5 秒。' },
+                { name: '黃金不死鳥', desc: '犧牲 5% 現有生命使自身傷害 +15%，持續 5 秒。' },
                 { name: '不息之軀（被動）', desc: '每 5 秒恢復 300 點體力，並週期性施展壞物術。' }
             ],
             demon: [
-                { name: '惡魔法則（被動）', desc: '惡魔系怪物普攻命中時，額外附帶目標 3% 最大生命的魔法傷害，技能命中時則為附帶 5%。此傷害受魔防減免。' },
-                { name: '魔炎洗禮', desc: '對玩家造成魔法傷害，並使所有增益狀態暫時失效 5 秒（5秒後自動恢復）。' },
+                { name: '惡魔法則（被動）', desc: '惡魔系怪物：普攻命中時，額外附帶目標 3% 最大生命的魔法傷害，技能命中時則為附帶 5%。此傷害受魔防減免。' },
+                { name: '魔炎洗禮', desc: '對玩家造成魔法傷害，並使增益狀態暫時失效 5 秒（5秒後自動恢復）。' },
                 { name: '詭詐交易', desc: '使一名我方目標恢復 10% 生命，但其接下來 7 秒內將額外承受 30% 傷害。' },
                 { name: '地獄烙印', desc: '對我方全體造成火屬性傷害，隨後每 3 秒受到一次灼燒，持續 9 秒。' },
-                { name: '魔影幢幢（被動）', desc: '普攻命中時 ，有30% 機率召喚 2 名惡魔虛影助戰（場上已有虛影時不會觸發），虛影存在5秒。' }
+                { name: '魔影幢幢（被動）', desc: '普攻有 40% 機率召喚 2 名惡魔虛影助戰（場上已有虛影時不會發動），虛影存在5秒。' }
             ]
         });
     }
@@ -3579,9 +3579,9 @@ const BOSS_SKILLS_REGISTRY = {
     const earring8Variants = [
         { key: 'str', label: '力量', extra: { str: 2, dmg: 4 }, desc: '力量+2、額外傷害+4' },
         { key: 'dex', label: '敏捷', extra: { dex: 2, hit: 2, bowDmg: 2 }, desc: '敏捷+2、命中+2、弓傷害+2' },
-        { key: 'int', label: '智力', extra: { int: 2, mDmg: 4 }, desc: '智力+2、魔攻+4' },
+        { key: 'int', label: '智力', extra: { int: 2, mDmg: 4 }, desc: '智力+2、額外魔傷+4' },
         { key: 'con', label: '體質', extra: { con: 2, dr: 1, hp: 85 }, desc: '體質+2、傷害減免+1、總HP+85' },
-        { key: 'wis', label: '精神', extra: { wis: 2, mr: 25, mpRegen: 7 }, desc: '精神+2、總MR+25、總回魔+7' }
+        { key: 'wis', label: '精神', extra: { wis: 2, mr: 25, mpRegen: 7 }, desc: '精神+2、MR+25、回魔+7' }
     ];
     earring8Variants.forEach(v => {
         ITEMS[`ice_queen_earring_8_${v.key}`] = {
@@ -3627,7 +3627,7 @@ const BOSS_SKILLS_REGISTRY = {
     };
     queenObj.name = '冰之女皇';
     queenObj.regenPer5Sec = 350;
-    queenObj.spawnMsg = '水晶寢宮內散發出一股皇者威儀，高傲的女皇緩緩睜開冰藍雙眸，冷冷注視著你……';
+    queenObj.spawnMsg = '寢宮內傳來一股皇者威儀，高傲的女皇緩緩睜開冰藍雙眸，冷冷注視著你……';
     queenObj.standoffDuration = 3500;
     queenObj.standoffMsg = '【對峙】冰之女皇緩緩踏步而來，周身的寒氣令空氣幾乎凍結……';
     queenObj.drops = [
@@ -3668,7 +3668,7 @@ const BOSS_SKILLS_REGISTRY = {
         BOSS_SKILLS_REGISTRY.ice_queen = [
             { name: '仕女召喚', desc: '週期性召喚兩位貼身仕女助戰，仕女會施放【冰之祝福】恢復女皇體力並賦予增傷 10%，且有機率短暫幻形為冰之女皇。' },
             { name: '霜雪', desc: '於 3 秒內對我方全體連續降下 3 波霜雪，造成水屬性傷害。' },
-            { name: '極凍凝結', desc: '冰封隊友或寵物７秒(被冰封時僅受20%傷害)，並對玩家造成 15% (玩家孤身作戰時為30%)最大生命的水屬性傷害；若玩家魔防過低還會被凍結 2 秒。' },
+            { name: '極凍凝結', desc: '冰封隊友或寵物７秒(被冰封時僅受20%傷害)，並對玩家造成 15% (玩家孤身作戰時為30%)最大生命值水屬性傷害；若玩家魔防過低還會被凍結 2 秒。' },
             { name: '寒冰化身（被動）', desc: '每 5 秒對我方全體造成 150 點水屬性傷害，並恢復自身 350 點體力。' }
         ];
     }
@@ -3701,19 +3701,19 @@ const BOSS_SKILLS_REGISTRY = {
             type: 'key_material',
             dropRate: 4.0,
             sellPrice: 350,
-            desc: '似乎記載著海賊島南岸藏寶地點的殘破羊皮紙。蒐集 10 張點擊「使用」可合成【南岸藏寶圖】。'
+            desc: '似乎記載著海賊島南岸藏寶地點的殘破羊皮紙。蒐集 10 張並點擊「使用」可合成【南岸藏寶圖】。'
         },
         treasure_map_north: {
             name: '北岸藏寶圖',
             type: 'treasure_map',
             sellPrice: 6000,
-            desc: '以暗號標記海賊島北岸藏寶地點的藏寶圖，點擊「使用」以解謎尋寶（若同時持有南岸藏寶圖，可選擇合併使用）。'
+            desc: '以暗號記載海賊島北岸藏寶地點的藏寶圖，點擊「使用」以解謎尋寶（若同時持有南岸藏寶圖，可選擇合併使用）。'
         },
         treasure_map_south: {
             name: '南岸藏寶圖',
             type: 'treasure_map',
             sellPrice: 7000,
-            desc: '以暗號標記海賊島南岸藏寶地點的藏寶圖，點擊「使用」以解謎尋寶（若同時持有北岸藏寶圖，可選擇合併使用）。'
+            desc: '以暗號記載海賊島南岸藏寶地點的藏寶圖，點擊「使用」以解謎尋寶（若同時持有北岸藏寶圖，可選擇合併使用）。'
         },
         treasure_map_drake: {
             name: '海賊秘寶圖',
@@ -3741,7 +3741,7 @@ const BOSS_SKILLS_REGISTRY = {
             dropRate: 0.35,
             legendary: true,
             classes: ['knight'],
-            desc: '只有蜥蜴人部族勇士才有資格使用的戰刃，巨大的劍身威力十足，但對冒險者而言不易揮舞。'
+            desc: '蜥蜴人部族勇士才有資格使用的戰刃，巨大的劍身威力十足，但對冒險者而言不易揮舞。'
         },
         gloves_lizard_king: {
             name: '蜥蜴王手套',
@@ -3757,8 +3757,8 @@ const BOSS_SKILLS_REGISTRY = {
         },
         helm_blue_pirate: { name: '藍海賊頭巾', type: 'helmet', safe: 4, ac: -2, dropRate: 0.35, desc: '海賊標誌性的藍色頭巾，綁上後彷彿能聽到金幣叮咚作響的聲音。' },
         armor_blue_pirate: { name: '藍海賊皮盔甲', type: 'armor', safe: 4, ac: -5, dropRate: 0.30, desc: '海賊愛用的輕便藍色皮甲，披上後彷彿能提升對財寶的感應直覺。' },
-        gloves_blue_pirate: { name: '藍海賊手套', type: 'gloves', safe: 4, ac: -1, dropRate: 0.35, desc: '海賊挖寶時用的藍色手套，套上後彷彿能掘地三尺尋找秘寶。' },
-        boots_blue_pirate: { name: '藍海賊長靴', type: 'boots', safe: 4, ac: -2, dropRate: 0.35, desc: '海賊攻船時用的藍色長靴，穿上後彷彿能翻山越嶺追尋寶藏。' },
+        gloves_blue_pirate: { name: '藍海賊手套', type: 'gloves', safe: 4, ac: -1, dropRate: 0.35, desc: '海賊挖寶時使用的藍色手套，套上後彷彿能掘地三尺尋找秘寶。' },
+        boots_blue_pirate: { name: '藍海賊長靴', type: 'boots', safe: 4, ac: -2, dropRate: 0.35, desc: '海賊攻船時使用的藍色長靴，穿上後彷彿能翻山越嶺追尋寶藏。' },
 
         hat_captain: { name: '船長的三角帽', type: 'helmet', safe: 4, ac: -2, dropRate: 0.5, noBulkSell: true, desc: '船長德雷克的海盜帽，戴上後彷彿能感受到他曾經的意氣風發，卻也有著幾絲孤獨與落寞的味道。' },
         cloak_captain: { name: '船長的破浪斗篷', type: 'cloak', safe: 4, ac: -2, mr: 5, dropRate: 0.5, noBulkSell: true, desc: '船長德雷克乘風破浪時肩披的斗篷，在海風與硝煙的氣息中，見證了一段又一段驚心動魄的歷險。' },
@@ -3813,7 +3813,7 @@ const BOSS_SKILLS_REGISTRY = {
                 atkSpeed: 1300, dice: '4d8+12', hitBonus: 18, isBoss: true, weight: 6, regenPer5Sec: 150,
                 spawnMsg: '一陣急促的蹦跳聲傳來，一隻戴著海盜帽的可愛兔子扛著巨型胡蘿蔔跳了出來！',
                 standoffDuration: 3500,
-                standoffMsg: '【對峙】海賊曼波兔搖頭晃腦地揮舞胡蘿蔔叫嚷著，似乎是要你快點交出財物！',
+                standoffMsg: '【對峙】海賊曼波兔搖頭晃腦地揮舞胡蘿蔔並叫嚷著，似乎是要你快點交出財物！',
                 adena: [900, 1800],
                 drops: [{ id: 'mambo_carrot', rate: 30, count: 1 }, { id: 'badge_mambo_1', rate: 3.5 }, { id: 'treasure_frag_north', rate: 100, count: 4 }, { id: 'potion_haste_strong', rate: 10 }]
             }
@@ -3849,7 +3849,7 @@ const BOSS_SKILLS_REGISTRY = {
                 atkSpeed: 1450, dice: '8d10+26', hitBonus: 25, isBoss: true, weight: 8, regenPer5Sec: 200,
                 spawnMsg: '叢林深處傳來急促的腳步聲，統率海賊島蜥蜴人部族的勇猛戰士【庫曼】擋在了你前方！',
                 standoffDuration: 3500,
-                standoffMsg: '【對峙】庫曼拔出厚重戰刃，眼中燃燒著守護族人的怒火……',
+                standoffMsg: '【對峙】庫曼拔出戰刃，眼中燃燒著守護族人的怒火……',
                 adena: [1200, 2300],
                 drops: [{ id: 'sword_lizard_king', rate: 1.8 }, { id: 'gloves_lizard_king', rate: 1.8 }, { id: 'treasure_frag_south', rate: 100, count: 5 }, { id: 'scroll_weapon_blessed', rate: 0.25 }, { id: 'gem_high_emerald', rate: 1.0 }]
             }
@@ -3889,7 +3889,7 @@ const BOSS_SKILLS_REGISTRY = {
         atkSpeed: 1450, dice: '8d10+26', hitBonus: 27, isBoss: true, isUndead: true, weight: 8, regenPer5Sec: 300,
         spawnMsg: '海賊島地監裡縈繞不散的怨念陰呼號，亡靈船長【德雷克】暴怒的身形凝聚出現！',
         standoffDuration: 3500,
-        standoffMsg: '【對峙】「叛徒……全是叛徒！你這傢伙，也想來奪走我的卡蜜拉嗎？」船長德雷克咆嘯著舉起彎刀，慘白眼裡滿是無盡的恨意……',
+        standoffMsg: '【對峙】「叛徒……全是叛徒！你這傢伙，也想奪走我的卡蜜拉嗎？」船長德雷克咆嘯著舉起彎刀，慘白眼裡滿是無盡的恨意……',
         adena: [1400, 2600]
     }) || { id: 'drake_pirate', name: '船長德雷克', level: 68, hp: 13500, ac: -66, mr: 75, exp: 6400, atkSpeed: 1450, dice: '8d10+26', hitBonus: 27, isBoss: true, isUndead: true, weight: 8, regenPer5Sec: 250, adena: [1400, 2600], drops: [] };
     drakeBoss.drops = (drakeBoss.drops || []).filter(d => d.id !== 'bow_flame');
@@ -3934,7 +3934,7 @@ const BOSS_SKILLS_REGISTRY = {
                 { name: '可愛吉祥物（被動）', desc: '15% 機率閃避物理與魔法攻擊，並每 5 秒恢復 150 點體力。' }
             ],
             pirate_kuman: [
-                { name: '部族統領（被動）', desc: '登場時有 2 名隨機蜥蜴人護衛，每當護衛死亡，庫曼回復 5% 體力並永久 +5% 傷害（可疊加），且 10 秒後再次呼喚直至有 2 名護衛。【重裝護衛】: 每 1 名使庫曼獲得７%減傷。【狂暴護衛】: 每 1 名使庫曼獲得７%增傷。【高等護衛】: 使用咒術造成火屬性傷害，並減少目標雙防。 ' },
+                { name: '部族統領（被動）', desc: '登場時有 2 名隨機蜥蜴人護衛，每當護衛死亡，庫曼回復 5% 體力並 +5% 傷害（可疊加），且 10 秒後再次呼喚直至有 2 名護衛。【重裝護衛】: 每 1 名使庫曼獲得７%減傷。【狂暴護衛】: 每 1 名使庫曼獲得７%增傷。【高等護衛】: 使用咒術造成火屬性傷害，並減少目標雙防。 ' },
                 { name: '先祖之靈（被動）', desc: '登場時隨機獲得一位先祖之靈協助，之後每 20 秒隨機切換為另一名先祖之靈，並回復 10 %體力。【戰士之靈】: 庫曼的傷害-10，但獲得15點減傷。【獵手之靈】:　庫曼的傷害+20，並強化毒矢技能。【巫師之靈】:　庫曼的攻速下降，但普攻變為彈跳 3 次的風屬性傷害閃電鍊，每次彈跳傷害+10%。' },
                 { name: '毒矢／強化毒矢', desc: '對一名目標造成毒屬性傷害，後續 4 秒內攻速減緩 30% 並受到持續毒傷；【獵手之靈】期間傷害 +20%，且一次命中兩名目標。' }
             ],
@@ -3991,7 +3991,7 @@ const BOSS_SKILLS_REGISTRY = {
             unbreakable: true,
             legendary: true,
             classes: ['knight','elf'],
-            desc: '古代蜥蜴人一族視為寶物的奇形戰劍，不會損壞且威力強大，據說古代蜥蜴人勇士持之獵殺深海的海怪。'
+            desc: '古代蜥蜴人一族視為寶物的奇形戰劍，不會損壞且威力強大，據說古代蜥蜴人勇士持之獵殺深海海怪。'
         },
         bow_sea_wind: {
             name: '海風獵手之弓',
@@ -4005,7 +4005,7 @@ const BOSS_SKILLS_REGISTRY = {
             dmg: 4,
             dex: 2,
             legendary: true,
-            desc: '古代蜥蜴人一族視為寶物的華麗長弓，據說蘊含海神祝福，射出的箭矢會被海風所加持。'
+            desc: '古代蜥蜴人一族視為寶物的華麗長弓，據說受到海神祝福，射出的箭矢會被海風所加持。'
         },
         staff_abyss_tide: {
             name: '深淵潮汐魔杖',
@@ -4052,9 +4052,9 @@ const BOSS_SKILLS_REGISTRY = {
         hitBonus: 28,
         isBoss: true,
         weight: 0,
-        spawnMsg: '林間忽然傳來火藥與柑橘的氣味，你聽見一聲驚訝的呼喊！',
+        spawnMsg: '伴隨著林間傳來的火藥與柑橘氣味，你聽見一聲驚訝的呼喊！',
         standoffDuration: 4500,
-        standoffMsg: '【對峙】「德雷克...你竟然沒死？」身著華麗海賊披風的男人不敢置信地看著你，但隨即面露凶光。「不可能...中了我的鉛彈，沒有人能活下來！哼...過去的亡靈想來找我索命嗎？那就試試吧...」隨著普朗克拔出彎刀與火槍，你彷彿聽到耳邊傳來德雷克的聲音：「別怕...幫我完成復仇。我會幫助你的...」',
+        standoffMsg: '【對峙】宿命的齒輪緩緩轉動，你一身酷似德雷克的裝扮引起了某人的注意！',
         adena: [5000, 9000],
         drops: [
             { id: 'gem_high_diamond', rate: 100, count: 2 },
@@ -4117,9 +4117,10 @@ const BOSS_SKILLS_REGISTRY = {
             { name: '加農砲幕', desc: '任一我方目標堆疊至 10 層流血時，清除我方所有流血層數，並於 6 秒內召喚 12 次砲擊隨機轟炸我方目標。' }
         ];
         BOSS_SKILLS_REGISTRY.pirate_plunk_wraith = [
-            { name: '怨靈砲擊', desc: '對我方全體造成火屬性爆炸傷害，並附帶 4 秒中毒。' },
-            { name: '亡靈火槍', desc: '連續射擊造成強力物理傷害與流血。' },
-            { name: '不甘怨念（被動）', desc: '身為不死系亡靈，受銀／奧里哈魯根武器剋制；每 5 秒恢復 250 點體力。' }
+            { name: '詛咒劍斬', desc: '揮劍斬擊對我方全體造成物理傷害，並隨機附加以下詛咒(持續10秒)： ●衰竭-傷害輸出-15%　●遲緩-攻速-15% ●闇盲-攻擊及法術命中率-15% ●弱化-受到的傷害+15%.  ●削命-最大生命值降低15%。' },
+            { name: '怨靈火槍', desc: '射擊子彈造成物理傷害，並隨機呼喚以下怨魂糾纏目標9秒，怨魂每3秒造成一次對應傷害：●血之怨魂-造成流血傷害　●火之怨魂: 造成火屬性傷害 ●水之怨魂: 造成水屬性傷害 ●地之怨魂: 造成地屬性傷害 ●風之怨魂: 造成風屬性傷害 ●毒之怨魂: 造成毒屬性傷害。' },
+            { name: '不甘怨念（被動）', desc: '普朗克的目標身上每有一種詛咒或怨魂糾纏，普攻對其的傷害就增加 6 %。' },
+            { name: '怨靈船長（被動）', desc: '不死系，受銀／奧里哈魯根武器剋制；每5秒恢復250點體力。' }
         ];
     }
 })();
@@ -5665,7 +5666,7 @@ const game = {
                 <div class="text-lg font-bold text-red-400 border-b border-gray-700 pb-2">☠️ 宿命仇敵</div>
             　<div class="text-sm md:text-base leading-relaxed space-y-2.5">
     　　　　　　　<p class="text-white font-bold">「德雷克......你竟然沒死？」</p>
-    　　　　　　　<p class="text-gray-300">身著華麗海賊披風的男人不敢置信地看著你，但隨即面露凶光。</p>
+    　　　　　　　<p class="text-gray-300">身著華麗海賊披風的男人不敢置信地打量著你，但隨即便面露凶光。</p>
    　　　　　　　 <p class="text-white font-bold">「不可能...中了我的鉛彈，沒有人能活下來！哼...過去的亡靈想來找我索命嗎？那就試試吧...」</p>
     　　　　　　　<div class="pt-2 border-t border-gray-800/80 space-y-1.5">
        　　　　　　　 <p class="text-gray-300">隨著普朗克拔出彎刀與火槍，你彷彿聽到耳邊傳來德雷克的聲音：</p>
@@ -18221,7 +18222,7 @@ const game = {
                 if (tmId === 'pirate_plunk_wraith' && tm.hp > 0 && !(tm.debuffs?.sleep > 0) && !(tm.stunUntil && Date.now() < tm.stunUntil)) {
                     if (st % 12 === 0) {
                         const baseSlash = rollDice('6d12') + 130;
-                        this.takeTowerPhysicalDmg(baseSlash, '⚔️【怨靈劍斬】怨靈船長普朗克揮出滿是怨氣的劍氣斬擊');
+                        this.takeTowerPhysicalDmg(baseSlash, '⚔️【怨靈劍斬】怨靈船長普朗克揮出沾染怨氣的斬擊');
                         const comp = (this.state.level >= 30 && this.getActiveCompanion) ? this.getActiveCompanion() : null;
                         if (comp && comp.hp > 0) {
                             const gear = this.getCompanionGearStats ? this.getCompanionGearStats(comp) : { dr: 0 };
@@ -18321,8 +18322,8 @@ const game = {
                     }
                     if (st % 20 === 0) {
                         const spirits = [
-                            { id: 'warrior', label: '蜥蜴人戰士之靈（傷害-10、DR+15）' },
-                            { id: 'hunter', label: '蜥蜴人獵手之靈（傷害+20、強化毒矢）' },
+                            { id: 'warrior', label: '蜥蜴人戰士之靈（攻擊傷害-10、減傷+15）' },
+                            { id: 'hunter', label: '蜥蜴人獵手之靈（攻擊傷害+20、強化毒矢）' },
                             { id: 'wizard', label: '蜥蜴人巫師之靈（攻速降低、普攻變為閃電鍊）' }
                         ].filter(s => s.id !== tm._ancestorSpirit);
                         const nextSp = spirits[Math.floor(Math.random() * spirits.length)];
@@ -18414,7 +18415,7 @@ const game = {
                 // 阿魯巴：自我加速 (+30% 攻速，持續 8 秒)
                 if (tmId === 'dv_aruba' && st % 12 === 0 && tm.hp > 0 && !(tm.debuffs?.sleep > 0)) {
                     tm.selfHasteUntil = Date.now() + 8000;
-                    this.logCombat(`⚡ 阿魯巴以棍棒敲擊頭部，施展自我加速，使攻擊速度提升 30%（持續 8 秒）！`, 'warn');
+                    this.logCombat(`⚡ 阿魯巴以棍棒敲擊頭部施展自我加速，使攻擊速度提升 30%（持續 8 秒）！`, 'warn');
                 }
                 // 思克巴 / 思克巴女皇：吸血鬼之吻
                 if ((tmId === 'dv_succubus' || tmId === 'dv_succubus_queen') && st % 11 === 0 && tm.hp > 0 && !(tm.debuffs?.sleep > 0)) {
@@ -18437,7 +18438,7 @@ const game = {
                         this.spawnBattleMinion({
                             id: 'bandit_minion', name: '盜賊嘍囉', level: 33, hp: 420, ac: -30, exp: 350, atkSpeed: 1600, dice: '4d10+20', hitBonus: 8, adena: [120, 220]
                         });
-                        this.logCombat(`🔪 強盜頭目吹響口哨，一名【盜賊嘍囉】旋即從草叢跳出！`, 'danger');
+                        this.logCombat(`🔪 強盜頭目吹響口哨，一名【盜賊嘍囉】從草叢跳出助陣！`, 'danger');
                     }
                 }
 
@@ -18453,7 +18454,7 @@ const game = {
                     if (st % 11 === 0) {
                         const baseFire = rollDice('5d10') + 110;
                         const pDmg = this.takeElementalDmg(baseFire, 'fire');
-                        let msg = `🔥【火風暴】變形怪首領召出烈焰風暴，對你造成 ${pDmg} 點火屬性傷害`;
+                        let msg = `🔥【火風暴】變形怪首領呼喚烈焰風暴，對你造成 ${pDmg} 點火屬性傷害`;
                         const comp = (this.state.level >= 30 && this.getActiveCompanion) ? this.getActiveCompanion() : null;
                         if (comp && comp.hp > 0) msg += `、隊友 ${comp.name} 承受 ${this.takeCompanionElementalDmg(comp, Math.floor(baseFire * 0.85), 'fire')} 點`;
                         const petId = this.state.activePet;
@@ -18665,7 +18666,7 @@ const game = {
                             this.calculateMaxHpMp();
                         }
                         this.state.buffs.buff_seal = 5;
-                        this.logCombat(`😈【魔炎洗禮】惡魔降下邪炎造成 ${dmg} 點魔法傷害，並將你所有的增益狀態暫時封鎖 5 秒！`, 'danger');
+                        this.logCombat(`😈【魔炎洗禮】惡魔以邪炎造成 ${dmg} 點魔法傷害，並將你的增益狀態暫時封鎖 5 秒！`, 'danger');
                         needUpdate = true; this.checkPlayerDeath();
                     }
                     if (st % 20 === 0 && this.state.hp > 0) {
@@ -19000,7 +19001,7 @@ const game = {
                if (st % 10 === 0 && !(tm.debuffs?.sleep > 0) && tmId === 'arian') {
                     if (this.getMR() < 75 && Math.random() * 100 < Math.max(5, Math.floor(50 * (1 - this.getMrReductionRate())))) {
                         this.state.buffs.petrified = 4;
-                        this.logCombat(`亞力安施展了石化攻擊，你陷入了石化！`, 'danger');
+                        this.logCombat(`亞力安的雙眼中射出怪異光線，使你暫時陷入石化！`, 'danger');
                         needUpdate = true;
                     }
                 }
@@ -19332,7 +19333,7 @@ const game = {
                         if (this.getItemCount('gold_key') >= 1 && !document.getElementById('custom-confirm-modal')) {
                             this.showCustomConfirmModal(
                                 '話島地監 2F 重新封印',
-                                '話島地監 2F即將被魔力重新封印 ，是否消耗 1 支【金鑰匙】延長解封時間 10 分鐘，並返回 2F？',
+                                '話島地監 2F即將被魔力重新封印 ，是否消耗 1 支【金鑰匙】延長解封時間 10 分鐘，並返回 2F 繼續狩獵？',
                                 () => {
                                     if (this.getItemCount('gold_key') >= 1) {
                                         this.removeItemById('gold_key', 1);
