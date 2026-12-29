@@ -536,6 +536,20 @@
                             </div>
                             <button class="btn-ui !px-3 !py-1 shrink-0" onclick="game.craftDragonScaleArmor('fire_dragon_scale','fire_dragon_scale_armor',30,500000)">製作</button>
                         </div>
+                        <div class="list-item">
+                            <div>
+                                <span class="c-legendary cursor-help" onmouseover="this.title = game.getItemTooltipText('earth_dragon_scale_armor')">地龍鱗盔甲</span>
+                                <div class="text-xs c-sys mt-1">需求：地龍鱗 x30、500,000 金幣</div>
+                            </div>
+                            <button class="btn-ui !px-3 !py-1 shrink-0" onclick="game.craftDragonScaleArmor('earth_dragon_scale','earth_dragon_scale_armor',30,500000)">製作</button>
+                        </div>
+                        <div class="list-item">
+                            <div>
+                                <span class="c-legendary cursor-help" onmouseover="this.title = game.getItemTooltipText('wind_dragon_scale_armor')">風龍鱗盔甲</span>
+                                <div class="text-xs c-sys mt-1">需求：風龍鱗 x30、500,000 金幣</div>
+                            </div>
+                            <button class="btn-ui !px-3 !py-1 shrink-0" onclick="game.craftDragonScaleArmor('wind_dragon_scale','wind_dragon_scale_armor',30,500000)">製作</button>
+                        </div>
                     </div>
                 </div>
 
@@ -1259,8 +1273,10 @@ const ITEMS = {
     mana_cloak: { name: '瑪那斗篷', type: 'cloak', safe: 4, ac: -2, mp: 30, mpRegen: 5, dropRate: 0.1, desc: 'MP+30，魔力恢復+5' },
     water_dragon_scale: { name: '水龍鱗', type: 'quest', dropRate: 0.05, sellPrice: 1500, desc: '水龍法利昂掉落的鱗片，可用於高等裝備製作。'  },
     fire_dragon_scale: { name: '火龍鱗', type: 'quest', dropRate: 0.05, sellPrice: 1500, desc: '火龍巴拉卡斯掉落的鱗片，可用於高等裝備製作。' },
-    water_dragon_scale_armor: { name: '水龍鱗盔甲', type: 'armor', safe: 4, ac: -9, mr: 15, hp: 50, mp: 30, hpRegen: 5, mpRegen: 5, dropRate: 0.01, legendary: true, desc: '以水龍鱗為素材打造的盔甲，表面流動著流水般增強恢復的生命能量。' },
-    fire_dragon_scale_armor: { name: '火龍鱗盔甲', type: 'armor', safe: 4, ac: -9, mr: 5, hp: 80, dmg: 2, hit: 1, dropRate: 0.01, legendary: true, desc: '以火龍鱗為素材打造的盔甲，表面纏繞著烈火般強化傷害的暴躁能量。' },
+    water_dragon_scale_armor: { name: '水龍鱗盔甲', type: 'armor', safe: 4, ac: -9, mr: 30, hp: 20, mp: 20, dmg: 1, mDmg: 1, hit: 2, hpRegen: 8, mpRegen: 8, waterResist: 15, dropRate: 0.01, legendary: true, desc: '以水龍鱗打造的高階鎧甲，著重抗魔及續戰強化，並提供水抗。' },
+    fire_dragon_scale_armor: { name: '火龍鱗盔甲', type: 'armor', safe: 4, ac: -9, mr: 5, hp: 20, mp: 20, dmg: 4, mDmg: 1, hit: 5, hpRegen: 2, mpRegen: 2, fireResist: 15, dropRate: 0.01, legendary: true, desc: '以火龍鱗打造的高階鎧甲，著重物理輸出強化，並提供火抗。' },
+    earth_dragon_scale_armor: { name: '地龍鱗盔甲', type: 'armor', safe: 4, ac: -15, mr: 5, hp: 80, mp: 20, dmg: 1, mDmg: 1, hit: 2, hpRegen: 2, mpRegen: 2, dr: 2, earthResist: 15, dropRate: 0.01, legendary: true, desc: '以地龍鱗打造的高階鎧甲，著重防禦強化，並提供地抗。' },
+    wind_dragon_scale_armor: { name: '風龍鱗盔甲', type: 'armor', safe: 4, ac: -9, mr: 5, hp: 20, mp: 80, dmg: 1, mDmg: 4, hit: 2, hpRegen: 4, mpRegen: 4, windResist: 15, dropRate: 0.01, legendary: true, desc: '以風龍鱗打造的高階鎧甲，著重魔攻強化，並提供風抗。' },
     valakas_heart: { name: '巴拉卡斯之心', type: 'quest', unique: true, sellPrice: 100000 },
     ice_queen_staff: { name: '冰之女王魔杖', type: 'weapon', hands: 1, speed: 1000, safe: 6, dice: '1d3', hit: 0, mDmg: 2, dropRate: 0.03, legendary: true , classes: ['wizard'] },
     ice_queen_earring: { name: '冰之女王耳環', type: 'earring', safe: 0, ac: -1, mr: 3, dropRate: 0.03, legendary: true },
@@ -2022,10 +2038,10 @@ Object.assign(MAPS, {
 });
 
 
-Object.assign(CLASSES.knight, { spellMaxLevel: 5, magicMaxLevel: 5, magicLevelStep: 40, classMagicLevelStep: 10, allowedWeaponClasses: ['melee', 'bow'] });
-Object.assign(CLASSES.elf, { magicMaxLevel: 6, magicLevelStep: 8, classMagicLevelStep: 10, allowedWeaponClasses: ['melee', 'bow'] });
-Object.assign(CLASSES.wizard, { magicMaxLevel: 10, magicLevelStep: 4, classMagicLevelStep: 4, allowedWeaponClasses: ['melee', 'bow'] });
-Object.assign(CLASSES.dark_elf, { magicMaxLevel: 4, magicLevelStep: 12, classMagicLevelStep: 10, allowedWeaponClasses: ['melee', 'bow', 'claw', 'dual_blade'] });
+Object.assign(CLASSES.knight, { spellMaxLevel: 5, magicMaxLevel: 5, magicLevelStep: 40, classMagicLevelStep: 10, allowedWeaponClasses: ['melee', 'bow'], drBase: 1, drEvery: 10, acRandomDiv: 2.5 });
+Object.assign(CLASSES.elf, { magicMaxLevel: 6, magicLevelStep: 8, classMagicLevelStep: 10, allowedWeaponClasses: ['melee', 'bow'], drBase: 0, drEvery: 15, acRandomDiv: 3.5 });
+Object.assign(CLASSES.wizard, { magicMaxLevel: 10, magicLevelStep: 4, classMagicLevelStep: 4, allowedWeaponClasses: ['melee', 'bow'], drBase: 0, drEvery: 18, acRandomDiv: 4.5 });
+Object.assign(CLASSES.dark_elf, { magicMaxLevel: 4, magicLevelStep: 12, classMagicLevelStep: 10, allowedWeaponClasses: ['melee', 'bow', 'claw', 'dual_blade'], drBase: 0, drEvery: 20, acRandomDiv: 5.5 });
 
 Object.assign(ITEMS, {
     leather_jacket: { name: '皮夾克', type: 'armor', safe: 4, ac: -1, dropRate: 20 },
@@ -3533,6 +3549,10 @@ const BOSS_SKILLS_REGISTRY = {
     };
 
     addDropGlobally('dv_succubus_queen', 'badge_succubus_1', 1.8);
+    addDropGlobally('antaras', 'earth_dragon_scale', 5);
+    addDropGlobally('antaras', 'earth_dragon_scale_armor', 0.05);
+    addDropGlobally('lindvior', 'wind_dragon_scale', 5);
+    addDropGlobally('lindvior', 'wind_dragon_scale_armor', 0.05);
 })();
 
 // === ❄️【第二批 - 階段 B：水晶宮殿（外殿／內殿／寢宮）與冰之女皇套裝】===
@@ -8727,6 +8747,27 @@ const game = {
         return ac;
     },
 
+    getAcRandomReduction: function(acValue = null) {
+        const ac = acValue === null ? this.getAC() : acValue;
+        const effective = Math.max(1, 10 - ac);
+        const div = this.getClassDef().acRandomDiv || 3.5;
+        const maxRed = Math.max(1, Math.floor(effective / div));
+        return 1 + Math.floor(Math.random() * maxRed);
+    },
+
+    getEffectiveErDodgeChance: function(isRanged = false) {
+        const er = Math.max(0, Number(this.getER()) || 0);
+        if (er <= 0) return 0;
+        const baseDodge = er / (er + 100);
+        return isRanged ? baseDodge : (baseDodge * 0.45);
+    },
+
+    getLevelDiffMissChance: function(attackerLevel, targetLevel) {
+        const diff = (Number(targetLevel) || 1) - (Number(attackerLevel) || 1);
+        if (diff <= 5) return 0;
+        return Math.min(0.65, (diff - 5) * 0.03);
+    },
+    
     getDamageReduction: function() {
         let dr = 0;
         for(let slot in this.state.equipment) {
@@ -9243,7 +9284,14 @@ const game = {
         const mrVal = this.getMR();
         const mrPct = Math.round(this.getMrReductionRate() * 100);
         document.getElementById('ui-mr').innerText = `${mrVal} (${mrPct}%)`;
-        document.getElementById('ui-er').innerText = this.getER();
+        const erVal = this.getER();
+        const erRangedPct = Math.round(this.getEffectiveErDodgeChance(true) * 100);
+        const erMeleePct = Math.round(this.getEffectiveErDodgeChance(false) * 100);
+        const erEl = document.getElementById('ui-er');
+        if (erEl) {
+            erEl.innerText = `${erVal} (${erRangedPct}%)`;
+            erEl.title = `遠程物理閃避率 ${erRangedPct}%｜近戰物理閃避率 ${erMeleePct}%`;
+        }
         document.getElementById('ui-dmg').innerText = this.getMeleeDmg() >= 0 ? `+${this.getMeleeDmg()}` : this.getMeleeDmg();
         document.getElementById('ui-hit').innerText = this.getMeleeHit() >= 0 ? `+${this.getMeleeHit()}` : this.getMeleeHit();
         const resists = this.getElementalResists ? this.getElementalResists() : { earth: 0, water: 0, fire: 0, wind: 0, poison: 0 };
@@ -15666,7 +15714,14 @@ const game = {
         else if(roll === 20) { isHit = true; isCrit = true; }
         else if(roll + this.getMeleeHit() + (this.state.buffs.de_armor_break && isDarkElfBossMelee ? 15 : 0) + (this.state.level - this.state.targetMonster.level) >= 10 - tAc) isHit = true;
        if(!isHit && roll !== 1 && Math.random() < 0.25) isGraze = true;
-        if((isHit || isGraze) && (this.state.targetMonster.er || 0) > 0 && Math.random() * 100 < this.state.targetMonster.er) {
+       if (!isCrit && (isHit || isGraze)) {
+            const pLevelMiss = this.getLevelDiffMissChance(this.state.level, this.state.targetMonster.level);
+            if (pLevelMiss > 0 && Math.random() < pLevelMiss) {
+                this.logCombat(`因與 ${this.state.targetMonster.name} 等級差距過大，你的攻擊未能命中！`);
+                return;
+            }
+        } 
+       if((isHit || isGraze) && (this.state.targetMonster.er || 0) > 0 && Math.random() * 100 < this.state.targetMonster.er) {
             isHit = false; isGraze = false; isCrit = false;
             this.logCombat(`${this.state.targetMonster.name} 的虛幻身形飄忽不定，閃避了你的攻擊！`);
             return;
@@ -15871,6 +15926,11 @@ const game = {
         
         this.state.mp -= cost;
         this.updateUI();
+        const mLevelMiss = this.getLevelDiffMissChance(this.state.level, this.state.targetMonster.level);
+        if (mLevelMiss > 0 && Math.random() < mLevelMiss) {
+            this.logCombat(`因等級差距過大，你施放的 ${spell.name} 未能命中 ${this.state.targetMonster.name}！`, 'magic');
+            return;
+        }
         
         if (spell.id === 'slow') {
             if (!this.state.targetMonster.debuffs) this.state.targetMonster.debuffs = {};
@@ -16109,7 +16169,7 @@ const game = {
     },
 
     takeTowerPhysicalDmg: function(base, label) {
-        let dmg = Math.max(1, Math.floor((Number(base) || 1) - this.getDamageReduction()));
+        let dmg = Math.max(1, Math.floor((Number(base) || 1) - this.getDamageReduction() - this.getAcRandomReduction()));
         if (this.state.buffs.immune_to_harm) dmg = Math.max(1, Math.floor(dmg * 0.7));
         const guardPetName = this.state.activePet ? this.getPetDisplayName(this.state.activePet) : '';
         let petGuard = this.getPetGuardReduction(dmg);
@@ -16728,7 +16788,7 @@ const game = {
             return raw;
         };
 
-        const rollMonsterHit = (targetLevel, targetAc) => {
+        const rollMonsterHit = (targetLevel, targetAc, targetIsPlayer = false) => {
             if (tm.drunkUntil && Date.now() < tm.drunkUntil && Math.random() < 0.40) {
                 return { isHit: false, isCrit: false, isDrunkMiss: true };
             }
@@ -16740,7 +16800,8 @@ const game = {
             let extraHit = Math.floor(monsterLvl / 2) + Math.floor(monsterLvl / 10) * 2 + (tm.hitBonus || 0);
             if (roll === 1) return { isHit: false, isCrit: false };
             if (roll === 20) return { isHit: true, isCrit: true };
-            const hit = roll + extraHit + darknessPenalty + diseasePenalty + shieldBashPenalty + (monsterLvl - targetLevel) >= 10 - targetAc;
+            const effectiveAc = targetIsPlayer ? Math.floor(targetAc * 0.5) : targetAc;
+            const hit = roll + extraHit + darknessPenalty + diseasePenalty + shieldBashPenalty + (monsterLvl - targetLevel) >= 10 - effectiveAc;
             return { isHit: hit, isCrit: false };
         };
 
@@ -16836,15 +16897,22 @@ const game = {
         };
 
         const hitPlayer = (splitDiv = 1) => {
-            if (Math.random() * 100 <= this.getER()) {
-                this.logCombat(`你閃避了 ${tm.name} 的攻擊！`, 'success');
-                if (this.state.buffs.de_armor_break && this.state.classId === 'dark_elf' && tm.isBoss) this.darkElfArmorBreakCounter();
-                return;
-            }
-            const { isHit, isCrit, isDrunkMiss } = rollMonsterHit(this.state.level, this.getAC());
+            const { isHit, isCrit, isDrunkMiss } = rollMonsterHit(this.state.level, this.getAC(), true);
             if (!isHit) {
                 this.logCombat(isDrunkMiss ? `🍺 受濃烈酒精影響，${tm.name} 這刀揮了個空！` : `${tm.name} 的攻擊未命中。`);
                 return;
+            }
+            if (!isCrit) {
+                const mMiss = this.getLevelDiffMissChance(tm.level, this.state.level);
+                if (mMiss > 0 && Math.random() < mMiss) {
+                    this.logCombat(`${tm.name} 因等級差距過大，攻擊未能命中！`);
+                    return;
+                }
+                if (Math.random() < this.getEffectiveErDodgeChance(!!tm.ranged)) {
+                    this.logCombat(`你閃避了 ${tm.name} 的攻擊！`, 'success');
+                    if (this.state.buffs.de_armor_break && this.state.classId === 'dark_elf' && tm.isBoss) this.darkElfArmorBreakCounter();
+                    return;
+                }
             }
             let raw = Math.max(1, Math.floor(calcMonsterBasicRawDmg(isCrit) / Math.max(1, splitDiv)));
             let dmg = 0;
@@ -16855,7 +16923,7 @@ const game = {
                 const activeComp = this.getActiveCompanion ? this.getActiveCompanion() : null;
                 const compPassive = this.getCompanionSsrPassive(activeComp);
                 let dr = this.getDamageReduction() + (compPassive.playerDrBonus || 0);
-                dmg = Math.max(1, raw - dr);
+                dmg = Math.max(1, raw - dr - this.getAcRandomReduction());
                 if (this.state.buffs.immune_to_harm) {
                     const immuneMult = Math.max(0.5, 0.7 - (compPassive.immuneToHarmBonus || 0));
                     dmg = Math.max(1, Math.floor(dmg * immuneMult));
@@ -18218,11 +18286,11 @@ const game = {
                     }
                 }
 
-                // 怨靈船長普朗克：怨靈劍斬（12 秒獨立機率 5 詛咒）＆ 亡靈火槍（9 秒呼喚 6 種怨魂）
+                // 怨靈船長普朗克：詛咒劍斬（12 秒獨立機率 5 詛咒）＆ 怨靈火槍（9 秒呼喚 6 種怨魂）
                 if (tmId === 'pirate_plunk_wraith' && tm.hp > 0 && !(tm.debuffs?.sleep > 0) && !(tm.stunUntil && Date.now() < tm.stunUntil)) {
                     if (st % 12 === 0) {
                         const baseSlash = rollDice('6d12') + 130;
-                        this.takeTowerPhysicalDmg(baseSlash, '⚔️【怨靈劍斬】怨靈船長普朗克揮出沾染怨氣的斬擊');
+                        this.takeTowerPhysicalDmg(baseSlash, '⚔️【詛咒劍斬】怨靈船長普朗克揮出沾染怨氣的斬擊');
                         const comp = (this.state.level >= 30 && this.getActiveCompanion) ? this.getActiveCompanion() : null;
                         if (comp && comp.hp > 0) {
                             const gear = this.getCompanionGearStats ? this.getCompanionGearStats(comp) : { dr: 0 };
@@ -18263,7 +18331,7 @@ const game = {
                         ];
                         const pick = haunts[Math.floor(Math.random() * haunts.length)];
                         this.state.buffs[pick.id] = 9;
-                        this.logCombat(`🔫【亡靈火槍】詛咒子彈命中造成 ${shotDmg} 點傷害，並招來【${pick.name}】糾纏你 9 秒！`, 'danger');
+                        this.logCombat(`🔫【怨靈火槍】詛咒子彈命中造成 ${shotDmg} 點傷害，並招來【${pick.name}】糾纏你 9 秒！`, 'danger');
                         needUpdate = true; this.checkPlayerDeath();
                     }
                 }
